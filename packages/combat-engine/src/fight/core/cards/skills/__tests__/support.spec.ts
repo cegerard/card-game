@@ -44,6 +44,38 @@ describe('SupportSkill', () => {
     expect(launch().results[0].shield.points).toBe(208);
   });
 
+  it('sizes the shield on the target max health with that basis', () => {
+    const shield = {
+      rate: 0.4,
+      duration: 2,
+      basis: 'target-max-health' as const,
+    };
+    skill = new SupportSkill(
+      'Bourrasque',
+      new NextAction(),
+      new LowestHealthAllyStrategy(),
+      new EveryNTurnsCondition(3),
+      { shield },
+    );
+
+    expect(launch().results[0].shield.points).toBe(800);
+  });
+
+  it('rejects an unknown shield basis', () => {
+    const shield = { rate: 0.4, duration: 2, basis: 'source-attack' as any };
+
+    expect(
+      () =>
+        new SupportSkill(
+          'x',
+          new NextAction(),
+          new LowestHealthAllyStrategy(),
+          new EveryNTurnsCondition(3),
+          { shield },
+        ),
+    ).toThrow('Unknown SUPPORT shield basis: source-attack');
+  });
+
   it('cleanses a status of the target', () => {
     ally.setState(new CardStatePoisoned(1, 3, 10));
 
