@@ -22,6 +22,7 @@ const RESERVED_FIELDS = {
   terminationDamageRate: [SkillKind.ALTERATION],
   shield: [SkillKind.SUPPORT],
   cleanse: [SkillKind.SUPPORT],
+  purge: [SkillKind.SUPPORT],
   alterations: [SkillKind.SUPPORT],
   accuracyRate: [SkillKind.ATTACKER_INSIGHT],
   agilityRate: [SkillKind.ATTACKER_INSIGHT],

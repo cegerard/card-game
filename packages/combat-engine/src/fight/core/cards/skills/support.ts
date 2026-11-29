@@ -16,6 +16,8 @@ export type SupportConfig = {
   shield?: { rate: number; duration: number; basis?: ShieldBasis };
   /** Statuses removed from each target, picked at random. */
   cleanse?: number;
+  /** Every status and every debuff removed from each target. */
+  purge?: boolean;
   alterations?: {
     type: BuffType;
     rate: number;
@@ -42,11 +44,14 @@ export class SupportSkill implements Skill {
     private readonly config: SupportConfig,
     public readonly requiredStance?: string,
   ) {
-    const { shield, cleanse, alterations } = config;
-    if (!shield && !cleanse && !alterations?.length) {
+    const { shield, cleanse, purge, alterations } = config;
+    if (!shield && !cleanse && !purge && !alterations?.length) {
       throw new Error(
-        'SUPPORT skill requires a shield, a cleanse or alterations',
+        'SUPPORT skill requires a shield, a cleanse, a purge or alterations',
       );
+    }
+    if (cleanse !== undefined && purge) {
+      throw new Error('SUPPORT takes a cleanse or a purge, not both');
     }
     if (cleanse !== undefined && (!Number.isInteger(cleanse) || cleanse < 1)) {
       throw new Error(
@@ -93,15 +98,26 @@ export class SupportSkill implements Skill {
   ): SupportSkillResults['results'] {
     return this.targetingStrategy
       .targetedCards(source, context.sourcePlayer, context.opponentPlayer)
-      .map((target) => ({
-        target,
-        shield: this.shieldOf(source, target),
-        cleansed: this.cleanse(target),
-        alterations: this.alter(source, target),
-      }))
+      .map((target) => {
+        const shield = this.shieldOf(source, target);
+        const { cleansed, debuffs } = this.config.purge
+          ? target.purge()
+          : { cleansed: this.cleanse(target), debuffs: [] };
+
+        return {
+          target,
+          shield,
+          cleansed,
+          purgedDebuffs: debuffs,
+          alterations: this.alter(source, target),
+        };
+      })
       .filter(
-        ({ shield, cleansed, alterations }) =>
-          shield !== undefined || cleansed.length > 0 || alterations.length > 0,
+        ({ shield, cleansed, purgedDebuffs, alterations }) =>
+          shield !== undefined ||
+          cleansed.length > 0 ||
+          purgedDebuffs.length > 0 ||
+          alterations.length > 0,
       );
   }
 

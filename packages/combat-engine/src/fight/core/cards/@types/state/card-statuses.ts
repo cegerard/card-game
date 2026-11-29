@@ -140,6 +140,14 @@ export class CardStatuses {
     return type;
   }
 
+  /** Removes every status; returns their types. */
+  public cleanseAll(): StateEffectType[] {
+    const present = CLEANSE_ORDER.filter((type) => this.has(type));
+    present.forEach((type) => this.states.delete(type));
+
+    return present;
+  }
+
   /** Removes the statuses, or the bleed stacks, bound to that event. */
   public removeBoundTo(
     eventName: string,

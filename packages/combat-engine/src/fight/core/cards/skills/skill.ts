@@ -4,6 +4,7 @@ import type {
 } from '@card-game/shared-types';
 import { ExecutionResult } from '../@types/action-result/execution-result';
 import { FightingCard } from '../fighting-card';
+import { RemovedAlteration } from '../@types/alteration/card-alterations';
 import { HealingResults } from '../@types/action-result/healing-results';
 import {
   BuffResult,
@@ -113,6 +114,7 @@ export type SupportSkillResults = BaseSkillResults & {
     target: FightingCard;
     shield?: Shield;
     cleansed: StateEffectType[];
+    purgedDebuffs: RemovedAlteration[];
     alterations: (BuffResult | DebuffResult)[];
   }[];
 };
