@@ -112,14 +112,18 @@ export class CardStatuses {
 
   /**
    * Ticks every status on `card` at its turn end, then drops the ones that
-   * ran out. A stun does not tick through a freeze.
+   * ran out. A stun does not tick through a freeze. `damageRate` scales the
+   * damage of each type.
    */
-  public tick(card: FightingCard): StateResult[] {
+  public tick(
+    card: FightingCard,
+    damageRate: (type: StateEffectType) => number = () => 1,
+  ): StateResult[] {
     const results: StateResult[] = [];
     for (const type of TICK_ORDER) {
       const state = this.states.get(type);
       if (!state || (type === 'stunt' && this.has('freeze'))) continue;
-      results.push(state.applyState(card));
+      results.push(state.applyState(card, damageRate(type)));
     }
     this.dropRunOut(card.isDead());
 

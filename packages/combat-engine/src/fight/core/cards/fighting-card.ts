@@ -64,6 +64,7 @@ import {
   DamageSharing,
 } from './@types/battlefield/battlefield';
 import { ElementalMatrix } from './damage/elemental-matrix';
+import { AuraSkill } from './skills/aura';
 import {
   VULNERABILITY_ENDED_TYPE,
   Vulnerability,
@@ -675,10 +676,17 @@ export class FightingCard {
       );
   }
 
-  public applyStateEffects(): StateResult[] {
+  /** Ticks its statuses at turn end, softened by the auras around it. */
+  public applyStateEffects(auras: AuraSkill[] = []): StateResult[] {
     if (this.isDead()) return [];
 
-    return this.statuses.tick(this);
+    return this.statuses.tick(this, (type) =>
+      auras.reduce((rate, aura) => rate * aura.statusDamageRate(type), 1),
+    );
+  }
+
+  public get aura(): AuraSkill | undefined {
+    return this.passives.aura;
   }
 
   public fasterThan(defender: FightingCard | null): boolean {

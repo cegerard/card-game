@@ -215,7 +215,10 @@ export class TurnManager {
   }
 
   private processCardEffectStates(card: FightingCard, steps: Step[]) {
-    const stateEffects = card.applyStateEffects();
+    const auras = fightingContextOf(card, this.player1, this.player2)
+      .sourcePlayer.aurasAround(card)
+      .map(({ aura }) => aura);
+    const stateEffects = card.applyStateEffects(auras);
     stateEffects.forEach((result) => {
       steps.push({
         kind: StepKind.StateEffect,

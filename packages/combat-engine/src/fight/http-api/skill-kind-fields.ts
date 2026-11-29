@@ -25,6 +25,8 @@ const RESERVED_FIELDS = {
   alterations: [SkillKind.SUPPORT],
   accuracyRate: [SkillKind.ATTACKER_INSIGHT],
   agilityRate: [SkillKind.ATTACKER_INSIGHT],
+  healRate: [SkillKind.AURA],
+  statusDamageReduction: [SkillKind.AURA],
   amount: [SkillKind.ENERGY_GAIN],
   hitAlterations: [SkillKind.CONDITIONAL_ATTACK],
   endsStance: [SkillKind.CONDITIONAL_ATTACK],
