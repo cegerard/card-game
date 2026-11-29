@@ -35,6 +35,12 @@ export interface Special {
   ): SpecialResult;
 
   /**
+   * Whether the special would act on somebody: a special finding nobody is not
+   * cast, the card keeps its energy and takes its regular action instead.
+   */
+  findsTargets(source: FightingCard, context: FightingContext): boolean;
+
+  /**
    * Increases the current energy level, never past what the special needs.
    *
    * @param actualEnergy - The current energy level.
@@ -76,6 +82,10 @@ export abstract class BaseSpecial implements Special {
     surcharge = 0,
   ): number {
     return Math.min(actualEnergy + amount, this.energyNeeded + surcharge);
+  }
+
+  public findsTargets(_source: FightingCard, _context: FightingContext) {
+    return true;
   }
 
   public abstract launch(

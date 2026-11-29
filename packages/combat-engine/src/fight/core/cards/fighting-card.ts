@@ -701,6 +701,11 @@ export class FightingCard {
     return this.special.ready(this.specialEnergy, this.energySurcharge);
   }
 
+  /** Ready, and with somebody to act on. */
+  public canCastSpecial(context: FightingContext): boolean {
+    return this.isSpecialReady() && this.special.findsTargets(this, context);
+  }
+
   public increaseSpecialEnergy(): number {
     this.specialEnergy = this.special.increaseEnergy(
       this.specialEnergy,

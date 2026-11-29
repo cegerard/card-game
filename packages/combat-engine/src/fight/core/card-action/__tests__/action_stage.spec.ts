@@ -34,6 +34,9 @@ class UnknownSpecial implements Special {
   ready(): boolean {
     return true;
   }
+  findsTargets(): boolean {
+    return true;
+  }
   launch(_source: FightingCard, _context: FightingContext): SpecialResult {
     return {
       name: 'unknown',
