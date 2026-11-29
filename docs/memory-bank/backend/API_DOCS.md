@@ -134,7 +134,7 @@ Simulates a turn-based card battle between two players.
 {
   kind: SkillKind, // See Enums
   name: string,
-  rate?: number, // Required for HEALING, ALTERATION, SHIELD, DAMAGE_REDUCTION (in ]0, 1]), BLEED_STACK_SCALING, BLEED_EMPOWERMENT, BLEED_DETONATION, LOW_HEALTH_TARGET_BONUS, REAL_DAMAGE, WEAK_POINT_LEGACY (> 0 for the last ones)
+  rate?: number, // Required for HEALING, ALTERATION, SHIELD, DAMAGE_REDUCTION (in ]0, 1]), BLEED_STACK_SCALING, BLEED_EMPOWERMENT, BLEED_DETONATION, LOW_HEALTH_TARGET_BONUS, REAL_DAMAGE, WEAK_POINT_LEGACY, INNATE_VULNERABILITY (> 0 for the last ones)
   maxRate?: number, // BLEED_STACK_SCALING only (required, > 0): cap of the attack bonus
   stanceActivation?: { name: string, duration: number, immunities?: ("control" | "damage-over-time")[] }, // Required by STANCE; CONCEALMENT: opened with the concealment; CONDITIONAL_ATTACK: opened only when the attack fires, `stance_started` after the attack step
   rampingChance?: { startChance: number, increment: number, fromTurn: number }, // STANCE only (400 otherwise): chance the stance opens, see ARCHITECTURE (Stance). `statAlterations` (STANCE too) apply when it opens
@@ -179,6 +179,7 @@ Simulates a turn-based card battle between two players.
   whileShielded?: string, // ALTERATION only (not with the other live rates): counts only while the bearer holds the shield of the SHIELD skill of that name
   terminationDamageRate?: number, // ALTERATION only, in ]0, 1]: `terminationEvent` ends it only on a hit costing more than that share of max health
   accuracyRate?: number, agilityRate?: number, // ATTACKER_INSIGHT (required, >= 0)
+  damageType?: DamageType, // INNATE_VULNERABILITY (required): the type its owner takes `1 + rate` times
   healRate?: number, statusDamageReduction?: { rate, statuses: StateEffectType[] }, // AURA, one at least: ARCHITECTURE (Aura); rate in ]0, 1]
   amount?: number, // ENERGY_GAIN (required, integer >= 1)
   shield?: { rate, duration }, cleanse?: number, alterations?: { type, rate, duration, polarity }[], // SUPPORT only: shield of rate × caster max health, statuses removed at random, alterations — on each target
@@ -370,7 +371,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 
 ### SkillKind
 
-Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *Passive* kinds take no `event` and no `targetingStrategy`, emit no step and stay on the card (ARCHITECTURE, Card-bound passives): `SURVIVE` (`name` only), `DAMAGE_REDUCTION`, `DODGE_BONUS_DENIAL`, `BLEED_STACK_SCALING`, `BLEED_EMPOWERMENT` (`requiresStance`, `rate`), `LOW_HEALTH_TARGET_BONUS` (`rate` > 0, `activationCondition.threshold`), `POISONED_ENEMY_AGILITY` (`rate`, `maxRate` > 0), `ATTACKER_INSIGHT`, `AURA`.
+Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *Passive* kinds take no `event` and no `targetingStrategy`, emit no step and stay on the card (ARCHITECTURE, Card-bound passives): `SURVIVE` (`name` only), `DAMAGE_REDUCTION`, `DODGE_BONUS_DENIAL`, `BLEED_STACK_SCALING`, `BLEED_EMPOWERMENT` (`requiresStance`, `rate`), `LOW_HEALTH_TARGET_BONUS` (`rate` > 0, `activationCondition.threshold`), `POISONED_ENEMY_AGILITY` (`rate`, `maxRate` > 0), `ATTACKER_INSIGHT`, `AURA`, `INNATE_VULNERABILITY` (`damageType`, `rate` > 0).
 
 - `HEALING`: optional `healBasis`, `activationLimit`, `endEvent`
 - `BUFF`: `buffType`, `duration` (0 = permanent or event-bound)
