@@ -48,11 +48,11 @@ export class CardStateStackedPoison implements CardState {
     this.amplifier *= damageMultiplier;
   }
 
-  public applyState(card: FightingCard): StateResult {
+  public applyState(card: FightingCard, damageRate = 1): StateResult {
     if (card.isFrozen) return;
 
     this.remainingTurns--;
-    const damage = card.addRealDamage(this.damage);
+    const damage = card.addRealDamage(round2(this.damage * damageRate));
 
     return {
       type: this.type,

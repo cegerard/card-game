@@ -1,3 +1,4 @@
+import { round2 } from '../../../../tools/round';
 import { FightingCard } from '../../fighting-card';
 import { StateResult } from '../action-result/state-result';
 import { CardState } from './card-state';
@@ -47,7 +48,7 @@ export class CardStateBleeding implements CardState {
     return removedAny;
   }
 
-  public applyState(card: FightingCard): StateResult {
+  public applyState(card: FightingCard, damageRate = 1): StateResult {
     if (card.isFrozen) return;
 
     const bleedDamage = this.stacks.reduce(
@@ -56,7 +57,7 @@ export class CardStateBleeding implements CardState {
     );
     this.stacks.forEach((stack) => stack.remainingTurns--);
     this.stacks = this.stacks.filter((stack) => stack.remainingTurns > 0);
-    const damage = card.addRealDamage(bleedDamage);
+    const damage = card.addRealDamage(round2(bleedDamage * damageRate));
 
     return {
       type: this.type,

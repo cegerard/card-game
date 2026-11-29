@@ -92,8 +92,6 @@ Points que Notion laisse ouverts, décidés le 2026-11-22.
 | Manque | Identifiants |
 |---|---|
 | SURVIVE accordé à une autre carte, remontant à 20 % des PV, actif pendant la régénération, une fois par combat et par allié | LYS-SPE-4 |
-| Aura passive sur les deux alliés voisins, active tant que Lysandra vit | LYS-VIE-1, LYS-VIE-2 |
-| Réduction des dégâts de poison et de saignement pour les cartes de l'aura | LYS-VIE-2 |
 | Passif permanent de dégâts subis amplifiés pour un type, sans jet de résistance | LYS-GRA-3 |
 | Événement « un allié portant mon buff a tué un ennemi » | LYS-MET-4 |
 | Condition de santé du lanceur sur l'événement d'une TRANSFORMATION, sans déclenchement par la santé | LYS-ULT-1 |

@@ -1,4 +1,5 @@
 import { FightingCard } from './cards/fighting-card';
+import { AuraSkill } from './cards/skills/aura';
 
 export class Player {
   private cards: FightingCard[];
@@ -35,6 +36,17 @@ export class Player {
       (teammate) =>
         teammate.isProtecting(card) && teammate.isTargetableBy(attacker),
     );
+  }
+
+  /** The auras of the living teammates standing right next to that card. */
+  public aurasAround(
+    card: FightingCard,
+  ): { owner: FightingCard; aura: AuraSkill }[] {
+    const position = this.cardPosition(card);
+
+    return [this.cards[position - 1], this.cards[position + 1]]
+      .filter((neighbour) => neighbour?.aura && !neighbour.isDead())
+      .map((owner) => ({ owner, aura: owner.aura }));
   }
 
   public ownCard(card: FightingCard): boolean {

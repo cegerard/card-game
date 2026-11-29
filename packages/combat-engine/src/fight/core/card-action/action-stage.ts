@@ -7,7 +7,7 @@ import type {
 import { StepKind } from '@card-game/shared-types';
 import { fightingContextOf } from '../fight-simulator/fighting-context-of';
 import { reactiveKillSteps } from '../fight-simulator/reactive-kill-steps';
-import { healingTickStep } from '../fight-simulator/healing-tick-step';
+import { turnStartHealSteps } from '../fight-simulator/healing-tick-step';
 import { AttackReport } from '../fight-simulator/@types/attack-report';
 import { FightingCard } from '../cards/fighting-card';
 import { Player } from '../player';
@@ -109,7 +109,10 @@ export class ActionStage {
 
     cards.forEach((card) => {
       steps.actionSteps.push(
-        ...card.tickHealsOverTime().map((tick) => healingTickStep(card, tick)),
+        ...turnStartHealSteps(
+          card,
+          fightingContextOf(card, this.player1, this.player2).sourcePlayer,
+        ),
       );
       if (card.frozenLevel > 0 || card.isStunted) return;
 

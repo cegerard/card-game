@@ -1,3 +1,4 @@
+import { round2 } from '../../../../tools/round';
 import { FightingCard } from '../../fighting-card';
 import { StateResult } from '../action-result/state-result';
 import { EffectLevel } from '../attack/effect-level';
@@ -22,9 +23,9 @@ export class CardStateBurned implements CardState {
     this.terminationEvent = terminationEvent;
   }
 
-  public applyState(card: FightingCard): StateResult {
+  public applyState(card: FightingCard, damageRate = 1): StateResult {
     this.remainingTurns--;
-    const damage = card.addRealDamage(this.damageValue);
+    const damage = card.addRealDamage(round2(this.damageValue * damageRate));
 
     return {
       type: 'burn',

@@ -68,6 +68,7 @@ const BUILDERS: { [K in SkillKind]: SkillBuilder<K> | null } = {
   [SkillKind.LOW_HEALTH_TARGET_BONUS]: null,
   [SkillKind.POISONED_ENEMY_AGILITY]: null,
   [SkillKind.ATTACKER_INSIGHT]: null,
+  [SkillKind.AURA]: null,
 };
 
 /** Builds an OTHER skill whose fields `rejectMisplacedFields()` checked. */

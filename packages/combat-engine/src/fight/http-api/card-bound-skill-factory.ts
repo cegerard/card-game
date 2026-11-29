@@ -11,6 +11,7 @@ import { BleedEmpowermentSkill } from '../core/cards/skills/bleed-empowerment';
 import { PoisonedEnemyAgilitySkill } from '../core/cards/skills/poisoned-enemy-agility';
 import { buildTriggeredDebuff } from './attack-effect-factory';
 import { AttackerInsightSkill } from '../core/cards/skills/attacker-insight';
+import { AuraSkill } from '../core/cards/skills/aura';
 import { asBadRequest } from './skill-wiring-factory';
 import { OtherSkillOf } from './skill-kind-fields';
 
@@ -131,5 +132,14 @@ export function buildAttackerInsight(
 
   return asBadRequest(
     () => new AttackerInsightSkill(dto.name, dto.accuracyRate, dto.agilityRate),
+  );
+}
+
+export function buildAura(others: OtherSkillDto[]): AuraSkill | undefined {
+  const dto = findSkill(others, SkillKind.AURA);
+  if (!dto) return undefined;
+
+  return asBadRequest(
+    () => new AuraSkill(dto.name, dto.healRate ?? 0, dto.statusDamageReduction),
   );
 }

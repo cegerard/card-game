@@ -23,6 +23,7 @@ import type {
   SpecialSkill,
   StanceActivation,
   StatAlteration,
+  StateEffectType,
   WeakPoint,
 } from '@card-game/shared-types';
 import { Type } from 'class-transformer';
@@ -550,6 +551,17 @@ class StatAlterationDto implements StatAlteration {
   terminationEvent?: string;
 }
 
+class StatusDamageReductionDto {
+  // Share of each tick of those statuses the bearer does not take
+  @IsNumber()
+  rate: number;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsString({ each: true })
+  statuses: StateEffectType[];
+}
+
 class HealOverTimeDto {
   // Share of the bearer max health healed at each tick
   @IsNumber()
@@ -1070,6 +1082,7 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.LOW_HEALTH_TARGET_BONUS &&
       o.kind !== SkillKind.POISONED_ENEMY_AGILITY &&
       o.kind !== SkillKind.ATTACKER_INSIGHT &&
+      o.kind !== SkillKind.AURA &&
       o.kind !== SkillKind.SPECIAL_ECHO &&
       o.kind !== SkillKind.ANALYSIS &&
       o.kind !== SkillKind.AFTERSHOCK &&
@@ -1119,7 +1132,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.BLEED_EMPOWERMENT &&
       o.kind !== SkillKind.LOW_HEALTH_TARGET_BONUS &&
       o.kind !== SkillKind.POISONED_ENEMY_AGILITY &&
-      o.kind !== SkillKind.ATTACKER_INSIGHT,
+      o.kind !== SkillKind.ATTACKER_INSIGHT &&
+      o.kind !== SkillKind.AURA,
   )
   @IsDefined()
   @IsEnum(TriggerEvent)
@@ -1267,6 +1281,17 @@ export class OtherSkillDto implements OtherSkill {
   @IsNumber()
   @Min(0)
   agilityRate?: number;
+
+  // AURA: share of their max health the neighbours of the owner heal at the start of their turn
+  @IsOptional()
+  @IsNumber()
+  healRate?: number;
+
+  // AURA: share of the ticks of those statuses the neighbours of the owner do not take
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => StatusDamageReductionDto)
+  statusDamageReduction?: StatusDamageReductionDto;
 
   // ALTERATION: `terminationEvent` only ends it on a hit costing more than this share of max health
   @IsOptional()

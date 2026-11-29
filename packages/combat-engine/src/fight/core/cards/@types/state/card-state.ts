@@ -9,5 +9,6 @@ export interface CardState {
   remainingTurns: number;
   terminationEvent?: string;
 
-  applyState(card: FightingCard): StateResult;
+  /** `damageRate` scales the damage of a ticking status (default 1). */
+  applyState(card: FightingCard, damageRate?: number): StateResult;
 }

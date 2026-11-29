@@ -8,6 +8,8 @@
  * build`) ; TypeScript et Vite lisent la source.
  */
 
+import type { StateEffectType } from './fight-report.js';
+
 // ---------------------------------------------------------------------------
 // Enums / unions
 // ---------------------------------------------------------------------------
@@ -78,6 +80,8 @@ export const SkillKind = {
   ATTACKER_INSIGHT: 'ATTACKER_INSIGHT',
   /** Relance la spéciale ATTACK du porteur, jauge intacte ; pensé pour `self-death` avec `requiresStance`. */
   SPECIAL_ECHO: 'SPECIAL_ECHO',
+  /** Passif : tant que le porteur vit, ses deux voisins du deck soignent `healRate` de leurs PV max au début de leur tour et subissent moins les statuts de `statusDamageReduction`. */
+  AURA: 'AURA',
 } as const;
 export type SkillKind = (typeof SkillKind)[keyof typeof SkillKind];
 
@@ -614,6 +618,10 @@ export interface OtherSkill {
   accuracyRate?: number;
   /** ATTACKER_INSIGHT (requis) : part de l'Esquive de base gagnée contre un ennemi qui a déjà attaqué. */
   agilityRate?: number;
+  /** AURA : part de leurs PV max que les voisins du porteur soignent au début de leur tour. */
+  healRate?: number;
+  /** AURA : part des dégâts de ces statuts (dégâts sur la durée) que les voisins du porteur ne subissent pas. */
+  statusDamageReduction?: { rate: number; statuses: StateEffectType[] };
   /** ENERGY_GAIN (requis) : énergie gagnée à chaque déclenchement. */
   amount?: number;
   /** SUPPORT : bouclier de `rate` × la santé max du lanceur, pour `duration` tours. */
