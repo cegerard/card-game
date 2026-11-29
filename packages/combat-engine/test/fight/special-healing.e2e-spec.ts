@@ -1,4 +1,4 @@
-import { card, dummy, useFight } from '../helpers/kit';
+import { card, dummy, named, useFight } from '../helpers/kit';
 
 // The enemy hits every card for 300 at each action: by the healer second
 // action, the special ready, its ally has 400 of its 1000 health points left.
@@ -160,6 +160,36 @@ describe('HEALING special heal over time', () => {
     const steps = await cast(regenerating);
 
     expect(steps[firstTickIndex(steps) + 1].attacker).toEqual(card('ally'));
+  });
+
+  const saving = cocoon({
+    healOverTime: { rate: 0.08, duration: 3, survivalRate: 0.2 },
+  });
+  // The hit the ally survived is the step right before `survived`
+  const survivedHit = (steps: any[]) =>
+    steps[steps.indexOf(named(steps, 'survived', 'Cocon')[0]) - 1].damages.find(
+      (hit: any) => hit.defender.id === 'ally',
+    );
+
+  it('leaves the healed ally at its survival share of a fatal blow', async () => {
+    expect(survivedHit(await cast(saving)).remainingHealth).toBe(200);
+  });
+
+  it('reports the blow survived under the special name', async () => {
+    const steps = await cast(saving);
+
+    expect(named(steps, 'survived', 'Cocon')[0].card).toEqual(card('ally'));
+  });
+
+  it('refuses a survival share above 1', async () => {
+    const special = cocoon({
+      healOverTime: { rate: 0.08, duration: 3, survivalRate: 1.5 },
+    });
+    const response = await fight.post([healer(special)], [enemy]).expect(400);
+
+    expect(response.body.message).toContain(
+      'player1.deck.0.skills.special.healOverTime.survivalRate must not be greater than 1',
+    );
   });
 
   it('is refused on an ATTACK special', async () => {

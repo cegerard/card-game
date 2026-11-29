@@ -819,14 +819,13 @@ export class FightingCard {
     'damageToHealth' | 'survived' | 'survivedSkillName'
   > {
     const damageToHealth = Math.min(damage, this.actualHealth);
-    const survive = this.passives.survive;
-    if (this.actualHealth - damageToHealth <= 0 && survive?.tryConsume()) {
-      const survivedDamage = this.actualHealth - 1;
-      this.receivedDamages += survivedDamage;
+    const survival =
+      this.actualHealth - damageToHealth <= 0 && this.consumeSurvival();
+    if (survival) {
       return {
-        damageToHealth: survivedDamage,
+        damageToHealth: this.settleHealthAt(survival.health),
         survived: true,
-        survivedSkillName: survive.name,
+        survivedSkillName: survival.name,
       };
     }
 
@@ -1403,13 +1402,48 @@ export class FightingCard {
    * leaves the card at 1 HP instead.
    */
   public execute(): { survived?: boolean; survivedSkillName?: string } {
-    if (this.passives.survive?.tryConsume()) {
-      this.addRealDamage(this.actualHealth - 1);
-      return { survived: true, survivedSkillName: this.passives.survive.name };
+    const survival = this.consumeSurvival();
+    if (survival) {
+      this.recordHealthRatioBeforeDamage();
+      this.settleHealthAt(survival.health);
+      return { survived: true, survivedSkillName: survival.name };
     }
 
     this.addRealDamage(this.actualHealth);
     return {};
+  }
+
+  /**
+   * What saves the card from a fatal blow, spent by the call: a running heal
+   * over time first, then its own SURVIVE (1 HP), kept for a later blow.
+   */
+  private consumeSurvival(): { name: string; health: number } | undefined {
+    const heal = this.healsOverTime.consumeSurvival(
+      ({ source }) => !this.refusesSupportFrom(source),
+    );
+    if (heal) {
+      return {
+        name: heal.name,
+        health: round2(heal.survivalRate * this.maxHealth),
+      };
+    }
+
+    const survive = this.passives.survive;
+    return survive?.tryConsume()
+      ? { name: survive.name, health: 1 }
+      : undefined;
+  }
+
+  /** Brings the card to `health` points, up or down; returns the health lost. */
+  private settleHealthAt(health: number): number {
+    const lost = this.actualHealth - health;
+    if (lost < 0) {
+      this.receivedHeal -= lost;
+      return 0;
+    }
+
+    this.receivedDamages += lost;
+    return lost;
   }
 
   public addRealDamage(damage: number): number {
