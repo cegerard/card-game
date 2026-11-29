@@ -572,6 +572,13 @@ class HealOverTimeDto {
   @IsInt()
   @Min(1)
   duration: number;
+
+  // A fatal blow taken while it runs leaves the bearer at that share of max health, once per fight
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  @Max(1)
+  survivalRate?: number;
 }
 
 class ShieldApplicationDto implements ShieldApplication {

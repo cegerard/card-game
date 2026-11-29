@@ -67,7 +67,7 @@ Simulates a turn-based card battle between two players.
   buffApplication?: BuffApplicationDto, // Optional buff application (for special attacks)
   shieldApplication?: ShieldApplicationDto, // Optional shield application (independent targeting)
   healBasis?: RateBasis, // HEALING only (400 otherwise)
-  healOverTime?: { rate, duration }, // HEALING only: ARCHITECTURE (Heal over time)
+  healOverTime?: { rate, duration, survivalRate? }, // HEALING only: ARCHITECTURE (Heal over time); survivalRate in ]0, 1]
   markedTargetBonus?: { damageType, multiplier }, // x multiplier (> 0) against a target already marked of that type
   stanceActivation?: { name, duration, immunities?: StatusCategory[], revealsConcealed?: boolean, evasionChance?: number }, // Required for STANCE: stance opened on the caster, ARCHITECTURE (Stance); evasionChance in [0, 1]
   energyRefund?: { amount, minAccuracyMargin }, // ATTACK only, integer amount >= 1, margin >= 0: ARCHITECTURE (Energy refund); amount shown in the special_attack step energy
