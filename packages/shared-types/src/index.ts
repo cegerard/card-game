@@ -82,6 +82,8 @@ export const SkillKind = {
   SPECIAL_ECHO: 'SPECIAL_ECHO',
   /** Passif : tant que le porteur vit, ses deux voisins du deck soignent `healRate` de leurs PV max au début de leur tour et subissent moins les statuts de `statusDamageReduction`. */
   AURA: 'AURA',
+  /** Passif : le porteur subit `1 + rate` fois les dégâts de `damageType` de chaque coup, tout le combat, sans jet de résistance. */
+  INNATE_VULNERABILITY: 'INNATE_VULNERABILITY',
 } as const;
 export type SkillKind = (typeof SkillKind)[keyof typeof SkillKind];
 
@@ -618,6 +620,8 @@ export interface OtherSkill {
   accuracyRate?: number;
   /** ATTACKER_INSIGHT (requis) : part de l'Esquive de base gagnée contre un ennemi qui a déjà attaqué. */
   agilityRate?: number;
+  /** INNATE_VULNERABILITY (requis) : type de dégâts que le porteur subit davantage. */
+  damageType?: DamageType;
   /** AURA : part de leurs PV max que les voisins du porteur soignent au début de leur tour. */
   healRate?: number;
   /** AURA : part des dégâts de ces statuts (dégâts sur la durée) que les voisins du porteur ne subissent pas. */

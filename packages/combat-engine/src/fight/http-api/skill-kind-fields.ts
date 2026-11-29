@@ -27,6 +27,7 @@ const RESERVED_FIELDS = {
   agilityRate: [SkillKind.ATTACKER_INSIGHT],
   healRate: [SkillKind.AURA],
   statusDamageReduction: [SkillKind.AURA],
+  damageType: [SkillKind.INNATE_VULNERABILITY],
   amount: [SkillKind.ENERGY_GAIN],
   hitAlterations: [SkillKind.CONDITIONAL_ATTACK],
   endsStance: [SkillKind.CONDITIONAL_ATTACK],

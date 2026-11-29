@@ -1040,7 +1040,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind === SkillKind.LOW_HEALTH_TARGET_BONUS ||
       o.kind === SkillKind.POISONED_ENEMY_AGILITY ||
       o.kind === SkillKind.REAL_DAMAGE ||
-      o.kind === SkillKind.WEAK_POINT_LEGACY,
+      o.kind === SkillKind.WEAK_POINT_LEGACY ||
+      o.kind === SkillKind.INNATE_VULNERABILITY,
   )
   @IsDefined()
   @IsNumber()
@@ -1090,6 +1091,7 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.POISONED_ENEMY_AGILITY &&
       o.kind !== SkillKind.ATTACKER_INSIGHT &&
       o.kind !== SkillKind.AURA &&
+      o.kind !== SkillKind.INNATE_VULNERABILITY &&
       o.kind !== SkillKind.SPECIAL_ECHO &&
       o.kind !== SkillKind.ANALYSIS &&
       o.kind !== SkillKind.AFTERSHOCK &&
@@ -1140,7 +1142,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.LOW_HEALTH_TARGET_BONUS &&
       o.kind !== SkillKind.POISONED_ENEMY_AGILITY &&
       o.kind !== SkillKind.ATTACKER_INSIGHT &&
-      o.kind !== SkillKind.AURA,
+      o.kind !== SkillKind.AURA &&
+      o.kind !== SkillKind.INNATE_VULNERABILITY,
   )
   @IsDefined()
   @IsEnum(TriggerEvent)
@@ -1288,6 +1291,12 @@ export class OtherSkillDto implements OtherSkill {
   @IsNumber()
   @Min(0)
   agilityRate?: number;
+
+  // INNATE_VULNERABILITY (required): the damage type its owner takes more of
+  @ValidateIf((o) => o.kind === SkillKind.INNATE_VULNERABILITY)
+  @IsDefined()
+  @IsEnum(DamageType)
+  damageType?: DamageType;
 
   // AURA: share of their max health the neighbours of the owner heal at the start of their turn
   @IsOptional()

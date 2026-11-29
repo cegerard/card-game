@@ -1,5 +1,6 @@
 import { AttackerInsightSkill } from './attacker-insight';
 import { AuraSkill } from './aura';
+import { InnateVulnerabilitySkill } from './innate-vulnerability';
 import { BleedEmpowermentSkill } from './bleed-empowerment';
 import { BleedStackScalingSkill } from './bleed-stack-scaling';
 import { DamageReductionSkill } from './damage-reduction';
@@ -22,4 +23,5 @@ export type CardBoundPassives = {
   poisonedEnemyAgility?: PoisonedEnemyAgilitySkill;
   attackerInsight?: AttackerInsightSkill;
   aura?: AuraSkill;
+  innateVulnerability?: InnateVulnerabilitySkill;
 };

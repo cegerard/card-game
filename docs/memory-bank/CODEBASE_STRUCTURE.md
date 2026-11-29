@@ -67,7 +67,7 @@ cards/
 │   ├── buff-transfer.ts, bleed-explosion.ts (BLEED_DETONATION)
 │   ├── survive.ts, damage-reduction.ts, dodge-bonus-denial.ts,
 │   │   bleed-stack-scaling.ts, low-health-target-bonus.ts, bleed-empowerment.ts,
-│   │   poisoned-enemy-agility.ts, aura.ts # Card-bound passives, not Skill implementors
+│   │   poisoned-enemy-agility.ts, aura.ts, innate-vulnerability.ts # Card-bound passives, not Skill implementors
 │   ├── real-damage.ts, affliction.ts # REAL_DAMAGE (real damage on targets), AFFLICTION (effect without attack)
 │   ├── analysis.ts, aftershock.ts, weak-point-legacy.ts # ANALYSIS, AFTERSHOCK, WEAK_POINT_LEGACY
 │   ├── support.ts, energy-gain.ts # SUPPORT, ENERGY_GAIN

@@ -91,7 +91,6 @@ Points que Notion laisse ouverts, décidés le 2026-11-22.
 
 | Manque | Identifiants |
 |---|---|
-| Passif permanent de dégâts subis amplifiés pour un type, sans jet de résistance | LYS-GRA-3 |
 | Événement « un allié portant mon buff a tué un ennemi » | LYS-MET-4 |
 | Condition de santé du lanceur sur l'événement d'une TRANSFORMATION, sans déclenchement par la santé | LYS-ULT-1 |
 | Purification de tous les statuts et debuffs | LYS-ULT-4 |

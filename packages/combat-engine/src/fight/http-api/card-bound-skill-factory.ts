@@ -12,6 +12,7 @@ import { PoisonedEnemyAgilitySkill } from '../core/cards/skills/poisoned-enemy-a
 import { buildTriggeredDebuff } from './attack-effect-factory';
 import { AttackerInsightSkill } from '../core/cards/skills/attacker-insight';
 import { AuraSkill } from '../core/cards/skills/aura';
+import { InnateVulnerabilitySkill } from '../core/cards/skills/innate-vulnerability';
 import { asBadRequest } from './skill-wiring-factory';
 import { OtherSkillOf } from './skill-kind-fields';
 
@@ -141,5 +142,16 @@ export function buildAura(others: OtherSkillDto[]): AuraSkill | undefined {
 
   return asBadRequest(
     () => new AuraSkill(dto.name, dto.healRate ?? 0, dto.statusDamageReduction),
+  );
+}
+
+export function buildInnateVulnerability(
+  others: OtherSkillDto[],
+): InnateVulnerabilitySkill | undefined {
+  const dto = findSkill(others, SkillKind.INNATE_VULNERABILITY);
+  if (!dto) return undefined;
+
+  return asBadRequest(
+    () => new InnateVulnerabilitySkill(dto.name, dto.damageType, dto.rate),
   );
 }

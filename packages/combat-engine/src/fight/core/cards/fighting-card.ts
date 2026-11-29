@@ -1298,7 +1298,9 @@ export class FightingCard {
       (v) => v.damageType === damageType,
     );
 
-    return 1 + (vulnerability?.rate ?? 0);
+    const innate = this.passives.innateVulnerability?.amplifier(damageType);
+
+    return (1 + (vulnerability?.rate ?? 0)) * (innate ?? 1);
   }
 
   /** Same clock as a weak point; reports the vulnerabilities that ran out. */
