@@ -182,7 +182,7 @@ Simulates a turn-based card battle between two players.
   damageType?: DamageType, // INNATE_VULNERABILITY (required): the type its owner takes `1 + rate` times
   healRate?: number, statusDamageReduction?: { rate, statuses: StateEffectType[] }, // AURA, one at least: ARCHITECTURE (Aura); rate in ]0, 1]
   amount?: number, // ENERGY_GAIN (required, integer >= 1)
-  shield?: { rate, duration }, cleanse?: number, alterations?: { type, rate, duration, polarity }[], // SUPPORT only: shield of rate × caster max health, statuses removed at random, alterations — on each target
+  shield?: { rate, duration, basis? }, cleanse?: number, alterations?: { type, rate, duration, polarity }[], // SUPPORT only: shield of rate × caster max health (basis `caster-max-health`, default) or the target one (`target-max-health`), statuses removed at random, alterations — on each target
   // CONDITIONAL_ATTACK fields:
   damages?: DamageCompositionDto[], // Required unless bleedDetonation is set
   hits?: number, // Not allowed with bleedDetonation (400)

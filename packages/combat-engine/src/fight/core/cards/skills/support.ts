@@ -1,4 +1,5 @@
 import type { BuffType, StateEffectType } from '@card-game/shared-types';
+import { ShieldBasis } from '@card-game/shared-types';
 import { FightingCard } from '../fighting-card';
 import { FightingContext } from '../@types/fighting-context';
 import { TargetingCardStrategy } from '../../targeting-card-strategies/targeting-card-strategy';
@@ -11,8 +12,8 @@ import {
 import { Skill, SkillKind, SupportSkillResults } from './skill';
 
 export type SupportConfig = {
-  /** Shield of `rate` of the caster max health, for `duration` turns. */
-  shield?: { rate: number; duration: number };
+  /** Shield of `rate` of the caster max health, or each target with that basis, for `duration` turns. */
+  shield?: { rate: number; duration: number; basis?: ShieldBasis };
   /** Statuses removed from each target, picked at random. */
   cleanse?: number;
   alterations?: {
@@ -54,6 +55,12 @@ export class SupportSkill implements Skill {
     }
     if (shield && (shield.rate <= 0 || shield.duration < 0)) {
       throw new Error('SUPPORT shield needs a rate above 0 and a duration');
+    }
+    if (
+      shield?.basis !== undefined &&
+      !Object.values<string>(ShieldBasis).includes(shield.basis)
+    ) {
+      throw new Error(`Unknown SUPPORT shield basis: ${shield.basis}`);
     }
   }
 
@@ -102,8 +109,11 @@ export class SupportSkill implements Skill {
     const shield = this.config.shield;
     if (!shield) return undefined;
 
+    const sized =
+      shield.basis === ShieldBasis.TARGET_MAX_HEALTH ? target : source;
+
     return target.applyShieldPoints(
-      Math.round(shield.rate * source.maxHealth),
+      Math.round(shield.rate * sized.maxHealth),
       shield.duration,
     );
   }

@@ -60,6 +60,7 @@ import {
   EffectType,
   Element,
   RateBasis,
+  ShieldBasis,
   SkillKind,
   SpecialKind,
   StatusCategory,
@@ -518,6 +519,11 @@ class SupportShieldDto {
   @IsInt()
   @Min(0)
   duration: number;
+
+  // Whose max health the shield is a share of: the caster (default) or each target
+  @IsOptional()
+  @IsEnum(ShieldBasis)
+  basis?: ShieldBasis;
 }
 
 class StatAlterationDto implements StatAlteration {

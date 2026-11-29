@@ -143,6 +143,13 @@ export const RateBasis = {
 } as const;
 export type RateBasis = (typeof RateBasis)[keyof typeof RateBasis];
 
+/** Ce dont le bouclier d'un SUPPORT est une part : les PV max du lanceur (défaut) ou ceux de chaque cible. */
+export const ShieldBasis = {
+  CASTER_MAX_HEALTH: 'caster-max-health',
+  TARGET_MAX_HEALTH: 'target-max-health',
+} as const;
+export type ShieldBasis = (typeof ShieldBasis)[keyof typeof ShieldBasis];
+
 export const DodgeStrategy = {
   SIMPLE_DODGE: 'simple-dodge',
   RANDOM_DODGE: 'random-dodge',
@@ -629,7 +636,7 @@ export interface OtherSkill {
   /** ENERGY_GAIN (requis) : énergie gagnée à chaque déclenchement. */
   amount?: number;
   /** SUPPORT : bouclier de `rate` × la santé max du lanceur, pour `duration` tours. */
-  shield?: { rate: number; duration: number };
+  shield?: { rate: number; duration: number; basis?: ShieldBasis };
   /** SUPPORT : statuts retirés au hasard de chaque cible. */
   cleanse?: number;
   /** SUPPORT : altérations laissées sur chaque cible. */
