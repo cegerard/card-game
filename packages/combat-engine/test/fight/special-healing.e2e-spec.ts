@@ -1,4 +1,4 @@
-import { card, dummy, useFight } from '../helpers/kit';
+import { card, dummy, named, useFight } from '../helpers/kit';
 
 // The enemy hits every card for 300 at each action: by the healer second
 // action, the special ready, its ally has 400 of its 1000 health points left.
@@ -172,5 +172,45 @@ describe('HEALING special heal over time', () => {
     expect(response.body.message).toBe(
       'Only a HEALING special takes: healOverTime',
     );
+  });
+});
+
+describe('HEALING special with nobody to heal', () => {
+  const fight = useFight();
+  // The enemy first strike kills the ally before the healer special is ready
+  const castAlone = (special: object) =>
+    fight([healer(special), dummy('ally', { health: 300 })], [enemy]);
+  const healerActions = (steps: any[]) =>
+    steps
+      .filter((s) => (s.attacker ?? s.source)?.id === 'healer')
+      .map((s) => s.kind);
+
+  it('is not cast once the last ally is dead', async () => {
+    const steps = await castAlone(cocoon());
+
+    expect(named(steps, 'healing', 'Cocon')).toEqual([]);
+  });
+
+  it('lets the healer attack instead, its gauge kept', async () => {
+    const steps = await castAlone(cocoon());
+
+    expect(healerActions(steps).slice(0, 3)).toEqual([
+      'attack',
+      'attack',
+      'attack',
+    ]);
+  });
+
+  it('is still cast when its own shield targeting finds somebody', async () => {
+    const shieldApplication = {
+      rate: 0.15,
+      duration: 2,
+      targetingStrategy: 'self',
+    };
+    const steps = await castAlone(cocoon({ shieldApplication }));
+
+    expect(named(steps, 'shield_applied', 'Cocon')[0].targets).toEqual([
+      { target: card('healer'), points: 1500 },
+    ]);
   });
 });

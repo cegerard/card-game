@@ -147,13 +147,15 @@ export class ActionStage {
     reports: ActionReport[];
     skillUsed: boolean;
   } {
-    const offensive =
-      !card.isSpecialReady() || card.specialKind() === 'specialAttack';
+    const castsSpecial = card.canCastSpecial(
+      fightingContextOf(card, this.player1, this.player2),
+    );
+    const offensive = !castsSpecial || card.specialKind() === 'specialAttack';
     if (offensive && card.failsOffensiveAction()) {
       return { reports: [this.actionFailedReport(card)], skillUsed: false };
     }
 
-    if (card.isSpecialReady()) {
+    if (castsSpecial) {
       return { reports: [this.launchSpecial(card)], skillUsed: true };
     }
 

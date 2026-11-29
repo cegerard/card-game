@@ -38,11 +38,7 @@ export class SpecialHealing extends BaseSpecial {
     _targetingStrategy?: TargetingCardStrategy,
   ): SpecialResult {
     const { basis, shield, shieldsHealedTargets, healOverTime } = this.options;
-    const targets = this.targetingStrategy.targetedCards(
-      source,
-      context.sourcePlayer,
-      context.opponentPlayer,
-    );
+    const targets = this.targetsOf(source, context);
 
     const actionResults = targets
       .filter((target) => !target.refusesSupportFrom(source))
@@ -72,7 +68,26 @@ export class SpecialHealing extends BaseSpecial {
     };
   }
 
+  /** Somebody to heal, or to shield: support-blocked targets still count, the shield lands on them. */
+  public findsTargets(source: FightingCard, context: FightingContext) {
+    const { shield, shieldsHealedTargets } = this.options;
+    const targets = this.targetsOf(source, context);
+    const shielded = shieldsHealedTargets
+      ? targets
+      : (shield?.targetsOf(source, context) ?? []);
+
+    return targets.length > 0 || shielded.length > 0;
+  }
+
   public getSpecialKind(): string {
     return 'specialHealing';
+  }
+
+  private targetsOf(source: FightingCard, context: FightingContext) {
+    return this.targetingStrategy.targetedCards(
+      source,
+      context.sourcePlayer,
+      context.opponentPlayer,
+    );
   }
 }

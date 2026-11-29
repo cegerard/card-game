@@ -25,7 +25,7 @@ export class ShieldApplication {
     }));
   }
 
-  private targetsOf(
+  public targetsOf(
     source: FightingCard,
     context: FightingContext,
     primaryTargets?: FightingCard[],
