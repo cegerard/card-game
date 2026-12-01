@@ -4,6 +4,7 @@ import type {
 } from '@card-game/shared-types';
 import { ExecutionResult } from '../@types/action-result/execution-result';
 import { FightingCard } from '../fighting-card';
+import { HealthThresholdCondition } from '../@types/skill-activation-conditions/health-threshold-condition';
 import { RemovedAlteration } from '../@types/alteration/card-alterations';
 import { HealingResults } from '../@types/action-result/healing-results';
 import {
@@ -198,6 +199,9 @@ export interface Skill {
    * never launched and keeps its cooldown.
    */
   readonly requiresUndamaged?: boolean;
+
+  /** Set, the skill only fires while its owner health meets it; gated like `requiredStance`. */
+  readonly ownerHealthCondition?: HealthThresholdCondition;
 
   /**
    * Executes the skill. When `targetingStrategy` is provided, it overrides

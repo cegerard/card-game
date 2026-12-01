@@ -16,6 +16,7 @@ const RESERVED_FIELDS = {
   criticalDamageRate: [SkillKind.TRANSFORMATION],
   battlefield: [SkillKind.TRANSFORMATION],
   activationEventThreshold: [SkillKind.TRANSFORMATION],
+  eventOnly: [SkillKind.TRANSFORMATION],
   perLivingAlly: [SkillKind.ALTERATION],
   whileHealthBelow: [SkillKind.ALTERATION],
   whileShielded: [SkillKind.ALTERATION],

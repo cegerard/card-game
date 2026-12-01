@@ -680,7 +680,8 @@ export class FightingCard {
         (s) =>
           s.isTriggered(trigger) &&
           (!s.requiredStance || this.hasStance(s.requiredStance)) &&
-          (!s.requiresUndamaged || !this.damagedSinceLastAction),
+          (!s.requiresUndamaged || !this.damagedSinceLastAction) &&
+          (s.ownerHealthCondition?.evaluate(this) ?? true),
       )
       .map((skill) =>
         skill.launch(this, context, this.currentTargetingOverride),

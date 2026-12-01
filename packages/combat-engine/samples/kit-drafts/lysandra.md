@@ -92,5 +92,4 @@ Points que Notion laisse ouverts, décidés le 2026-11-22.
 | Manque | Identifiants |
 |---|---|
 | Événement « un allié portant mon buff a tué un ennemi » | LYS-MET-4 |
-| Condition de santé du lanceur sur l'événement d'une TRANSFORMATION, sans déclenchement par la santé | LYS-ULT-1 |
 | Prolongation, à la mort du lanceur, des altérations et soins qu'il a posés hors battlefield | LYS-ULT-6 |

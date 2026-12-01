@@ -1234,6 +1234,11 @@ export class OtherSkillDto implements OtherSkill {
   @IsBoolean()
   statusImmunity?: boolean;
 
+  // TRANSFORMATION: only activationEvent sets it off, activationCondition gates it on the owner health
+  @IsOptional()
+  @IsBoolean()
+  eventOnly?: boolean;
+
   @IsOptional()
   @IsNumber()
   @IsPositive()

@@ -604,6 +604,8 @@ export interface OtherSkill {
   statAlterations?: StatAlteration[];
   lifestealRate?: number;
   statusImmunity?: boolean;
+  /** TRANSFORMATION : seul `activationEvent` la déclenche ; `activationCondition` ne réagit plus à la santé du porteur, elle conditionne l'événement. */
+  eventOnly?: boolean;
   endCostRate?: number;
   /** TRANSFORMATION : postures ouvertes sur le porteur, chacune pour sa durée. */
   stanceActivations?: StanceActivation[];

@@ -171,6 +171,7 @@ Simulates a turn-based card battle between two players.
   stanceActivations?: StanceActivation[], // TRANSFORMATION only (400 otherwise): stances opened on the owner, each for its own duration
   criticalDamageRate?: number, // TRANSFORMATION only: critical multiplier x (1 + rate) while it runs
   activationEvent?: TriggerEvent, // DORMANT (above); TRANSFORMATION: an event setting it off too, still once
+  eventOnly?: boolean, // TRANSFORMATION with activationEvent only: the event alone sets it off, activationCondition then gates it on the owner health
   poisonSurge?: { stacks: number, damageMultiplier: number }, // TRANSFORMATION only: surges every living stacked poison (ARCHITECTURE), `status_change: poison` per card
   battlefield?: BattlefieldDto, // TRANSFORMATION only: laid when it starts
   activationEventThreshold?: number, // TRANSFORMATION, required with activationEvent any-ally-health-below: the ally health ratio
