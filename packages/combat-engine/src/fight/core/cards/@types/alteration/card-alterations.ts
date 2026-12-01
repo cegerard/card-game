@@ -110,6 +110,17 @@ export class CardAlterations {
     return removed;
   }
 
+  /** Removes and reports every alteration of that polarity. */
+  public removeAll(polarity: Polarity): RemovedAlteration[] {
+    const removed = this.of(polarity).map((a) => ({
+      type: a.type,
+      value: a.value,
+    }));
+    this.keep(polarity, () => false);
+
+    return removed;
+  }
+
   public decreaseDurations(): {
     expiredBuffs: Buff[];
     expiredDebuffs: Debuff[];

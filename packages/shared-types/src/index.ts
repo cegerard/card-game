@@ -635,10 +635,12 @@ export interface OtherSkill {
   statusDamageReduction?: { rate: number; statuses: StateEffectType[] };
   /** ENERGY_GAIN (requis) : énergie gagnée à chaque déclenchement. */
   amount?: number;
-  /** SUPPORT : bouclier de `rate` × la santé max du lanceur, pour `duration` tours. */
+  /** SUPPORT : bouclier de `rate` × la santé max du lanceur (ou de chaque cible selon `basis`), pour `duration` tours. */
   shield?: { rate: number; duration: number; basis?: ShieldBasis };
   /** SUPPORT : statuts retirés au hasard de chaque cible. */
   cleanse?: number;
+  /** SUPPORT : retire tous les statuts et tous les debuffs de chaque cible (pas avec `cleanse`). */
+  purge?: boolean;
   /** SUPPORT : altérations laissées sur chaque cible. */
   alterations?: Omit<StatAlteration, 'targetingStrategy' | 'condition'>[];
   /** STANCE : chance d'ouverture, nulle avant `fromTurn`, +`increment` à chaque échec, 0 après ouverture ; jamais pendant la posture. */

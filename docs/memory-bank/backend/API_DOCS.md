@@ -182,7 +182,7 @@ Simulates a turn-based card battle between two players.
   damageType?: DamageType, // INNATE_VULNERABILITY (required): the type its owner takes `1 + rate` times
   healRate?: number, statusDamageReduction?: { rate, statuses: StateEffectType[] }, // AURA, one at least: ARCHITECTURE (Aura); rate in ]0, 1]
   amount?: number, // ENERGY_GAIN (required, integer >= 1)
-  shield?: { rate, duration, basis? }, cleanse?: number, alterations?: { type, rate, duration, polarity }[], // SUPPORT only: shield of rate × caster max health (basis `caster-max-health`, default) or the target one (`target-max-health`), statuses removed at random, alterations — on each target
+  shield?: { rate, duration, basis? }, cleanse?: number, purge?: boolean, alterations?: { type, rate, duration, polarity }[], // SUPPORT only: shield of rate × caster max health (basis `caster-max-health`, default) or the target one (`target-max-health`), statuses removed at random, or every status and debuff (purge, not with cleanse), alterations — on each target
   // CONDITIONAL_ATTACK fields:
   damages?: DamageCompositionDto[], // Required unless bleedDetonation is set
   hits?: number, // Not allowed with bleedDetonation (400)
@@ -285,7 +285,7 @@ Simulates a turn-based card battle between two players.
 | `special_stance` | `name`, `caster`, `energy` (0) | A STANCE special is cast; no `damages`. Followed, when present, by `stance_started`, `buff`, `debuff`, `shield_applied`, `concealment_started` |
 | `healing` | `name?`, `source`, `heal: { target, healed, remainingHealth }[]`, `energy`, `powerId?` | A card heals |
 | `buff` / `debuff` | `name?`, `source`, `alterations: { target, kind, value, remainingTurns }[]`, `energy`, `powerId?` | An alteration is applied |
-| `buff_removed` / `debuff_removed` | `source`, `eventName`, `removed: { target, kind, value }[]`, `powerId?` | A skill end event removes event-bound alterations |
+| `buff_removed` / `debuff_removed` | `source`, `eventName`, `removed: { target, kind, value }[]`, `powerId?` | A skill end event removes event-bound alterations; a SUPPORT `purge` its targets debuffs (`eventName`: the skill name) |
 | `buff_expired` / `debuff_expired` | `card`, `expired: { kind, value }[]` | Turn end, duration reached 0 |
 | `buff_transferred` | `name`, `source`, `target`, `alterations: { kind, value, remainingTurns }[]` | BUFF_TRANSFER moved buffs (absent if none or nobody targeted); a permanent buff reports a null duration |
 | `status_change` | `card`, `status: dead \| poison \| burn \| freeze \| stunt \| bleed \| hypothermia \| entangle`, `stacks?` | After an attack: status applied or card dead; `stacks` (bleed) = count after application |
@@ -387,7 +387,7 @@ Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *
 - `ANALYSIS`: `event`, `maxStacks`, `effect`; no targeting
 - `AFTERSHOCK`: `event`, `damages`; optional `effect`, `requiresStance`
 - `WEAK_POINT_LEGACY`: `event`, `rate`; optional `requiresStance`
-- `SUPPORT`: `event`, `targetingStrategy` and a `shield`, `cleanse` or `alterations`; optional `interval`, `energyCost`; on `next-action` it takes the action when it helps somebody
+- `SUPPORT`: `event`, `targetingStrategy` and a `shield`, `cleanse`, `purge` or `alterations`; optional `interval`, `energyCost`; on `next-action` it takes the action when it helps somebody
 - `ENERGY_GAIN`: `event`, `amount`, no targeting; never fills past the special cost
 - `SPECIAL_ECHO`: `event`, no targeting; optional `requiresStance`; 400 unless the owner special is an ATTACK
 

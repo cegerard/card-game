@@ -115,7 +115,7 @@ Laid by a STANCE special or a TRANSFORMATION. `deploy()` first revives the allie
 
 - **Entangle**: control status (`CardStateEntangled`, no clock, immunity and resistance apply). `ActionStage` calls `failsOffensiveAction()` before an attack special or the regular action (plain attack or `next-action` skill, presumed offensive): it consumes the entanglement and rolls its chance; a failure reports `action_failed`, launches nothing and charges no energy.
 - **Energy drain**: `drainEnergy()`, never below 0, no roll. **Vulnerability**: one per damage type, replaced by a new one, resisted, timed like a weak point. INNATE_VULNERABILITY is a permanent one on its owner, never rolled, multiplying the timed one (`vulnerabilityAmplifier()`).
-- **Support block**: `refusesSupportFrom(source)` turns away heals (`applyHealing()`, battlefield heal) and buffs (alteration skills, special alterations, SUPPORT, battlefield aura, BUFF_TRANSFER) cast by another card. Shield and cleanse still land. Resisted, timed.
+- **Support block**: `refusesSupportFrom(source)` turns away heals (`applyHealing()`, battlefield heal) and buffs (alteration skills, special alterations, SUPPORT, battlefield aura, BUFF_TRANSFER) cast by another card. Shield, cleanse and purge still land. Resisted, timed.
 - **Heavy-hit termination**: an alteration with `terminationDamageRate` ends on its `terminationEvent` only when `EndEventProcessor` gets a hit rate (`damage-taken-<id>`: health lost / max health) strictly above it.
 - **Insight** (ATTACKER_INSIGHT): accuracy and agility bonus against an enemy whose `hasAttacked` is set by `revealAttacker()` (any attack that targeted somebody).
 - **Random enemies**: `RandomEnemiesStrategy` draws `targetCount` targetable enemies per launch.

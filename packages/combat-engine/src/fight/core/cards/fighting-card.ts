@@ -560,6 +560,17 @@ export class FightingCard {
     return this.statuses.cleanseRandom(this.randomizer);
   }
 
+  /** Takes every status and every debuff away; reports what went. */
+  public purge(): {
+    cleansed: StateEffectType[];
+    debuffs: RemovedAlteration[];
+  } {
+    return {
+      cleansed: this.statuses.cleanseAll(),
+      debuffs: this.alterations.removeAll('debuff'),
+    };
+  }
+
   public get isEntangled(): boolean {
     return this.statuses.has('entangle');
   }

@@ -322,7 +322,7 @@ function pushAlterationStep(
   });
 }
 
-/** The shields, then the cleansed statuses, then the alterations of a support. */
+/** The shields, the cleansed statuses, the purged debuffs, then the alterations of a support. */
 function supportSteps(
   card: FightingCard,
   { name, powerId, results }: SupportSkillResults,
@@ -351,6 +351,21 @@ function supportSteps(
       }),
     ),
   );
+  const purged = results.flatMap(({ target, purgedDebuffs }) =>
+    purgedDebuffs.map(({ type, value }) => ({
+      target: target.identityInfo,
+      kind: type,
+      value,
+    })),
+  );
+  if (purged.length > 0) {
+    steps.push({
+      kind: StepKind.DebuffRemoved,
+      source: card.identityInfo,
+      eventName: name,
+      removed: purged,
+    });
+  }
   pushAlterationsByPolarity(steps, card, {
     name,
     powerId,

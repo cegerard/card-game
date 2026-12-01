@@ -7,6 +7,7 @@ import { NextAction } from '../../../trigger/next-action';
 import { EveryNTurnsCondition } from '../../@types/attack/conditions/every-n-turns-condition';
 import { LowestHealthAllyStrategy } from '../../../targeting-card-strategies/most-wounded-ally';
 import { CardStatePoisoned } from '../../@types/state/card-state-poisoned';
+import { CardStateBurned } from '../../@types/state/card-state-burned';
 import { skillResultsToSteps } from '../../../fight-simulator/skill-results-to-steps';
 
 const GUST: SupportConfig = {
@@ -82,6 +83,54 @@ describe('SupportSkill', () => {
     expect(launch().results[0].cleansed).toEqual(['poison']);
   });
 
+  const purging = () =>
+    new SupportSkill(
+      'Purification',
+      new NextAction(),
+      new LowestHealthAllyStrategy(),
+      new EveryNTurnsCondition(3),
+      { purge: true },
+    );
+
+  it('purges every status of the target', () => {
+    ally.setState(new CardStatePoisoned(1, 3, 10));
+    ally.setState(new CardStateBurned(1, 3, 10));
+    skill = purging();
+
+    expect(launch().results[0].cleansed).toEqual(['poison', 'burn']);
+  });
+
+  it('purges every debuff of the target', () => {
+    ally.applyDebuff('speed', 0.2, 2);
+    ally.applyDebuff('attack', 0.1, 2);
+    skill = purging();
+    launch();
+
+    expect(ally.actualSpeed).toBe(100);
+  });
+
+  it('reports the debuffs it purged', () => {
+    ally.applyDebuff('speed', 0.2, 2);
+    skill = purging();
+
+    expect(launch().results[0].purgedDebuffs).toEqual([
+      { type: 'speed', value: 20 },
+    ]);
+  });
+
+  it('rejects a cleanse along a purge', () => {
+    expect(
+      () =>
+        new SupportSkill(
+          'x',
+          new NextAction(),
+          new LowestHealthAllyStrategy(),
+          new EveryNTurnsCondition(3),
+          { cleanse: 1, purge: true },
+        ),
+    ).toThrow('SUPPORT takes a cleanse or a purge, not both');
+  });
+
   it('alters the target', () => {
     launch();
 
@@ -135,7 +184,9 @@ describe('SupportSkill', () => {
           new EveryNTurnsCondition(3),
           {},
         ),
-    ).toThrow('SUPPORT skill requires a shield, a cleanse or alterations');
+    ).toThrow(
+      'SUPPORT skill requires a shield, a cleanse, a purge or alterations',
+    );
   });
 
   describe('with an energy cost', () => {

@@ -1341,6 +1341,11 @@ export class OtherSkillDto implements OtherSkill {
   @Min(1)
   cleanse?: number;
 
+  // SUPPORT: every status and every debuff removed from each target
+  @IsOptional()
+  @IsBoolean()
+  purge?: boolean;
+
   // SUPPORT: alterations left on each target
   @IsOptional()
   @IsArray()
