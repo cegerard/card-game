@@ -16,6 +16,7 @@ import { TransformedTrigger } from '../core/trigger/transformed';
 import { EnemiesAnalysedTrigger } from '../core/trigger/enemies-analysed';
 import { Trigger } from '../core/trigger/trigger';
 import { AnyAllyDeathTrigger } from '../core/trigger/any-ally-death';
+import { BuffedAllyKillTrigger } from '../core/trigger/buffed-ally-kill';
 import { AllySkillUsedTrigger } from '../core/trigger/ally-skill-used';
 
 const STRATEGY_MAP: Record<string, Trigger> = {
@@ -31,6 +32,7 @@ const STRATEGY_MAP: Record<string, Trigger> = {
   [TriggerEvent.TRANSFORMED]: new TransformedTrigger(),
   [TriggerEvent.ENEMIES_ANALYSED]: new EnemiesAnalysedTrigger(),
   [TriggerEvent.ANY_ALLY_DEATH]: new AnyAllyDeathTrigger(),
+  [TriggerEvent.BUFFED_ALLY_KILL]: new BuffedAllyKillTrigger(),
   [TriggerEvent.ALLY_SKILL_USED]: new AllySkillUsedTrigger(),
 };
 

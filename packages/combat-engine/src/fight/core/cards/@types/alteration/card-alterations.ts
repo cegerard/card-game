@@ -5,6 +5,7 @@ import {
   Buff,
   Debuff,
 } from './alteration-detail';
+import type { FightingCard } from '../../fighting-card';
 import { LiveRate } from './live-rate';
 
 type Polarity = AlterationDetail['polarity'];
@@ -14,6 +15,7 @@ export type AlterationOptions = {
   live?: LiveRate;
   origin?: string;
   terminationDamageRate?: number;
+  caster?: FightingCard;
 };
 
 export type AlterationRequest = AlterationOptions & {
@@ -110,6 +112,15 @@ export class CardAlterations {
     return removed;
   }
 
+  /** The cards that cast the running buffs, each once. */
+  public buffCasters(): FightingCard[] {
+    return [
+      ...new Set(
+        this.buffs.map((b) => b.caster).filter((c) => c !== undefined),
+      ),
+    ];
+  }
+
   /** Removes and reports every alteration of that polarity. */
   public removeAll(polarity: Polarity): RemovedAlteration[] {
     const removed = this.of(polarity).map((a) => ({
@@ -178,6 +189,7 @@ export class CardAlterations {
     live,
     origin,
     terminationDamageRate,
+    caster,
   }: AlterationRequest): Omit<AlterationDetail, 'polarity'> {
     return {
       type,
@@ -189,6 +201,7 @@ export class CardAlterations {
       live,
       origin,
       terminationDamageRate,
+      caster,
     };
   }
 

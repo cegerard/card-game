@@ -363,6 +363,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 - `damage-taken`: every landed hit on the monitored card; `dodge`: every dodge of it, evasion and decoys included
 - `bleed-stacks-applied`: once per fight per skill, when the stacks the owner **laid** reach `stackThreshold`
 - `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `ally-skill-used` (allies of a card whose action is not its plain attack)
+- `buffed-ally-kill`: on the caster of a buff, skill or special laid, whose bearer (an ally) killed an enemy while carrying it
 
 ### SpecialKind
 
