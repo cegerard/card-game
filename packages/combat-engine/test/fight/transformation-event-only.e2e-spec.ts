@@ -1,6 +1,7 @@
 import { card, dummy, ofKind, useFight } from '../helpers/kit';
 
-// The enemy hits every card for 300: its first hit kills the frail ally.
+// The enemy hits every card for 300: its first hit kills the frail ally and
+// leaves a phoenix of 500 health points at 40% exactly.
 const ascension = (fields: object = {}) => ({
   kind: 'TRANSFORMATION',
   name: 'Ascension du Phénix',
@@ -9,7 +10,7 @@ const ascension = (fields: object = {}) => ({
   eventOnly: true,
   activationCondition: {
     type: 'health-threshold',
-    operator: 'above',
+    operator: 'at-least',
     threshold: 0.4,
   },
   ...fields,
@@ -46,8 +47,14 @@ describe('TRANSFORMATION set off by its event only', () => {
     expect(started.card).toEqual(card('phoenix'));
   });
 
+  it('transforms at an ally death while its owner health is at the threshold', async () => {
+    const [started] = await transformations([phoenix(500), frail]);
+
+    expect(started.card).toEqual(card('phoenix'));
+  });
+
   it('stays silent at an ally death while its owner health is under the threshold', async () => {
-    expect(await transformations([phoenix(500), frail])).toEqual([]);
+    expect(await transformations([phoenix(450), frail])).toEqual([]);
   });
 
   it('is never set off by its owner health alone', async () => {

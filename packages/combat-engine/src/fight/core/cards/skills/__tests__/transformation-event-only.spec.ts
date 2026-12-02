@@ -40,6 +40,23 @@ describe('TransformationSkill set off by its event only', () => {
     expect(owner.launchSkills('any-ally-death', context)).toEqual([]);
   });
 
+  it('fires at exactly the threshold with the at-least operator', () => {
+    const atLeast = new TransformationSkill({
+      name: 'Ascension du Phénix',
+      activationCondition: new HealthThresholdCondition('at-least', 0.4),
+      duration: 3,
+      activationTrigger: new AnyAllyDeathTrigger(),
+      eventOnly: true,
+    });
+    const phoenix = createFightingCard({
+      health: 1000,
+      extraSkills: [atLeast],
+    });
+    phoenix.addRealDamage(600);
+
+    expect(phoenix.launchSkills('any-ally-death', context)).toHaveLength(1);
+  });
+
   it('can still fire once its owner health meets the condition again', () => {
     owner.addRealDamage(700);
     owner.launchSkills('any-ally-death', context);

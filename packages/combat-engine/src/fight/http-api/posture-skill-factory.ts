@@ -8,7 +8,10 @@ import {
 import { OtherSkillDto } from './dto/fight-data.dto';
 import { Randomizer } from '../core/randomizer';
 import { Alteration } from '../core/cards/@types/alteration/alteration';
-import { HealthThresholdCondition } from '../core/cards/@types/skill-activation-conditions/health-threshold-condition';
+import {
+  HealthOperator,
+  HealthThresholdCondition,
+} from '../core/cards/@types/skill-activation-conditions/health-threshold-condition';
 import { RampingChance } from '../core/cards/@types/stance/ramping-chance';
 import { ShieldSkill } from '../core/cards/skills/shield';
 import { ProtectionSkill } from '../core/cards/skills/protection';
@@ -61,7 +64,7 @@ export function buildShield(
     skillData.rate,
     buildSkillTargeting(skillData),
     new HealthThresholdCondition(
-      skillData.activationCondition.operator as 'below' | 'above',
+      skillData.activationCondition.operator as HealthOperator,
       skillData.activationCondition.threshold,
     ),
   );
@@ -148,8 +151,7 @@ export function buildTransformation(
       new TransformationSkill({
         name: skillData.name,
         activationCondition: new HealthThresholdCondition(
-          (skillData.activationCondition.operator as 'below' | 'above') ??
-            'below',
+          (skillData.activationCondition.operator as HealthOperator) ?? 'below',
           threshold,
         ),
         duration: skillData.duration,

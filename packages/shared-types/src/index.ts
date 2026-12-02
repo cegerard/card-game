@@ -249,7 +249,8 @@ export interface BuffCondition {
   allyName?: string;
   multiplier?: number;
   threshold?: number;
-  operator?: 'below' | 'above';
+  /** `below` et `above` sont stricts ; `at-least` vaut aussi au seuil. */
+  operator?: 'below' | 'above' | 'at-least';
   /** Condition 'probability' uniquement : chance d'activation du skill. */
   probability?: number;
 }
