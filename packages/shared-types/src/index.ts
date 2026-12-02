@@ -249,7 +249,8 @@ export interface BuffCondition {
   allyName?: string;
   multiplier?: number;
   threshold?: number;
-  operator?: 'below' | 'above';
+  /** `below` et `above` sont stricts ; `at-least` vaut aussi au seuil. */
+  operator?: 'below' | 'above' | 'at-least';
   /** Condition 'probability' uniquement : chance d'activation du skill. */
   probability?: number;
 }
@@ -604,6 +605,8 @@ export interface OtherSkill {
   statAlterations?: StatAlteration[];
   lifestealRate?: number;
   statusImmunity?: boolean;
+  /** TRANSFORMATION : seul `activationEvent` la déclenche ; `activationCondition` ne réagit plus à la santé du porteur, elle conditionne l'événement. */
+  eventOnly?: boolean;
   endCostRate?: number;
   /** TRANSFORMATION : postures ouvertes sur le porteur, chacune pour sa durée. */
   stanceActivations?: StanceActivation[];

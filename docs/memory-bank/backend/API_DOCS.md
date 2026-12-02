@@ -148,7 +148,7 @@ Simulates a turn-based card battle between two players.
   targetCardId?: string, // Required when event=ally-death, ally-health-below, damage-taken or dodge, and for the last-attacker-of-ally and last-dodged-attacker targetings (never for any-ally-health-below): id of the monitored card
   requiresStance?: string, // Skill only fires while its owner holds that stance (see SpecialDto.stanceActivation); required for BLEED_EMPOWERMENT
   // SHIELD-specific fields:
-  activationCondition?: { type?: "health-threshold" | "ally-presence" | "probability", operator?: "below" | "above", threshold?: number, allyName?: string, probability?: number }, // Health ratio threshold of SHIELD, ally-health-below, any-ally-health-below, most-wounded-ally and LOW_HEALTH_TARGET_BONUS (required there, in ]0, 1]); "probability" gates a triggered ALTERATION per event; the trigger alone reads it on any-ally-health-below and enemy-killed (ARCHITECTURE)
+  activationCondition?: { type?: "health-threshold" | "ally-presence" | "probability", operator?: "below" | "above" | "at-least", threshold?: number, allyName?: string, probability?: number }, // below/above strict, at-least inclusive. Health ratio threshold of SHIELD, ally-health-below, any-ally-health-below, most-wounded-ally and LOW_HEALTH_TARGET_BONUS (required there, in ]0, 1]); "probability" gates a triggered ALTERATION per event; the trigger alone reads it on any-ally-health-below and enemy-killed (ARCHITECTURE)
   buffType?: BuffType, // Required by BUFF and BUFF_TRANSFER (type of the buffs handed over)
   duration?: number, // Required if kind=BUFF (0 = infinite: permanent or event-bound). CONCEALMENT: optional integer >= 0, omitted = until the card attacks. BLEED_EMPOWERMENT: optional integer >= 1 (400 otherwise), turns each stack laid during the stance bleeds
   stackId?: string, // ALTERATION (buff or debuff): name of the stack pile it counts against, shared by the alterations of the same polarity carrying that id
@@ -171,6 +171,7 @@ Simulates a turn-based card battle between two players.
   stanceActivations?: StanceActivation[], // TRANSFORMATION only (400 otherwise): stances opened on the owner, each for its own duration
   criticalDamageRate?: number, // TRANSFORMATION only: critical multiplier x (1 + rate) while it runs
   activationEvent?: TriggerEvent, // DORMANT (above); TRANSFORMATION: an event setting it off too, still once
+  eventOnly?: boolean, // TRANSFORMATION with activationEvent only: the event alone sets it off, activationCondition then gates it on the owner health
   poisonSurge?: { stacks: number, damageMultiplier: number }, // TRANSFORMATION only: surges every living stacked poison (ARCHITECTURE), `status_change: poison` per card
   battlefield?: BattlefieldDto, // TRANSFORMATION only: laid when it starts
   activationEventThreshold?: number, // TRANSFORMATION, required with activationEvent any-ally-health-below: the ally health ratio

@@ -87,8 +87,9 @@ class BuffConditionDto implements BuffCondition {
   threshold?: number;
 
   @IsOptional()
-  @IsIn(['below', 'above'])
-  operator?: 'below' | 'above';
+  // below and above are strict, at-least holds at the threshold too
+  @IsIn(['below', 'above', 'at-least'])
+  operator?: 'below' | 'above' | 'at-least';
 
   // PROBABILITY condition only: activation chance of the skill
   @IsOptional()
@@ -1233,6 +1234,11 @@ export class OtherSkillDto implements OtherSkill {
   @IsOptional()
   @IsBoolean()
   statusImmunity?: boolean;
+
+  // TRANSFORMATION: only activationEvent sets it off, activationCondition gates it on the owner health
+  @IsOptional()
+  @IsBoolean()
+  eventOnly?: boolean;
 
   @IsOptional()
   @IsNumber()

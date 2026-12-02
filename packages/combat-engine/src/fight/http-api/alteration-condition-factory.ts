@@ -3,10 +3,10 @@ import { AlterationCondition } from '../core/cards/@types/alteration/alteration-
 import { AllyPresenceCondition } from '../core/cards/@types/alteration/conditions/ally-presence-condition';
 import { HealthThresholdCondition } from '../core/cards/@types/alteration/conditions/health-threshold-condition';
 import { ProbabilityCondition } from '../core/cards/@types/alteration/conditions/probability-condition';
+import { HealthOperator } from '../core/cards/@types/skill-activation-conditions/health-threshold-condition';
 import { Randomizer } from '../core/randomizer';
 
-type ConditionOperator = 'above' | 'below';
-const VALID_OPERATORS: ConditionOperator[] = ['above', 'below'];
+const VALID_OPERATORS: HealthOperator[] = ['above', 'below', 'at-least'];
 
 export function buildAlterationCondition(
   type: AlterationConditionType,
@@ -27,13 +27,13 @@ export function buildAlterationCondition(
     case AlterationConditionType.HEALTH_THRESHOLD: {
       if (
         params.operator !== undefined &&
-        !VALID_OPERATORS.includes(params.operator as ConditionOperator)
+        !VALID_OPERATORS.includes(params.operator as HealthOperator)
       ) {
         throw new Error(`Invalid operator: ${params.operator}`);
       }
       return new HealthThresholdCondition(
         params.threshold ?? 0.5,
-        (params.operator as ConditionOperator) ?? 'above',
+        (params.operator as HealthOperator) ?? 'above',
       );
     }
     case AlterationConditionType.PROBABILITY:

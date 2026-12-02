@@ -33,6 +33,11 @@ export type TransformationConfig = {
   criticalDamageRate?: number;
   /** A battlefield laid for both sides when it starts. */
   battlefield?: Battlefield;
+  /**
+   * Only `activationTrigger` sets it off: `activationCondition` no longer
+   * reacts to the owner health, it gates the event on it instead.
+   */
+  eventOnly?: boolean;
 };
 
 /**
@@ -45,14 +50,21 @@ export class TransformationSkill implements HealthReactiveSkill {
   public readonly id = 'transformation-skill';
   public readonly name: string;
   public readonly isHealthReactive = true as const;
+  public readonly ownerHealthCondition?: HealthThresholdCondition;
   private consumed = false;
 
   constructor(private readonly config: TransformationConfig) {
     this.name = config.name;
+    if (config.eventOnly && !config.activationTrigger) {
+      throw new Error('TRANSFORMATION eventOnly needs an activationEvent');
+    }
+    if (config.eventOnly) {
+      this.ownerHealthCondition = config.activationCondition;
+    }
   }
 
   onHealthChanged(card: FightingCard): boolean {
-    if (this.consumed) return false;
+    if (this.consumed || this.config.eventOnly) return false;
 
     return this.config.activationCondition.evaluate(card);
   }
