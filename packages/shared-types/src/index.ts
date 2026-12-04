@@ -364,7 +364,12 @@ export interface Battlefield {
   /** Les alliés tombés depuis moins de `withinTurns` tours de leur camp reviennent avec `rate` de leur santé max. */
   revival?: { rate: number; withinTurns: number };
   /** Si le lanceur tombe pendant qu'elle court : `duration` tours de plus, et ses alliés vivants frappent une fois plus fort. */
-  legacy?: { duration: number; empowerment?: { name: string; rate: number } };
+  /** `prolongsCasts` : les buffs et soins sur la durée posés par le lanceur sur ses alliés durent aussi `duration` tours de plus. */
+  legacy?: {
+    duration: number;
+    empowerment?: { name: string; rate: number };
+    prolongsCasts?: boolean;
+  };
 }
 
 export interface StatAlteration {

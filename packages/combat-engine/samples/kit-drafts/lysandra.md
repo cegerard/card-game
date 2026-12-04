@@ -87,8 +87,4 @@ Points que Notion laisse ouverts, décidés le 2026-11-22.
 
 ## Prérequis moteur
 
-À retirer au fur et à mesure des PR. Le reste du kit se construit déjà avec le moteur.
-
-| Manque | Identifiants |
-|---|---|
-| Prolongation, à la mort du lanceur, des altérations et soins qu'il a posés hors battlefield | LYS-ULT-6 |
+Aucun : le moteur couvre tout le kit. Reste à ajouter la carte à `samples/cards.json`, à déplacer ce fichier dans `samples/kits/` et à écrire `test/fight/lysandra-kit.e2e-spec.ts`.

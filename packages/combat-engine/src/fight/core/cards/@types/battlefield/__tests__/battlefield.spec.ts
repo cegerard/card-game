@@ -135,6 +135,60 @@ describe('Battlefield', () => {
     });
   });
 
+  describe('when its caster falls under a legacy prolonging its casts', () => {
+    let deployment;
+    let other: FightingCard;
+
+    const buffSpeed = (from: FightingCard) =>
+      ally.applyBuff('speed', 0.2, 1, undefined, undefined, undefined, {
+        caster: from,
+      });
+    const turnsLeft = (turns: number) =>
+      Array.from({ length: turns }).forEach(() =>
+        ally.decreaseBuffAndDebuffDuration(),
+      );
+
+    beforeEach(() => {
+      ally = card({ speed: 100 });
+      other = card();
+      players = [new Player('p1', [caster, ally, other]), players[1]];
+      deploy({ ...STORM, legacy: { duration: 2, prolongsCasts: true } });
+      deployment = enemy.battlefieldDeployments[0];
+      caster.addRealDamage(caster.maxHealth);
+    });
+
+    it('prolongs the buffs its caster laid on its allies', () => {
+      buffSpeed(caster);
+      deployment.fallOfSource(players);
+      turnsLeft(3);
+
+      expect(ally.actualSpeed).toBe(120);
+    });
+
+    it('leaves the buffs of another caster as they were', () => {
+      buffSpeed(other);
+      deployment.fallOfSource(players);
+      turnsLeft(2);
+
+      expect(ally.actualSpeed).toBe(100);
+    });
+
+    it('prolongs the heals over time its caster laid', () => {
+      ally.addRealDamage(500);
+      ally.receiveHealOverTime({
+        name: 'Cocon',
+        source: caster,
+        rate: 0.08,
+        duration: 1,
+      });
+      deployment.fallOfSource(players);
+      ally.tickHealsOverTime();
+      ally.tickHealsOverTime();
+
+      expect(ally.tickHealsOverTime()).toHaveLength(1);
+    });
+  });
+
   describe('damage sharing', () => {
     let partners: FightingCard[];
 

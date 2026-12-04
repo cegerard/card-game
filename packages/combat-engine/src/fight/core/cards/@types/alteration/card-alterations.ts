@@ -162,6 +162,13 @@ export class CardAlterations {
     this.buffs.push(...buffs.map((buff) => ({ ...buff })));
   }
 
+  /** Makes the buffs `caster` laid last `turns` more. */
+  public extendCastBy(caster: FightingCard, turns: number): void {
+    this.buffs
+      .filter((b) => b.caster === caster)
+      .forEach((b) => (b.duration += turns));
+  }
+
   /** Makes the alterations a battlefield laid last `turns` more. */
   public extend(origin: string, turns: number): void {
     [...this.buffs, ...this.debuffs]

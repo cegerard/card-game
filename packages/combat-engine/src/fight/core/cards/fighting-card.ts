@@ -946,6 +946,12 @@ export class FightingCard {
     this.alterations.extend(deployment.name, turns);
   }
 
+  /** The buffs and heals over time `caster` laid here last `turns` more. */
+  public prolongCastsOf(caster: FightingCard, turns: number): void {
+    this.alterations.extendCastBy(caster, turns);
+    this.healsOverTime.extendFrom(caster, turns);
+  }
+
   /** A battlefield laid again refreshes its alterations rather than stacking them. */
   public removeAlterationsFrom(origin: string): void {
     this.alterations.removeFrom(origin);
