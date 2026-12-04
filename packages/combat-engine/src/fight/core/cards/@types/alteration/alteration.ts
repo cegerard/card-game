@@ -60,6 +60,9 @@ export class Alteration {
           effectiveRate,
           this.duration,
           this.terminationEvent,
+          undefined,
+          undefined,
+          { caster: source },
         ),
       }));
   }

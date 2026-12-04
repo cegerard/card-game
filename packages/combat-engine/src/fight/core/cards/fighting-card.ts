@@ -1586,6 +1586,10 @@ export class FightingCard {
     });
   }
 
+  public buffCasters(): FightingCard[] {
+    return this.alterations.buffCasters();
+  }
+
   public removeEventBoundEffects(
     eventName: string,
   ): { type: StateEffectType; card: CardInfo }[] {

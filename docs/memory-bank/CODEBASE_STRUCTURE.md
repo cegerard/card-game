@@ -125,7 +125,7 @@ most-wounded-ally.ts, ranked-ally.ts (fastest, strongest, lowest-health-points),
 
 ### `trigger/`
 
-`trigger.ts`, `activatable-trigger.ts`, `turn-end`, `next-action`, `turn-start`, `fight-start`, `death-trigger` (ally/enemy death), `self-death`, `enemy-bleed-death`, `enemy-killed`, `survived`, `dynamic-trigger`, `bleed-stacks-applied`, `damage-taken`, `dodge`, `poisoned-enemy-death`, `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `any-ally-death`, `ally-skill-used`, `ally-health-below-threshold-trigger`, `any-ally-health-below-threshold-trigger`.
+`trigger.ts`, `activatable-trigger.ts`, `turn-end`, `next-action`, `turn-start`, `fight-start`, `death-trigger` (ally/enemy death), `self-death`, `enemy-bleed-death`, `enemy-killed`, `survived`, `dynamic-trigger`, `bleed-stacks-applied`, `damage-taken`, `dodge`, `poisoned-enemy-death`, `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `any-ally-death`, `ally-skill-used`, `ally-health-below-threshold-trigger`, `any-ally-health-below-threshold-trigger`, `buffed-ally-kill`.
 
 ### `http-api/`
 

@@ -189,6 +189,8 @@ export const TriggerEvent = {
   ANY_ALLY_DEATH: 'any-ally-death',
   /** Sur les alliés d'une carte dont l'action n'est pas l'attaque simple (spéciale, compétence d'action, frappe de début de tour). */
   ALLY_SKILL_USED: 'ally-skill-used',
+  /** Sur le lanceur d'un buff dont le porteur, un de ses alliés, a tué un ennemi pendant ce buff. */
+  BUFFED_ALLY_KILL: 'buffed-ally-kill',
 } as const;
 export type TriggerEvent = (typeof TriggerEvent)[keyof typeof TriggerEvent];
 

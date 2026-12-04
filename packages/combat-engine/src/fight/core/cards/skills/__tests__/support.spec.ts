@@ -260,3 +260,26 @@ describe('SupportSkill', () => {
     });
   });
 });
+
+describe('SupportSkill buffs', () => {
+  it('remember their caster', () => {
+    const caster = createFightingCard({});
+    const ally = createFightingCard({ attack: 100 });
+    new SupportSkill(
+      'Métamorphose',
+      new NextAction(),
+      new LowestHealthAllyStrategy(),
+      new EveryNTurnsCondition(3),
+      {
+        alterations: [
+          { type: 'attack', rate: 0.3, duration: 3, polarity: 'buff' },
+        ],
+      },
+    ).launch(caster, {
+      sourcePlayer: new Player('p1', [caster, ally]),
+      opponentPlayer: new Player('p2', [createFightingCard()]),
+    });
+
+    expect(ally.buffCasters()).toEqual([caster]);
+  });
+});

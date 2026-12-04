@@ -1,4 +1,5 @@
 import type { BuffType } from '@card-game/shared-types';
+import type { FightingCard } from '../../fighting-card';
 import { LiveRate } from './live-rate';
 
 type AlterationDetailBase = {
@@ -23,6 +24,8 @@ type AlterationDetailBase = {
   live?: LiveRate;
   /** The battlefield that laid it, which prolongs it when its caster falls. */
   origin?: string;
+  /** The card that cast it, told when its bearer kills an enemy (`buffed-ally-kill`). */
+  caster?: FightingCard;
 };
 
 export type Buff = AlterationDetailBase & { polarity: 'buff' };

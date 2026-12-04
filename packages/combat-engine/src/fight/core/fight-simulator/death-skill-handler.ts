@@ -3,6 +3,7 @@ import { fightingContextOf } from './fighting-context-of';
 import { SELF_DEATH_PREFIX } from '../trigger/self-death';
 import { ENEMY_BLEED_DEATH } from '../trigger/enemy-bleed-death';
 import { ENEMY_KILLED } from '../trigger/enemy-killed';
+import { BUFFED_ALLY_KILL } from '../trigger/buffed-ally-kill';
 import { POISONED_ENEMY_DEATH } from '../trigger/poisoned-enemy-death';
 import { FightingCard } from '../cards/fighting-card';
 import { CardDeathSubscriber } from './card-death-subscriber';
@@ -186,6 +187,20 @@ export class DeathSkillHandler implements CardDeathSubscriber {
       this.fireSkillsOnCards(
         [killerCard],
         `${ENEMY_KILLED}:${deadCard.healthRatioBeforeLastDamage}`,
+        opponentPlayer,
+        ownerPlayer,
+        killerCard,
+      );
+    }
+
+    if (killerCard && opponentPlayer.ownCard(killerCard)) {
+      this.fireSkillsOnCards(
+        killerCard
+          .buffCasters()
+          .filter(
+            (caster) => caster !== killerCard && opponentPlayer.ownCard(caster),
+          ),
+        BUFFED_ALLY_KILL,
         opponentPlayer,
         ownerPlayer,
         killerCard,

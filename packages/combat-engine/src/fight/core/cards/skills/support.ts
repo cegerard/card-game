@@ -152,7 +152,15 @@ export class SupportSkill implements Skill {
             ? target.applyDebuff(type, rate, duration)
             : target.refusesSupportFrom(source)
               ? undefined
-              : target.applyBuff(type, rate, duration),
+              : target.applyBuff(
+                  type,
+                  rate,
+                  duration,
+                  undefined,
+                  undefined,
+                  undefined,
+                  { caster: source },
+                ),
       }))
       .filter(
         (result): result is BuffResult | DebuffResult =>

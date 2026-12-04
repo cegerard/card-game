@@ -138,6 +138,7 @@ export class AlterationSkill implements Skill {
         const options = {
           live: this.liveRate?.(teamOf(targetedCard, context)),
           terminationDamageRate: this.terminationDamageRate,
+          caster: source,
         };
         return {
           target: targetedCard.identityInfo,

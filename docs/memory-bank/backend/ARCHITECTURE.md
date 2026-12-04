@@ -123,7 +123,7 @@ Laid by a STANCE special or a TRANSFORMATION. `deploy()` first revives the allie
 
 ## Death Cascade (`DeathSkillHandler`)
 
-Phases on each death, in order: end events of lifecycle-limited skills → `self-death` on the dead card alone (what it leaves lands first) → battlefield legacy → `ally-death:<id>` then `any-ally-death` on its surviving allies → `enemy-death:<id>` on the opposing survivors → `enemy-bleed-death` on the opposing survivors if a bleed tick killed it → `poisoned-enemy-death` on the living enemy that laid its stacked poison → `enemy-killed:<ratio>` on the living killer.
+Phases on each death, in order: end events of lifecycle-limited skills → `self-death` on the dead card alone (what it leaves lands first) → battlefield legacy → `ally-death:<id>` then `any-ally-death` on its surviving allies → `enemy-death:<id>` on the opposing survivors → `enemy-bleed-death` on the opposing survivors if a bleed tick killed it → `poisoned-enemy-death` on the living enemy that laid its stacked poison → `enemy-killed:<ratio>` on the living killer → `buffed-ally-kill` on the allies whose buff the killer carries (a buff remembers its `caster` when a skill or special lays it, a battlefield aura does not).
 
 - A revived card dies anew (`revivals` count). `notifyDeath(player, card, cause?)`: `cause` is the `StateEffectType` of a lethal tick (bleed credited as soon as it ticked); a status tick has no killer. A card already notified is ignored.
 - Steps accumulate and callers drain them with `drainSteps()` right after each death, which keeps ordering inside the action phase. `ActionStage` also takes `EndEventProcessor` (optional last parameter).
