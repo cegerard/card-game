@@ -2075,5 +2075,212 @@
     "behaviors": {
       "dodge": "simple-dodge"
     }
+  },
+  {
+    "id": "lysandra",
+    "name": "Lysandra",
+    "attack": 55,
+    "defense": 45,
+    "health": 480,
+    "speed": 70,
+    "agility": 85,
+    "accuracy": 80,
+    "criticalChance": 0.04,
+    "regeneration": 75,
+    "resistance": 65,
+    "element": "FIRE",
+    "skills": {
+      "special": {
+        "kind": "HEALING",
+        "name": "Cocon de Flammes Régénératrices",
+        "rate": 0.25,
+        "energy": 30,
+        "targetingStrategy": "lowest-health-points-ally",
+        "healBasis": "target-max-health",
+        "healOverTime": {
+          "rate": 0.08,
+          "duration": 3,
+          "survivalRate": 0.2
+        },
+        "shieldApplication": {
+          "rate": 0.15,
+          "duration": 2,
+          "targetingStrategy": "special-targets"
+        }
+      },
+      "simpleAttack": {
+        "name": "Étincelle de Chrysalide",
+        "damages": [
+          {
+            "type": "PHYSICAL",
+            "rate": 0.7
+          },
+          {
+            "type": "FIRE",
+            "rate": 0.6
+          }
+        ],
+        "targetingStrategy": "position-based",
+        "effects": [
+          {
+            "type": "WEAK_POINT",
+            "rate": 0,
+            "weakPoint": {
+              "name": "Cible Prioritaire",
+              "duration": 2,
+              "accuracyRate": 0.15
+            }
+          }
+        ]
+      },
+      "others": [
+        {
+          "kind": "AURA",
+          "name": "Flamme de Vie",
+          "healRate": 0.05,
+          "statusDamageReduction": {
+            "rate": 0.5,
+            "statuses": [
+              "poison",
+              "bleed"
+            ]
+          }
+        },
+        {
+          "kind": "ALTERATION",
+          "name": "Grâce du Papillon - Esquive",
+          "event": "fight-start",
+          "targetingStrategy": "self",
+          "polarity": "buff",
+          "buffType": "agility",
+          "rate": 0.25,
+          "duration": 0
+        },
+        {
+          "kind": "ALTERATION",
+          "name": "Grâce du Papillon - Résistance",
+          "event": "fight-start",
+          "targetingStrategy": "self",
+          "polarity": "buff",
+          "buffType": "resistance",
+          "rate": 0.2,
+          "duration": 0
+        },
+        {
+          "kind": "INNATE_VULNERABILITY",
+          "name": "Grâce du Papillon - Fragilité",
+          "damageType": "PHYSICAL",
+          "rate": 0.15
+        },
+        {
+          "kind": "SUPPORT",
+          "name": "Métamorphose Partagée",
+          "event": "next-action",
+          "targetingStrategy": "strongest-ally",
+          "energyCost": 5,
+          "interval": 4,
+          "alterations": [
+            {
+              "type": "attack",
+              "rate": 0.3,
+              "duration": 3,
+              "polarity": "buff"
+            },
+            {
+              "type": "speed",
+              "rate": 0.2,
+              "duration": 3,
+              "polarity": "buff"
+            },
+            {
+              "type": "accuracy",
+              "rate": 0.15,
+              "duration": 3,
+              "polarity": "buff"
+            }
+          ]
+        },
+        {
+          "kind": "ENERGY_GAIN",
+          "name": "Métamorphose Partagée - Récolte",
+          "event": "buffed-ally-kill",
+          "amount": 3
+        },
+        {
+          "kind": "TRANSFORMATION",
+          "name": "Ascension du Phénix",
+          "duration": 3,
+          "activationEvent": "any-ally-death",
+          "eventOnly": true,
+          "activationCondition": {
+            "type": "health-threshold",
+            "operator": "at-least",
+            "threshold": 0.4
+          },
+          "stanceActivations": [
+            {
+              "name": "Ascension du Phénix",
+              "duration": 3
+            }
+          ],
+          "battlefield": {
+            "name": "Ascension du Phénix",
+            "duration": 3,
+            "allies": {
+              "alterations": [
+                {
+                  "type": "defense",
+                  "rate": 0.25,
+                  "polarity": "buff"
+                },
+                {
+                  "type": "resistance",
+                  "rate": 0.3,
+                  "polarity": "buff"
+                }
+              ]
+            },
+            "revival": {
+              "rate": 0.2,
+              "withinTurns": 1
+            },
+            "legacy": {
+              "duration": 3,
+              "prolongsCasts": true
+            }
+          }
+        },
+        {
+          "kind": "HEALING",
+          "name": "Ascension du Phénix - Soin de masse",
+          "event": "transformed",
+          "targetingStrategy": "all-allies",
+          "rate": 0.35,
+          "healBasis": "target-max-health"
+        },
+        {
+          "kind": "SUPPORT",
+          "name": "Ascension du Phénix - Purification",
+          "event": "transformed",
+          "targetingStrategy": "all-allies",
+          "purge": true
+        },
+        {
+          "kind": "SUPPORT",
+          "name": "Ascension du Phénix - Bouclier",
+          "event": "self-death",
+          "requiresStance": "Ascension du Phénix",
+          "targetingStrategy": "all-allies",
+          "shield": {
+            "rate": 0.2,
+            "duration": 3,
+            "basis": "target-max-health"
+          }
+        }
+      ]
+    },
+    "behaviors": {
+      "dodge": "simple-dodge"
+    }
   }
 ]
