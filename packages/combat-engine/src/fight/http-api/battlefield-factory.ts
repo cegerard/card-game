@@ -51,6 +51,7 @@ export function buildBattlefield(
             name: dto.legacy.empowerment.name,
             rate: dto.legacy.empowerment.rate,
           },
+          prolongsCasts: dto.legacy.prolongsCasts,
         },
       }),
   );

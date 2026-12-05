@@ -86,6 +86,13 @@ export class HealsOverTime {
     return saving;
   }
 
+  /** Makes the heals `source` laid last `turns` more. */
+  public extendFrom(source: FightingCard, turns: number): void {
+    this.heals
+      .filter(({ heal }) => heal.source === source)
+      .forEach((h) => (h.remainingTurns += turns));
+  }
+
   public clear(): void {
     this.heals = [];
   }

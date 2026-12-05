@@ -257,7 +257,7 @@ Simulates a turn-based card battle between two players.
   allies?: { alterations?: BattlefieldAlterationDto[], healRate?: number, damageSharing?: { rate: number, maxShareRate: number }, decoys?: { count: number, chance: number } },
   enemies?: { alterations?: BattlefieldAlterationDto[], damage?: { rate: number, damageType: DamageType }, energySurcharge?: number },
   revival?: { rate: number, withinTurns: number },
-  legacy?: { duration: number, empowerment?: { name: string, rate: number } }
+  legacy?: { duration: number, empowerment?: { name: string, rate: number }, prolongsCasts?: boolean }
 }
 // BattlefieldAlterationDto: { type: BuffType, rate: number, polarity: "buff" | "debuff", perLivingAlly?: { maxRate } }
 ```

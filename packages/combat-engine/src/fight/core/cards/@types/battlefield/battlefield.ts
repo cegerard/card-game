@@ -42,7 +42,12 @@ export type BattlefieldConfig = {
   /** Allies dead for less than `withinTurns` turns of their side come back with `rate` of their max health. */
   revival?: { rate: number; withinTurns: number };
   /** When the caster falls while it runs: it lasts `duration` more turns and the living allies are empowered once. */
-  legacy?: { duration: number; empowerment?: { name: string; rate: number } };
+  legacy?: {
+    duration: number;
+    empowerment?: { name: string; rate: number };
+    /** The buffs and heals over time the caster laid on its allies last `duration` more turns too. */
+    prolongsCasts?: boolean;
+  };
 };
 
 export type Revival = { card: FightingCard; remainingHealth: number };
@@ -197,6 +202,11 @@ export class BattlefieldDeployment {
     this.legacyUsed = true;
     exposed.forEach((card) => card.extendBattlefield(this, legacy.duration));
     const team = players.find((player) => player.ownCard(this.source));
+    if (legacy.prolongsCasts) {
+      team.playableCards.forEach((card) =>
+        card.prolongCastsOf(this.source, legacy.duration),
+      );
+    }
     const empowered = legacy.empowerment ? team.playableCards : [];
     empowered.forEach((card) =>
       card.empower(legacy.empowerment.name, legacy.empowerment.rate),

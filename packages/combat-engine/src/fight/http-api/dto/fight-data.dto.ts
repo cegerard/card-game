@@ -474,6 +474,11 @@ class BattlefieldLegacyDto {
   @ValidateNested()
   @Type(/* istanbul ignore next */ () => EmpowermentDto)
   empowerment?: EmpowermentDto;
+
+  // The buffs and heals over time the caster laid on its allies last `duration` more turns too
+  @IsOptional()
+  @IsBoolean()
+  prolongsCasts?: boolean;
 }
 
 // A change of the battlefield: an aura on the caster side, a hazard on the other
