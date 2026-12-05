@@ -3,10 +3,6 @@
 Export de la fiche Notion, source de vérité du kit :
 https://app.notion.com/p/2d1908559db981f1a454defca6c98a27 (exportée le 2026-11-21).
 
-Brouillon : Lysandra n'est pas encore dans `samples/cards.json`. Ce fichier passe dans
-`samples/kits/` avec la PR qui ajoute la carte et `test/fight/lysandra-kit.e2e-spec.ts`,
-qui portera un test `it('[ID] …')` par identifiant.
-
 ```json kit-stats
 {
   "attack": 55,
@@ -66,16 +62,17 @@ qui portera un test `it('[ID] …')` par identifiant.
 
 ## Écarts avec Notion
 
-Décidés le 2026-11-22.
+Décidés le 2026-11-22, complétés à l'intégration le 2026-12-05.
 
 - LYS-VIE-1, LYS-VIE-2 : le moteur n'a pas de grille ; l'aura couvre les deux alliés voisins de Lysandra dans le deck (positions −1 et +1).
   Les positions sont fixes : un voisin mort ne laisse pas sa place au suivant.
 - LYS-ATK-3 : Notion réserve le +15 % de Précision aux alliés ; le moteur le donne à tout attaquant de la cible marquée, Lysandra comprise (`accuracyRate` du point faible).
+- LYS-ULT-3 : l'allié revient avant le soin de masse (le battlefield le ramène, puis la transformation soigne) ; il reçoit donc aussi les 35 % de LYS-ULT-2.
 - LYS-SPE-4 : pas de mort suivie d'une résurrection ; comme SURVIVE, le coup fatal est intercepté et l'allié remonte à 20 % de ses PV. Il ne meurt pas, donc LYS-ULT-1 ne se déclenche pas.
 
 ## Précisions
 
-Points que Notion laisse ouverts, décidés le 2026-11-22.
+Points que Notion laisse ouverts, décidés le 2026-11-22, complétés à l'intégration le 2026-12-05.
 
 - LYS-SPE-2, LYS-VIE-1 : les soins sur la durée tombent au début du tour du porteur, pas en fin de tour comme les autres soins du moteur.
 - LYS-SPE-1 : l'allié qui a le moins de PV en valeur absolue, Lysandra exclue.
@@ -84,7 +81,8 @@ Points que Notion laisse ouverts, décidés le 2026-11-22.
 - LYS-ULT-2, LYS-ULT-4, LYS-ULT-7 : « tous les alliés » exclut Lysandra.
 - LYS-ULT-5 : le buff d'endurance est porté par le battlefield de l'ultime, donc Lysandra le reçoit aussi.
 - LYS-GRA-2 : +20 % de la Résistance de base (65 → 78), comme toute altération du moteur.
+- LYS-GRA-1, LYS-GRA-2 : buffs permanents posés au début du combat.
+- LYS-MET-4 : tout buff de Lysandra compte, hors battlefield ; elle n'en pose pas d'autre directement.
+- LYS-ULT-1 : 40 % compris, lu à la mort de l'allié.
+- LYS-ULT-7 : le bouclier dure 3 tours, Notion ne donnant pas de durée.
 
-## Prérequis moteur
-
-Aucun : le moteur couvre tout le kit. Reste à ajouter la carte à `samples/cards.json`, à déplacer ce fichier dans `samples/kits/` et à écrire `test/fight/lysandra-kit.e2e-spec.ts`.
