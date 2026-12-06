@@ -263,6 +263,52 @@ describe('protection', () => {
   });
 });
 
+describe('weak point', () => {
+  const revealed = (remainingTurns) => ({
+    kind: 'weak_point_revealed',
+    name: 'Marque Thermique',
+    source: KAITO,
+    card: AEGIS,
+    remainingTurns,
+  });
+
+  it('holds the weak point on the card it was revealed on', () => {
+    const steps = { 1: hit(AEGIS, 100, 500), 2: revealed(2) };
+
+    expect(finalState(steps, 'aegis').weakPoints).toEqual({
+      'Marque Thermique': 2,
+    });
+  });
+
+  it('holds a weak point revealed without duration as never expiring', () => {
+    const steps = { 1: hit(AEGIS, 100, 500), 2: revealed(undefined) };
+
+    expect(finalState(steps, 'aegis').weakPoints).toEqual({
+      'Marque Thermique': null,
+    });
+  });
+
+  it('clears the weak point when it ends', () => {
+    const steps = {
+      1: hit(AEGIS, 100, 500),
+      2: revealed(2),
+      3: { kind: 'weak_point_ended', name: 'Marque Thermique', card: AEGIS, reason: 'expired' },
+    };
+
+    expect(finalState(steps, 'aegis').weakPoints).toEqual({});
+  });
+
+  it('clears the weak points of a dead card', () => {
+    const steps = {
+      1: hit(AEGIS, 100, 500),
+      2: revealed(2),
+      3: { kind: 'status_change', card: AEGIS, status: 'dead' },
+    };
+
+    expect(finalState(steps, 'aegis').weakPoints).toEqual({});
+  });
+});
+
 describe('death', () => {
   it('clears the shield, the stance and the protection of a dead card', () => {
     const steps = {

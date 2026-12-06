@@ -65,16 +65,24 @@ export function buildCardPanel(card, isTeamA, isActive) {
   const markEntries = Object.entries(card.marks ?? {}).filter(
     ([, stacks]) => stacks > 0,
   );
-  const marksHtml = markEntries.length
-    ? `<div class="card-panel__marks">
+  const weakPointEntries = Object.entries(card.weakPoints ?? {});
+  const marksHtml =
+    markEntries.length || weakPointEntries.length
+      ? `<div class="card-panel__marks">
         ${markEntries
           .map(
             ([type, stacks]) =>
               `<span class="mark-badge">${ICON.mark_applied} ${elemBadge(type)}×${stacks}</span>`,
           )
           .join('')}
+        ${weakPointEntries
+          .map(
+            ([name, turns]) =>
+              `<span class="weak-point-badge">${ICON.weak_point_revealed} ${esc(name)}${turns != null ? ` (${turns}T)` : ' (∞)'}</span>`,
+          )
+          .join('')}
       </div>`
-    : '';
+      : '';
 
   const transformationHtml = card.transformation
     ? `<div class="card-panel__transformation">

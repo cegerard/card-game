@@ -180,7 +180,7 @@ SvelteKit 2 + Phaser, Web and Phaser renderers.
 
 Static ES-module app (`pnpm replayer`), fight JSON pasted in, no build step. `js/parser.js` (the only real logic, tested by Vitest in `js/__tests__/`) turns a report into `events`, `snapshots` (card state after each step), `teams`, `cardsMeta`.
 
-- Snapshots carry every buffer: `shield`, `stance`, `concealment`, `protecting`, `transformation`, `marks`, `bleedStacks`, `statuses`, `buffs`/`debuffs`; death clears them.
+- Snapshots carry every buffer: `shield`, `stance`, `concealment`, `protecting`, `transformation`, `marks`, `weakPoints`, `bleedStacks`, `statuses`, `buffs`/`debuffs`; death clears them.
 - The shield is drawn down per hit from `shieldAbsorbed`; a hit with `consumedBleedStacks` clears the target bleed.
 - `fight_start` (step 0) is the initial state, not an event; without it (old reports) a card is sized from its first hit, else 1000.
 - `js/icons.js` needs an icon and colour for every `StepKind` (`describe-event.spec.js` fails otherwise).
