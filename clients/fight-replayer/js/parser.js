@@ -154,6 +154,7 @@ function buildInitialState(cardsMeta, firstHP) {
       debuffs: [],      // { kind, value, turns, name, powerId }
       shield: null,     // null | { points: number }
       marks: {},        // { [damageType]: stacks }
+      weakPoints: {},   // { [name]: remainingTurns | null (never expires) }
       bleedStacks: 0,   // active bleed stacks
       transformation: null, // null | { name, turns }
       stance: null,     // null | { name, turns }
@@ -232,6 +233,7 @@ function applyEvent(state, ev) {
         c.statuses = [];
         c.stateEffects = {};
         c.marks = {};
+        c.weakPoints = {};
         c.bleedStacks = 0;
         c.transformation = null;
         c.stance = null;
@@ -386,6 +388,18 @@ function applyEvent(state, ev) {
     case 'mark_applied': {
       const c = get(ev.card?.id);
       if (c) c.marks = { ...c.marks, [ev.damageType]: ev.stacks };
+      break;
+    }
+
+    case 'weak_point_revealed': {
+      const c = get(ev.card?.id);
+      if (c) c.weakPoints = { ...c.weakPoints, [ev.name]: ev.remainingTurns ?? null };
+      break;
+    }
+
+    case 'weak_point_ended': {
+      const c = get(ev.card?.id);
+      if (c) delete c.weakPoints[ev.name];
       break;
     }
 
