@@ -14,6 +14,7 @@ import { buildTriggerStrategy } from './trigger-factory';
 import { Trigger } from '../core/trigger/trigger';
 import { AllyHealthBelowThresholdTrigger } from '../core/trigger/ally-health-below-threshold-trigger';
 import { AnyAllyHealthBelowThresholdTrigger } from '../core/trigger/any-ally-health-below-threshold-trigger';
+import { AdjacentAllyHealthBelowThresholdTrigger } from '../core/trigger/adjacent-ally-health-below-threshold-trigger';
 import { SelfDeathTrigger } from '../core/trigger/self-death';
 import { BleedStacksAppliedTrigger } from '../core/trigger/bleed-stacks-applied';
 import { FirstBleedingEnemyStrategy } from '../core/targeting-card-strategies/first-bleeding-enemy';
@@ -80,6 +81,7 @@ export function buildSkillTargeting(skillData: OtherSkillDto) {
 export function ownsActivationCondition(skillData: OtherSkillDto): boolean {
   return (
     skillData.event === TriggerEvent.ANY_ALLY_HEALTH_BELOW ||
+    skillData.event === TriggerEvent.ADJACENT_ALLY_HEALTH_BELOW ||
     skillData.event === TriggerEvent.ENEMY_KILLED
   );
 }
@@ -177,6 +179,13 @@ export function buildTriggerForSkill(
 
   if (skillData.event === TriggerEvent.ANY_ALLY_HEALTH_BELOW) {
     return new AnyAllyHealthBelowThresholdTrigger(
+      requireThreshold(skillData, skillData.event),
+      ownerId,
+    );
+  }
+
+  if (skillData.event === TriggerEvent.ADJACENT_ALLY_HEALTH_BELOW) {
+    return new AdjacentAllyHealthBelowThresholdTrigger(
       requireThreshold(skillData, skillData.event),
       ownerId,
     );

@@ -148,7 +148,7 @@ Simulates a turn-based card battle between two players.
   targetCardId?: string, // Required when event=ally-death, ally-health-below, damage-taken or dodge, and for the last-attacker-of-ally and last-dodged-attacker targetings (never for any-ally-health-below): id of the monitored card
   requiresStance?: string, // Skill only fires while its owner holds that stance (see SpecialDto.stanceActivation); required for BLEED_EMPOWERMENT
   // SHIELD-specific fields:
-  activationCondition?: { type?: "health-threshold" | "ally-presence" | "probability", operator?: "below" | "above" | "at-least", threshold?: number, allyName?: string, probability?: number }, // below/above strict, at-least inclusive. Health ratio threshold of SHIELD, ally-health-below, any-ally-health-below, most-wounded-ally and LOW_HEALTH_TARGET_BONUS (required there, in ]0, 1]); "probability" gates a triggered ALTERATION per event; the trigger alone reads it on any-ally-health-below and enemy-killed (ARCHITECTURE)
+  activationCondition?: { type?: "health-threshold" | "ally-presence" | "probability", operator?: "below" | "above" | "at-least", threshold?: number, allyName?: string, probability?: number }, // below/above strict, at-least inclusive. Health ratio threshold of SHIELD, ally-health-below, any-ally-health-below, most-wounded-ally and LOW_HEALTH_TARGET_BONUS (required there, in ]0, 1]); "probability" gates a triggered ALTERATION per event; the trigger alone reads it on any-ally-health-below, adjacent-ally-health-below and enemy-killed (ARCHITECTURE)
   buffType?: BuffType, // Required by BUFF and BUFF_TRANSFER (type of the buffs handed over)
   duration?: number, // Required if kind=BUFF (0 = infinite: permanent or event-bound). CONCEALMENT: optional integer >= 0, omitted = until the card attacks. BLEED_EMPOWERMENT: optional integer >= 1 (400 otherwise), turns each stack laid during the stance bleeds
   stackId?: string, // ALTERATION (buff or debuff): name of the stack pile it counts against, shared by the alterations of the same polarity carrying that id
@@ -359,7 +359,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 - `ally-death` / `enemy-death` (the dead card id), `any-ally-death`, `self-death` (own id implied, before the survivors answer), `enemy-bleed-death`, `poisoned-enemy-death`, `enemy-killed` (living killer; optional `activationCondition.threshold` on the victim health before the blow)
 - `survived`: after the owner survives a fatal blow through SURVIVE
 - `dormant`: requires `activationEvent`, `activationTargetCardId`, `replacementEvent` (its target id resolved from the killer)
-- `ally-health-below` / `any-ally-health-below`: edge-triggered downward crossing of `activationCondition.threshold` by one ally (itself with its own id) / any ally but the owner (the field belongs to the trigger alone)
+- `ally-health-below` / `any-ally-health-below` / `adjacent-ally-health-below`: edge-triggered downward crossing of `activationCondition.threshold` by one ally (itself with its own id) / any ally but the owner / one of its two deck neighbours, fixed positions (the field belongs to the trigger alone on the last two)
 - `damage-taken`: every landed hit on the monitored card; `dodge`: every dodge of it, evasion and decoys included
 - `bleed-stacks-applied`: once per fight per skill, when the stacks the owner **laid** reach `stackThreshold`
 - `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `ally-skill-used` (allies of a card whose action is not its plain attack)

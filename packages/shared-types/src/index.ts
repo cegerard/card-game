@@ -165,6 +165,8 @@ export const TriggerEvent = {
   SURVIVED: 'survived',
   ALLY_HEALTH_BELOW: 'ally-health-below',
   ANY_ALLY_HEALTH_BELOW: 'any-ally-health-below',
+  /** Comme any-ally-health-below, limité aux deux alliés voisins du porteur dans le deck (positions fixes). */
+  ADJACENT_ALLY_HEALTH_BELOW: 'adjacent-ally-health-below',
   SELF_DEATH: 'self-death',
   ENEMY_BLEED_DEATH: 'enemy-bleed-death',
   TURN_START: 'turn-start',

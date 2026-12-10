@@ -76,19 +76,20 @@ Prévus le 2026-12-08, à confirmer à l'intégration.
 
 ## Précisions
 
-Décidées le 2026-12-08.
+Décidées le 2026-12-08 et le 2026-12-10.
 
 - SEK-ATK-2, SEK-OEI-1 : la Marque Solaire et le point faible sont deux points faibles distincts (deux noms), retirables indépendamment. Les deux sont posés par la même attaque.
 - SEK-OEI-3 : un point faible par nom ; une nouvelle attaque de Sekhara remplace celui de la cible et relance ses 2 tours.
 - SEK-SPE-1 à SEK-SPE-4 : Sekhara n'est pas comprise dans « les alliés » ; les quatre effets durent 2 tours.
 - SEK-ATK-4 : les 5 points en plus arrivent après l'attaque, dans une étape `energy_gained` à part.
-- SEK-ASS-2 : « 3 attaques différentes » = 3 coups subis par la cible, quel que soit l'attaquant ; l'explosion part juste après le 3e coup et ne compte que l'Attaque de Sekhara.
+- SEK-ASS-1 : l'Assaut part au début du tour de Sekhara, sans prendre son action.
+- SEK-ASS-2 : « 3 attaques différentes » = 3 coups portés à la cible par des personnages, quel que soit l'attaquant : chaque frappe d'une attaque multiple compte, ni les coups esquivés ni les ticks des effets. L'explosion part juste après le 3e coup, ne compte que l'Attaque de Sekhara et passe par la défense et l'esquive.
+- SEK-SPE-2 : toutes les attaques des alliés en profitent.
+- SEK-SPE-3 : seul le coût de la spéciale des alliés baisse.
+- SEK-ULT-3 à SEK-ULT-5 : l'aura ne couvre que les alliés de Sekhara, pas elle.
+- SEK-ULT-8 : Rage de Vengeance dure 2 tours.
 
 ## Points encore ouverts
 
-- SEK-ASS-1 : quand Sekhara lance l'Assaut (début de tour, à la place de son attaque…) et quelle cible elle désigne.
-- SEK-ASS-2 : un coup esquivé, un tick de brûlure, chaque frappe d'une attaque multiple comptent-ils ? L'explosion passe-t-elle par la défense et l'esquive ?
-- SEK-SPE-2 : bonus à chaque frappe ou une fois par attaque ; les spéciales des alliés en profitent-elles ?
-- SEK-SPE-3 : seulement le coût de la spéciale, ou aussi les compétences à coût d'énergie (`energyCost`) ?
-- SEK-ULT-3 à SEK-ULT-5 : Sekhara est-elle dans l'aura (elle cumulerait alors +40 % et +30 % de dégâts critiques) ?
-- SEK-ULT-8 : durée de Rage de Vengeance (la prochaine attaque, ou les 2 tours de l'aura prolongée).
+- SEK-ASS-1 : quelle cible Sekhara désigne.
+- SEK-SPE-2 : le bonus s'ajoute-t-il à chaque frappe d'une attaque multiple, ou une fois par attaque ? Un nouveau Rugissement pendant les 2 tours remplace-t-il le bonus ou s'y ajoute-t-il ?
