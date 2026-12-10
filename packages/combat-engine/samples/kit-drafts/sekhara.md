@@ -91,5 +91,6 @@ Décidées le 2026-12-08 et le 2026-12-10.
 
 ## Points encore ouverts
 
+- SEK-ASS-2, choix du moteur à confirmer : l'explosion part une fois par Assaut, ne peut pas être critique, part même si Sekhara est tombée, et un ennemi qu'elle tue est crédité à l'auteur du 3e coup. Un nouvel Assaut sur la même cible remet le compte à zéro.
 - SEK-ASS-1 : quelle cible Sekhara désigne.
 - SEK-SPE-2 : le bonus s'ajoute-t-il à chaque frappe d'une attaque multiple, ou une fois par attaque ? Un nouveau Rugissement pendant les 2 tours remplace-t-il le bonus ou s'y ajoute-t-il ?
