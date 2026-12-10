@@ -187,7 +187,7 @@ Simulates a turn-based card battle between two players.
   // CONDITIONAL_ATTACK fields:
   damages?: DamageCompositionDto[], // Required unless bleedDetonation is set
   hits?: number, // Not allowed with bleedDetonation (400)
-  interval?: number, // CONDITIONAL_ATTACK, CONCEALMENT and SUPPORT only (400 elsewhere): turns between two activations (integer >= 1)
+  interval?: number, // CONDITIONAL_ATTACK, CONCEALMENT, SUPPORT and AFFLICTION only (400 elsewhere): turns between two activations (integer >= 1)
   amplifier?: number,
   effect?: EffectDto, // CONDITIONAL_ATTACK: effect of the hit; AFFLICTION (required): effect laid on every target
   comboFinisher?: DamageCompositionDto[],
@@ -385,7 +385,7 @@ Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *
 - `BUFF_TRANSFER`: `event`, `targetingStrategy`, `buffType`
 - `STANCE`: `event`, `stanceActivation`, no targeting; optional `statAlterations`, `rampingChance`
 - `CONCEALMENT`: hides its owner; on `next-action` it takes the action (no attack that turn)
-- `REAL_DAMAGE`, `AFFLICTION`: `event`, `targetingStrategy` and `rate` (optional `basis`) / `effect`; optional `requiresStance`
+- `REAL_DAMAGE`, `AFFLICTION`: `event`, `targetingStrategy` and `rate` (optional `basis`) / `effect`; optional `requiresStance`; AFFLICTION also `interval`, `requiresAlly` (silent without a living ally)
 - `ANALYSIS`: `event`, `maxStacks`, `effect`; no targeting
 - `AFTERSHOCK`: `event`, `damages`; optional `effect`, `requiresStance`
 - `WEAK_POINT_LEGACY`: `event`, `rate`; optional `requiresStance`

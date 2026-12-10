@@ -557,7 +557,7 @@ export interface OtherSkill {
   activationCondition?: BuffCondition;
   /** Requis pour CONDITIONAL_ATTACK. */
   damages?: DamageComposition[];
-  /** CONDITIONAL_ATTACK, CONCEALMENT et SUPPORT : actions entre deux déclenchements (recharge). */
+  /** CONDITIONAL_ATTACK, CONCEALMENT, SUPPORT et AFFLICTION : actions entre deux déclenchements (recharge). */
   interval?: number;
   hits?: number;
   amplifier?: number;
@@ -574,6 +574,8 @@ export interface OtherSkill {
   energyCost?: number;
   /** CONDITIONAL_ATTACK et CONCEALMENT : ne part jamais si le porteur a perdu des points de vie depuis le début de sa dernière action (bouclier et esquive exclus). */
   requiresUndamaged?: boolean;
+  /** AFFLICTION : ne part jamais tant que le porteur n'a plus d'allié vivant. */
+  requiresAlly?: boolean;
   /** CONDITIONAL_ATTACK (avec `requiresStance`) : ferme la posture requise une fois l'attaque partie, pour ne frapper qu'une fois par posture. */
   endsStance?: boolean;
   /** CONDITIONAL_ATTACK : altérations laissées sur chaque défenseur touché par l'attaque principale (une fois par défenseur, coups esquivés exclus), sans ciblage propre. */

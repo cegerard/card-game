@@ -681,11 +681,16 @@ export class FightingCard {
           s.isTriggered(trigger) &&
           (!s.requiredStance || this.hasStance(s.requiredStance)) &&
           (!s.requiresUndamaged || !this.damagedSinceLastAction) &&
+          (!s.requiresAlly || this.hasLivingAlly(context)) &&
           (s.ownerHealthCondition?.evaluate(this) ?? true),
       )
       .map((skill) =>
         skill.launch(this, context, this.currentTargetingOverride),
       );
+  }
+
+  private hasLivingAlly(context: FightingContext): boolean {
+    return context.sourcePlayer.playableCards.some((card) => card !== this);
   }
 
   /** Ticks its statuses at turn end, softened by the auras around it. */

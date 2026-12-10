@@ -40,7 +40,9 @@ const RESERVED_FIELDS = {
     SkillKind.CONDITIONAL_ATTACK,
     SkillKind.CONCEALMENT,
     SkillKind.SUPPORT,
+    SkillKind.AFFLICTION,
   ],
+  requiresAlly: [SkillKind.AFFLICTION],
   energyCost: [SkillKind.CONDITIONAL_ATTACK, SkillKind.SUPPORT],
   rampingChance: [SkillKind.STANCE],
 } as const satisfies Partial<Record<keyof OtherSkillDto, readonly SkillKind[]>>;

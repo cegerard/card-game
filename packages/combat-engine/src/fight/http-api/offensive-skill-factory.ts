@@ -152,7 +152,11 @@ export function buildAffliction(
     buildEffect(skillData.effect, randomizer),
     buildTriggerForSkill(skillData, ownerId),
     buildSkillTargeting(skillData),
-    skillData.requiresStance,
+    {
+      requiredStance: skillData.requiresStance,
+      cooldown: buildCooldown(skillData.interval),
+      requiresAlly: skillData.requiresAlly,
+    },
   );
 }
 

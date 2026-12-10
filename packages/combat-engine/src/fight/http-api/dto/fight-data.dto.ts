@@ -1463,6 +1463,11 @@ export class OtherSkillDto implements OtherSkill {
   @IsBoolean()
   requiresUndamaged?: boolean;
 
+  // AFFLICTION: never fires while its owner has no living ally
+  @IsOptional()
+  @IsBoolean()
+  requiresAlly?: boolean;
+
   // CONDITIONAL_ATTACK: alterations left on every defender the main attack hit
   @IsOptional()
   @IsArray()
