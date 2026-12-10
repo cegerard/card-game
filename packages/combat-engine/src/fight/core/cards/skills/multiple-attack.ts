@@ -112,7 +112,7 @@ export class MultipleAttack implements AttackSkill {
         const { damageToHealth, shieldAbsorbed } = finalResult;
 
         const effects = [
-          ...defender.strikeWeakPoints(context, true),
+          ...defender.landedHitEffects(card, context),
           ...(this.effects ?? [])
             .map((e) => e.applyEffect(defender, card, context))
             .filter((r): r is EffectResult => r != null),
@@ -156,7 +156,7 @@ export class MultipleAttack implements AttackSkill {
         const { damageToHealth, shieldAbsorbed } = finisherResult;
 
         const finisherEffects = [
-          ...defender.strikeWeakPoints(context, true),
+          ...defender.landedHitEffects(card, context),
           ...(this.comboFinisherEffects ?? [])
             .map((e) => e.applyEffect(defender, card, context))
             .filter((r): r is EffectResult => r != null),

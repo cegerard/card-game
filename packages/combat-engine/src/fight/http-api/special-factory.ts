@@ -175,7 +175,7 @@ function buildSpecialAttack(
     buildExecution(dto.execution),
     dto.defensePenetration,
     dto.undodgeable,
-    buildBattlefield(dto.adjacentTargetsBattlefield),
+    buildBattlefield(dto.adjacentTargetsBattlefield, randomizer),
   );
 }
 
@@ -196,7 +196,7 @@ function buildSpecialStance(
     buildSpecialAlterations(dto, randomizer),
     buildShieldApplication(dto),
     dto.concealment?.duration,
-    buildBattlefield(dto.battlefield),
+    buildBattlefield(dto.battlefield, randomizer),
   );
 }
 

@@ -350,7 +350,13 @@ export interface Battlefield {
   /** Élément du champ de bataille, lu par `battlefieldBonus`. */
   element?: Element;
   allies?: {
+    /** Le lanceur reste hors de sa propre aura. */
+    excludesCaster?: boolean;
     alterations?: BattlefieldAlteration[];
+    /** Effets posés sur le défenseur par chaque coup touché d'un allié. */
+    hitEffects?: EffectConfig[];
+    /** Les coups critiques des alliés font `1 + rate` fois plus mal. */
+    criticalDamageRate?: number;
     /** Part de sa santé max que chaque allié récupère en fin de tour. */
     healRate?: number;
     /** Chaque coup sur un membre perd `rate`, porté par les autres membres, `maxShareRate` du coup chacun au plus ; jamais mortel. */

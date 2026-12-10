@@ -374,7 +374,10 @@ export class FightingCard {
 
   /** What a critical hit multiplies `base` by, a transformation included. */
   public criticalMultiplier(base: number): number {
-    return base * (1 + (this.transformation?.criticalDamageRate ?? 0));
+    return this.exposures.reduce(
+      (multiplier, e) => multiplier * (1 + (e.criticalDamageRate ?? 0)),
+      base * (1 + (this.transformation?.criticalDamageRate ?? 0)),
+    );
   }
 
   /** The accuracy this card strikes that defender with, its weak points and insight included. */
@@ -1361,6 +1364,25 @@ export class FightingCard {
   /** The damage of a hit from that attacker, amplified by the card weak points. */
   public exposedDamage(damage: number, attacker: FightingCard): number {
     return Math.round(damage * this.weakPoints.damageMultiplierFor(attacker));
+  }
+
+  /**
+   * What a hit landing on the card from that attacker sets off: its
+   * consumable weak points, then the effects the battlefields of the attacker
+   * grant its hits.
+   */
+  public landedHitEffects(
+    attacker: FightingCard,
+    context: FightingContext,
+  ): EffectResult[] {
+    const granted = this.isDead()
+      ? []
+      : attacker.exposures
+          .flatMap((exposure) => exposure.hitEffects ?? [])
+          .map((effect) => effect.applyEffect(this, attacker, context))
+          .filter((result): result is EffectResult => result != null);
+
+    return [...this.strikeWeakPoints(context, true), ...granted];
   }
 
   /**

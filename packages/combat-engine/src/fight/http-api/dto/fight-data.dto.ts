@@ -394,10 +394,26 @@ class DecoysDto {
 
 class BattlefieldAlliesDto {
   @IsOptional()
+  @IsBoolean()
+  excludesCaster?: boolean;
+
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(/* istanbul ignore next */ () => BattlefieldAlterationDto)
   alterations?: BattlefieldAlterationDto[];
+
+  // Laid on the defender by each landed hit of an ally
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(/* istanbul ignore next */ () => EffectDto)
+  hitEffects?: EffectDto[];
+
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  criticalDamageRate?: number;
 
   @IsOptional()
   @IsNumber()

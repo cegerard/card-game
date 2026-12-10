@@ -195,7 +195,7 @@ export class SpecialAttack extends BaseSpecial {
     const { damageToHealth, shieldAbsorbed } = finalResult;
 
     const effects = [
-      ...target.strikeWeakPoints(context, true),
+      ...target.landedHitEffects(source, context),
       ...this.effects
         .map((effect) => effect.applyEffect(target, source, context))
         .filter((r): r is EffectResult => r != null),

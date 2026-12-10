@@ -110,6 +110,7 @@ Laid by a STANCE special or a TRANSFORMATION. `deploy()` first revives the allie
 - **Battlefield bonus**: optional `element`; `BattlefieldBonus` (a `DamageTypeBonus`) holds while the attacker or the defender stands in a battlefield of that element.
 - **Restricted deploy**: `deploy(caster, context, enemies)` exposes only those enemies; `adjacentTargetsBattlefield` on an ATTACK special lays it on its living defenders standing next to another one in their deck (2 at least), reported after the attack.
 - **Decoys** (`allies.decoys`): one pool per cast shared by the allies; `missedBy()` (every strike path) rolls it before `dodge()`, a taken hit is a dodge reported `decoy_struck`. **Energy surcharge** (`enemies.energySurcharge`): added to the special cost and gauge cap of each exposed enemy.
+- **Allies only** (`allies.excludesCaster`): the caster stays out. `hitEffects` are laid by each landed hit of an exposed ally (`landedHitEffects()`), `criticalDamageRate` multiplies its critical damage.
 
 ## Control
 
