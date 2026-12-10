@@ -317,7 +317,7 @@ Simulates a turn-based card battle between two players.
 | `battlefield_extended` | `name`, `source`, `extraTurns` | Its caster fell under it (legacy) |
 | `battlefield_ended` | `name`, `card` | Turn end, it ran out on that card. Its heals and hits are `healing` / `attack` steps |
 | `revived` | `name`, `source`, `card`, `remainingHealth` | A dead ally comes back |
-| `attack_empowered` | `name`, `source`, `cards` | Legacy: their next attack is empowered |
+| `attack_empowered` | `name`, `source`, `cards` | Legacy or EMPOWERMENT: their next attack is empowered |
 | `damage_shared` | `name`, `card`, `shares: { card, damage, remainingHealth }[]` | After the hit, the share each partner carried |
 | `energy_gained` | `name`, `card`, `amount`, `energy` | ENERGY_GAIN (absent on a full gauge) |
 | `effect_cleansed` | `name`, `source`, `card`, `effectType` | SUPPORT removed a status |
@@ -391,6 +391,7 @@ Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *
 - `WEAK_POINT_LEGACY`: `event`, `rate`; optional `requiresStance`
 - `SUPPORT`: `event`, `targetingStrategy` and a `shield`, `cleanse`, `purge` or `alterations`; optional `interval`, `energyCost`; on `next-action` it takes the action when it helps somebody
 - `ENERGY_GAIN`: `event`, `amount`, no targeting; never fills past the special cost
+- `EMPOWERMENT`: `event`, `rate` > 0, no targeting; the next action attack of its owner × (1 + rate), once
 - `SPECIAL_ECHO`: `event`, no targeting; optional `requiresStance`; 400 unless the owner special is an ATTACK
 
 ### RateBasis

@@ -39,6 +39,7 @@ export enum SkillKind {
   Analysis = 'analysis',
   Support = 'support',
   Energy = 'energy',
+  Empowerment = 'empowerment',
 }
 
 type BaseSkillResults = {
@@ -127,6 +128,10 @@ export type EnergySkillResults = BaseSkillResults & {
   energy: number;
 };
 
+export type EmpowermentSkillResults = BaseSkillResults & {
+  skillKind: SkillKind.Empowerment;
+};
+
 export type ProtectionSkillResults = BaseSkillResults & {
   skillKind: SkillKind.Protection;
   results: ProtectionResult[];
@@ -180,7 +185,8 @@ export type SkillResults =
   | AnalysisSkillResults
   | ConcealmentSkillResults
   | SupportSkillResults
-  | EnergySkillResults;
+  | EnergySkillResults
+  | EmpowermentSkillResults;
 
 export interface Skill {
   id: string;

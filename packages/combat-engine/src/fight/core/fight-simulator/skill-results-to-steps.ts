@@ -201,6 +201,14 @@ export function skillResultsToSteps(
           energy: skillResult.energy,
         });
         break;
+      case SkillKind.Empowerment:
+        steps.push({
+          kind: StepKind.AttackEmpowered,
+          name: skillResult.name,
+          source: card.identityInfo,
+          cards: [card.identityInfo],
+        });
+        break;
       case SkillKind.Shield:
         if (skillResult.results.length > 0) {
           steps.push({

@@ -76,6 +76,8 @@ export const SkillKind = {
   SUPPORT: 'SUPPORT',
   /** Remplit la jauge du porteur de `amount` à chaque déclenchement. */
   ENERGY_GAIN: 'ENERGY_GAIN',
+  /** La prochaine attaque d'action du porteur frappe `1 + rate` fois plus fort, une fois ; sans ciblage. */
+  EMPOWERMENT: 'EMPOWERMENT',
   /** Passif : Précision +`accuracyRate` et Esquive +`agilityRate` (parts des stats de base) contre un ennemi qui a déjà attaqué pendant le combat. */
   ATTACKER_INSIGHT: 'ATTACKER_INSIGHT',
   /** Relance la spéciale ATTACK du porteur, jauge intacte ; pensé pour `self-death` avec `requiresStance`. */

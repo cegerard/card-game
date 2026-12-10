@@ -1053,7 +1053,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind === SkillKind.POISONED_ENEMY_AGILITY ||
       o.kind === SkillKind.REAL_DAMAGE ||
       o.kind === SkillKind.WEAK_POINT_LEGACY ||
-      o.kind === SkillKind.INNATE_VULNERABILITY,
+      o.kind === SkillKind.INNATE_VULNERABILITY ||
+      o.kind === SkillKind.EMPOWERMENT,
   )
   @IsDefined()
   @IsNumber()
@@ -1108,7 +1109,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.ANALYSIS &&
       o.kind !== SkillKind.AFTERSHOCK &&
       o.kind !== SkillKind.WEAK_POINT_LEGACY &&
-      o.kind !== SkillKind.ENERGY_GAIN,
+      o.kind !== SkillKind.ENERGY_GAIN &&
+      o.kind !== SkillKind.EMPOWERMENT,
   )
   @IsDefined()
   @IsEnum(TargetingStrategy)

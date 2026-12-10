@@ -70,7 +70,7 @@ cards/
 │   │   poisoned-enemy-agility.ts, aura.ts, innate-vulnerability.ts # Card-bound passives, not Skill implementors
 │   ├── real-damage.ts, affliction.ts # REAL_DAMAGE (real damage on targets), AFFLICTION (effect without attack)
 │   ├── analysis.ts, aftershock.ts, weak-point-legacy.ts # ANALYSIS, AFTERSHOCK, WEAK_POINT_LEGACY
-│   ├── support.ts, energy-gain.ts # SUPPORT, ENERGY_GAIN
+│   ├── support.ts, energy-gain.ts, empowerment.ts # SUPPORT, ENERGY_GAIN, EMPOWERMENT
 │   ├── attacker-insight.ts, special-echo.ts # ATTACKER_INSIGHT (card-bound), SPECIAL_ECHO
 │   ├── card-bound-passives.ts # CardBoundPassives: the passives a card holds
 │   └── power-id-consistency.ts # Composite power validation
