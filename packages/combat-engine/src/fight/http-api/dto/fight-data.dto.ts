@@ -229,6 +229,20 @@ export class WeakPointDto implements WeakPoint {
   exploitEffect?: ExploitEffectDto;
 }
 
+class DetonationDto {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsInt()
+  @Min(1)
+  hits: number;
+
+  @IsNumber()
+  @IsPositive()
+  rate: number;
+}
+
 export class EffectDto implements EffectConfig {
   @IsEnum(EffectType)
   type: EffectType;
@@ -316,6 +330,12 @@ export class EffectDto implements EffectConfig {
   @ValidateNested()
   @Type(/* istanbul ignore next */ () => WeakPointDto)
   weakPoint?: WeakPointDto;
+
+  // VULNERABILITY: explodes once on the hits-th landed hit under it
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => DetonationDto)
+  detonation?: DetonationDto;
 }
 
 // Finishes off every defender left strictly under `threshold` of its health

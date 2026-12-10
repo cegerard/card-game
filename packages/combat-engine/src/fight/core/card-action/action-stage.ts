@@ -64,6 +64,7 @@ import {
   executionReactionSteps,
   hitDamage,
   survivedSteps,
+  detonationSteps,
 } from '../fight-simulator/hit-steps';
 
 type SplittedSteps = {
@@ -226,6 +227,7 @@ export class ActionStage {
       },
       statusChanges: [],
       survivedSteps: [],
+      detonationSteps: [],
       concealmentEndedReports: [],
     };
 
@@ -261,6 +263,7 @@ export class ActionStage {
       },
       statusChanges: [],
       survivedSteps: [],
+      detonationSteps: [],
       concealmentEndedReports: [],
     };
 
@@ -458,6 +461,7 @@ export class ActionStage {
       },
       statusChanges: [],
       survivedSteps: [],
+      detonationSteps: [],
       concealmentEndedReports: [],
     };
     this.handleAttackResult(strike.results, report, card);
@@ -495,6 +499,7 @@ export class ActionStage {
       },
       statusChanges: [],
       survivedSteps: [],
+      detonationSteps: [],
       concealmentEndedReports: [],
     };
     const actionResults = specialResults.actionResults as AttackResult[];
@@ -644,6 +649,7 @@ export class ActionStage {
             kind: report.kind,
             ...report.attack,
           } as Step);
+          acc.actionSteps.push(...report.detonationSteps);
           acc.actionSteps.push(...(report.executionSteps ?? []));
           acc.actionSteps.push(...report.concealmentEndedReports);
           acc.actionSteps.push(...(report.hitAlterationSteps ?? []));
@@ -714,6 +720,7 @@ export class ActionStage {
       const defensiveCard = damageDealt.defender;
 
       report.attack.damages.push(hitDamage(damageDealt));
+      report.detonationSteps.push(...detonationSteps(damageDealt));
 
       if (damageDealt.interceptedFor) {
         report.statusChanges.push({

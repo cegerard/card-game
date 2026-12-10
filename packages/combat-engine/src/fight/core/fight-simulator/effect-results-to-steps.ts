@@ -9,6 +9,7 @@ import {
   SUPPORT_BLOCK_ENDED_TYPE,
 } from '../cards/@types/attack/attack-effect';
 import {
+  DETONATION_EFFECT_TYPE,
   VULNERABILITY_EFFECT_TYPE,
   VULNERABILITY_ENDED_TYPE,
 } from '../cards/@types/vulnerability/vulnerability';
@@ -105,6 +106,9 @@ export function effectResultsToSteps(
             remainingDecoys: effect.remainingDecoys,
           },
         ];
+      case DETONATION_EFFECT_TYPE:
+        // Reported with the hit that set it off (`detonationSteps()`)
+        return [];
       case MARK_EFFECT_TYPE:
         return [
           {

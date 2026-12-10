@@ -50,6 +50,7 @@ import {
 import {
   DECOY_STRUCK_TYPE,
   DecoyStruckResult,
+  DetonationResult,
   EffectResult,
   SUPPORT_BLOCK_ENDED_TYPE,
 } from './@types/attack/attack-effect';
@@ -66,9 +67,13 @@ import {
 import { ElementalMatrix } from './damage/elemental-matrix';
 import { AuraSkill } from './skills/aura';
 import {
+  DETONATION_EFFECT_TYPE,
+  Detonation,
   VULNERABILITY_ENDED_TYPE,
   Vulnerability,
 } from './@types/vulnerability/vulnerability';
+import { DamageCalculator } from './damage/damage-calculator';
+import { DamageComposition } from './@types/damage/damage-composition';
 
 /**
  * Turns the resistance stat into a refusal chance. Chosen so the 20-80 design
@@ -1313,10 +1318,16 @@ export class FightingCard {
     damageType: DamageType,
     rate: number,
     duration: number,
+    detonation?: Detonation,
   ): Vulnerability | undefined {
     if (this.isDead() || this.resists()) return undefined;
 
-    const vulnerability = { damageType, rate, remainingTurns: duration };
+    const vulnerability = {
+      damageType,
+      rate,
+      remainingTurns: duration,
+      detonation,
+    };
     this.vulnerabilities = [
       ...this.vulnerabilities.filter((v) => v.damageType !== damageType),
       vulnerability,
@@ -1382,7 +1393,57 @@ export class FightingCard {
           .map((effect) => effect.applyEffect(this, attacker, context))
           .filter((result): result is EffectResult => result != null);
 
-    return [...this.strikeWeakPoints(context, true), ...granted];
+    return [
+      ...this.strikeWeakPoints(context, true),
+      ...granted,
+      ...this.detonate(context),
+    ];
+  }
+
+  /** Counts a landed hit on every armed detonation; the last one explodes. */
+  private detonate(context: FightingContext): DetonationResult[] {
+    return this.vulnerabilities.flatMap((vulnerability) => {
+      const detonation = vulnerability.detonation;
+      if (!detonation || this.isDead()) return [];
+      detonation.hitsTaken++;
+      if (detonation.hitsTaken < detonation.hits) return [];
+
+      vulnerability.detonation = undefined;
+      return [this.explode(detonation, vulnerability.damageType, context)];
+    });
+  }
+
+  private explode(
+    detonation: Detonation,
+    damageType: DamageType,
+    context: FightingContext,
+  ): DetonationResult {
+    const { name, source, rate } = detonation;
+    const outcome = { type: DETONATION_EFFECT_TYPE, name, source, card: this };
+    if (this.dodge(source)) {
+      return {
+        ...outcome,
+        damage: 0,
+        dodge: true,
+        remainingHealth: this.actualHealth,
+      };
+    }
+
+    const { total } = DamageCalculator.calculateDamage(
+      [new DamageComposition(damageType, rate)],
+      source.attackPower(context, this),
+      this,
+    );
+    const hit = this.applyFinalDamage(this.exposedDamage(total, source));
+
+    return {
+      ...outcome,
+      damage: hit.damageToHealth + hit.shieldAbsorbed,
+      dodge: false,
+      remainingHealth: this.actualHealth,
+      shieldAbsorbed: hit.shieldAbsorbed > 0 ? hit.shieldAbsorbed : undefined,
+      survivedSkillName: hit.survived ? hit.survivedSkillName : undefined,
+    };
   }
 
   /**

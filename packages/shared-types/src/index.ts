@@ -304,6 +304,8 @@ export interface EffectConfig {
   probability?: number;
   /** WEAK_POINT uniquement (requis). */
   weakPoint?: WeakPoint;
+  /** VULNERABILITY : au `hits`-ième coup touché sous la vulnérabilité, explose une fois (`rate` × l'Attaque du poseur, du type de la vulnérabilité, esquive et défense comprises). */
+  detonation?: { name: string; hits: number; rate: number };
 }
 
 /** Faiblesse révélée sur la cible, l'attaquant en étant le révélateur. */
