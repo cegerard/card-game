@@ -113,6 +113,7 @@ export class MultipleAttack implements AttackSkill {
           ),
         );
         const { damageToHealth, shieldAbsorbed } = finalResult;
+        const remainingHealth = defender.actualHealth;
 
         const effects = [
           ...defender.landedHitEffects(card, context),
@@ -130,7 +131,7 @@ export class MultipleAttack implements AttackSkill {
           dodge: false,
           defender,
           interceptedFor,
-          remainingHealth: defender.actualHealth,
+          remainingHealth,
           effects: nonEmpty(effects),
           kind,
           survived: finalResult.survived,
@@ -160,6 +161,7 @@ export class MultipleAttack implements AttackSkill {
           ),
         );
         const { damageToHealth, shieldAbsorbed } = finisherResult;
+        const remainingHealth = defender.actualHealth;
 
         const finisherEffects = [
           ...defender.landedHitEffects(card, context),
@@ -176,7 +178,7 @@ export class MultipleAttack implements AttackSkill {
           isCritical: false,
           dodge: false,
           defender,
-          remainingHealth: defender.actualHealth,
+          remainingHealth,
           effects: nonEmpty(finisherEffects),
           kind: finisherKind,
           survived: finisherResult.survived,

@@ -196,6 +196,7 @@ export class SpecialAttack extends BaseSpecial {
       ),
     );
     const { damageToHealth, shieldAbsorbed } = finalResult;
+    const remainingHealth = target.actualHealth;
 
     const effects = [
       ...target.landedHitEffects(source, context),
@@ -213,7 +214,7 @@ export class SpecialAttack extends BaseSpecial {
       defender: target,
       interceptedFor,
       kind,
-      remainingHealth: target.actualHealth,
+      remainingHealth,
       effects: nonEmpty(effects),
       survived: finalResult.survived,
       survivedSkillName: finalResult.survivedSkillName,
