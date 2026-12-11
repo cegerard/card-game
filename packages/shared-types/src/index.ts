@@ -219,6 +219,8 @@ export const TargetingStrategy = {
   LOWEST_HEALTH_ALLY: 'lowest-health-ally',
   /** Allié vivant qui a le moins de PV (en valeur, pas en ratio), lanceur exclu. */
   LOWEST_HEALTH_POINTS_ALLY: 'lowest-health-points-ally',
+  /** Ennemi ciblable qui a le moins de PV (en valeur, pas en ratio). */
+  LOWEST_HEALTH_ENEMY: 'lowest-health-enemy',
   /** Allié vivant à la plus forte Attaque au lancement (buffs compris), lanceur exclu. */
   STRONGEST_ALLY: 'strongest-ally',
   /** Spéciales uniquement : `targetCount` ennemis ciblables tirés au hasard à chaque lancer. */
