@@ -3,9 +3,9 @@
 Export de la fiche Notion, source de vérité du kit :
 https://app.notion.com/p/2d0908559db981b9a1d5e7d97dafc4cc (exportée le 2026-12-08).
 
-Brouillon : la carte n'est pas encore dans `samples/cards.json`. Une fois intégrée,
-ce fichier passe dans `samples/kits/` et `test/fight/sekhara-kit.e2e-spec.ts`
-porte un test `it('[ID] …')` par identifiant.
+Chaque effet testable porte un identifiant. `test/kits/kit-traceability.e2e-spec.ts`
+exige au moins un test `it('[ID] …')` par identifiant dans `test/fight/sekhara-kit.e2e-spec.ts`,
+et compare les caractéristiques ci-dessous à `samples/cards.json`.
 
 ```json kit-stats
 {
@@ -69,31 +69,31 @@ porte un test `it('[ID] …')` par identifiant.
 
 ## Écarts avec Notion
 
-Prévus le 2026-12-08, à confirmer à l'intégration.
+Décidés du 2026-12-08 au 2026-12-11, à l'intégration.
 
 - SEK-ATK-3, SEK-OEI-2 : Notion réserve le bonus aux alliés ; le moteur le donne à tout attaquant de la cible, Sekhara comprise (`damageMultiplier` du point faible), comme LYS-ATK-3.
 - SEK-MEU-2 : le moteur n'a pas de grille ; les voisins sont les positions −1 et +1 du deck, fixes, comme l'aura de Lysandra.
+- SEK-SPE-1 : une spéciale qui ne frappe personne ouvre une posture ; le Rugissement met Sekhara en posture « Rugissement de Ralliement » pendant 2 tours, sans autre effet.
+- SEK-SPE-2, SEK-SPE-3 : Flammes Partagées et Coordination Solaire n'ont pas d'étape dans le rapport de combat ; seul `special_stance` annonce le Rugissement.
+- SEK-ULT-3 : l'aura donne des taux fixes (+12 % d'Attaque, +9 % de Défense, +15 % de Vitesse), soit 30 % des bonus de la transformation, et non 30 % de bonus relus en continu.
 
 ## Précisions
 
-Décidées le 2026-12-08 et le 2026-12-10.
+Décidées du 2026-12-08 au 2026-12-11.
 
+- SEK-ATK-1 : 0,7 × 85 tombe sous 59,5 en virgule flottante ; la part de Feu vaut 59, le coup 127 sur une cible sans défense.
 - SEK-ATK-2, SEK-OEI-1 : la Marque Solaire et le point faible sont deux points faibles distincts (deux noms), retirables indépendamment. Les deux sont posés par la même attaque.
 - SEK-OEI-3 : un point faible par nom ; une nouvelle attaque de Sekhara remplace celui de la cible et relance ses 2 tours.
-- SEK-SPE-1 à SEK-SPE-4 : Sekhara n'est pas comprise dans « les alliés » ; les quatre effets durent 2 tours.
 - SEK-ATK-4 : les 5 points en plus arrivent après l'attaque, dans une étape `energy_gained` à part.
-- SEK-ASS-1 : l'Assaut part au début du tour de Sekhara, sans prendre son action.
-- SEK-ASS-2 : « 3 attaques différentes » = 3 coups portés à la cible par des personnages, quel que soit l'attaquant : chaque frappe d'une attaque multiple compte, ni les coups esquivés ni les ticks des effets. L'explosion part juste après le 3e coup, ne compte que l'Attaque de Sekhara et passe par la défense et l'esquive.
-- SEK-SPE-2 : toutes les attaques des alliés en profitent.
-- SEK-SPE-3 : seul le coût de la spéciale des alliés baisse.
+- SEK-SPE-1 à SEK-SPE-4 : Sekhara n'est pas comprise dans « les alliés » ; les quatre effets durent 2 tours.
+- SEK-SPE-2 : le bonus s'applique à chaque frappe de toute attaque des alliés et s'ajoute à chaque Rugissement (60 % de l'Attaque de Sekhara au premier, 120 % au deuxième…). Chaque Rugissement relance les 2 tours de tout le cumul, qui disparaît d'un bloc quand ils s'écoulent. Le montant est figé au lancement et passe par l'élément et la défense de la cible, comme toute composante de dégâts du moteur.
+- SEK-SPE-3 : seul le coût de la spéciale des alliés baisse (60 → 48 pour une spéciale à 60).
+- SEK-MEU-1 : le bonus est relu en continu : il baisse quand un allié tombe.
+- SEK-MEU-2 : « tombe à 30 % » = passe strictement sous 30 % ; une fois par passage, réarmé si l'allié remonte.
+- SEK-ASS-1 : l'Assaut part au début du tour de Sekhara, sans prendre son action, sur l'ennemi qui a le moins de PV (en valeur). La vulnérabilité peut être refusée par la Résistance de la cible.
+- SEK-ASS-3 : la recharge compte les tours de Sekhara : premier Assaut à son 3e tour, puis tous les 3 tours.
+- SEK-ASS-2 : « 3 attaques différentes » = 3 coups portés à la cible par des personnages, quel que soit l'attaquant : chaque frappe d'une attaque multiple compte, ni les coups esquivés ni les ticks des effets. L'explosion part juste après le 3e coup, ne compte que l'Attaque de Sekhara et passe par la défense, l'esquive et les points faibles de la cible. Elle part une fois par Assaut, ne peut pas être critique, part même si Sekhara est tombée, et un ennemi qu'elle tue est crédité à l'auteur du 3e coup. Un nouvel Assaut sur la même cible remet le compte à zéro.
+- SEK-ULT-1 : une fois par combat.
 - SEK-ULT-3 à SEK-ULT-5 : l'aura ne couvre que les alliés de Sekhara, pas elle.
-- SEK-ULT-8 : Rage de Vengeance dure 2 tours.
-
-- SEK-ASS-1 : Sekhara désigne l'ennemi qui a le moins de PV (en valeur, pas en ratio).
-- SEK-SPE-2 : le bonus s'applique à chaque frappe et s'ajoute à chaque Rugissement (60 % de l'Attaque de Sekhara au premier, 120 % au deuxième…).
-
-## Points encore ouverts
-
-- SEK-ASS-2, choix du moteur à confirmer : l'explosion part une fois par Assaut, ne peut pas être critique, part même si Sekhara est tombée, et un ennemi qu'elle tue est crédité à l'auteur du 3e coup. Un nouvel Assaut sur la même cible remet le compte à zéro.
-- SEK-SPE-2, choix du moteur à confirmer : chaque Rugissement relance les 2 tours de tout le cumul, qui disparaît d'un bloc quand ils s'écoulent. Les dégâts en plus passent par l'élément et la défense de la cible, comme toute composante de dégâts du moteur. Le montant est figé au lancement (60 % de l'Attaque de Sekhara à ce moment).
-- SEK-SPE-2, SEK-SPE-3 : Flammes Partagées et Coordination Solaire n'ont pas d'étape dans le rapport de combat (seul `special_stance` annonce le Rugissement). Leur en donner une demande un nouveau `StepKind`, donc de toucher au fight-replayer.
+- SEK-ULT-7 : le bouclier dure 2 tours, Notion ne donnant pas de durée.
+- SEK-ULT-8 : Rage de Vengeance est un buff d'Attaque de +50 % pendant 2 tours ; le moteur calcule les bonus de dégâts sur la puissance d'attaque.
