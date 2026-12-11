@@ -78,6 +78,7 @@ Simulates a turn-based card battle between two players.
   defensePenetration?: number, // ATTACK only (400 on STANCE): see OtherSkillDto.defensePenetration
   undodgeable?: boolean, // ATTACK only (400 on STANCE): no dodge roll and no stance evasion
   battlefield?: BattlefieldDto, // STANCE only (400 otherwise): see ARCHITECTURE (Battlefield)
+  allyBoons?: { targetingStrategy, duration, hitDamage?: { rate, damageType }, energyDiscount? }, // STANCE only, one boon at least: ARCHITECTURE (Ally boons); energyDiscount in ]0, 1[
   targetCount?: number, // Required by random-enemies (integer >= 1)
   adjacentTargetsBattlefield?: BattlefieldDto // ATTACK only: laid on the defenders standing next to each other (2 at least)
 }
@@ -148,7 +149,7 @@ Simulates a turn-based card battle between two players.
   targetCardId?: string, // Required when event=ally-death, ally-health-below, damage-taken or dodge, and for the last-attacker-of-ally and last-dodged-attacker targetings (never for any-ally-health-below): id of the monitored card
   requiresStance?: string, // Skill only fires while its owner holds that stance (see SpecialDto.stanceActivation); required for BLEED_EMPOWERMENT
   // SHIELD-specific fields:
-  activationCondition?: { type?: "health-threshold" | "ally-presence" | "probability", operator?: "below" | "above" | "at-least", threshold?: number, allyName?: string, probability?: number }, // below/above strict, at-least inclusive. Health ratio threshold of SHIELD, ally-health-below, any-ally-health-below, most-wounded-ally and LOW_HEALTH_TARGET_BONUS (required there, in ]0, 1]); "probability" gates a triggered ALTERATION per event; the trigger alone reads it on any-ally-health-below and enemy-killed (ARCHITECTURE)
+  activationCondition?: { type?: "health-threshold" | "ally-presence" | "probability", operator?: "below" | "above" | "at-least", threshold?: number, allyName?: string, probability?: number }, // below/above strict, at-least inclusive. Health ratio threshold of SHIELD, ally-health-below, any-ally-health-below, most-wounded-ally and LOW_HEALTH_TARGET_BONUS (required there, in ]0, 1]); "probability" gates a triggered ALTERATION per event; the trigger alone reads it on any-ally-health-below, adjacent-ally-health-below and enemy-killed (ARCHITECTURE)
   buffType?: BuffType, // Required by BUFF and BUFF_TRANSFER (type of the buffs handed over)
   duration?: number, // Required if kind=BUFF (0 = infinite: permanent or event-bound). CONCEALMENT: optional integer >= 0, omitted = until the card attacks. BLEED_EMPOWERMENT: optional integer >= 1 (400 otherwise), turns each stack laid during the stance bleeds
   stackId?: string, // ALTERATION (buff or debuff): name of the stack pile it counts against, shared by the alterations of the same polarity carrying that id
@@ -187,7 +188,7 @@ Simulates a turn-based card battle between two players.
   // CONDITIONAL_ATTACK fields:
   damages?: DamageCompositionDto[], // Required unless bleedDetonation is set
   hits?: number, // Not allowed with bleedDetonation (400)
-  interval?: number, // CONDITIONAL_ATTACK, CONCEALMENT and SUPPORT only (400 elsewhere): turns between two activations (integer >= 1)
+  interval?: number, // CONDITIONAL_ATTACK, CONCEALMENT, SUPPORT and AFFLICTION only (400 elsewhere): turns between two activations (integer >= 1)
   amplifier?: number,
   effect?: EffectDto, // CONDITIONAL_ATTACK: effect of the hit; AFFLICTION (required): effect laid on every target
   comboFinisher?: DamageCompositionDto[],
@@ -225,6 +226,7 @@ Simulates a turn-based card battle between two players.
 {
   type: Effect, // See Enums
   weakPoint?: { name, duration?, damageMultiplier?, criticalChanceBonus?, accuracyRate?, consumable?, revealerAccuracyRate?, revealerAttackRate?, revealerDamageRate?, exploitEffect?: EffectDto }, // WEAK_POINT (required): see Effect
+  detonation?: { name, hits, rate }, // VULNERABILITY only: ARCHITECTURE (Control)
   rate: number, // Meaning per type: see Effect
   level: 1 | 2 | 3, // POISON, BURN, FREEZE, STUNT only: 2*level-1 turns
   duration?: number, // Required (>= 1) for BLEED, stacked POISON, HYPOTHERMIA, VULNERABILITY, SUPPORT_BLOCK; BURN, FREEZE: optional, replaces the level turns
@@ -254,7 +256,7 @@ Simulates a turn-based card battle between two players.
 {
   name: string, duration: number, // integer >= 1
   element?: Element, // read by battlefieldBonus
-  allies?: { alterations?: BattlefieldAlterationDto[], healRate?: number, damageSharing?: { rate: number, maxShareRate: number }, decoys?: { count: number, chance: number } },
+  allies?: { excludesCaster?: boolean, alterations?: BattlefieldAlterationDto[], hitEffects?: EffectDto[], criticalDamageRate?: number, healRate?: number, damageSharing?: { rate: number, maxShareRate: number }, decoys?: { count: number, chance: number } },
   enemies?: { alterations?: BattlefieldAlterationDto[], damage?: { rate: number, damageType: DamageType }, energySurcharge?: number },
   revival?: { rate: number, withinTurns: number },
   legacy?: { duration: number, empowerment?: { name: string, rate: number }, prolongsCasts?: boolean }
@@ -317,7 +319,7 @@ Simulates a turn-based card battle between two players.
 | `battlefield_extended` | `name`, `source`, `extraTurns` | Its caster fell under it (legacy) |
 | `battlefield_ended` | `name`, `card` | Turn end, it ran out on that card. Its heals and hits are `healing` / `attack` steps |
 | `revived` | `name`, `source`, `card`, `remainingHealth` | A dead ally comes back |
-| `attack_empowered` | `name`, `source`, `cards` | Legacy: their next attack is empowered |
+| `attack_empowered` | `name`, `source`, `cards` | Legacy or EMPOWERMENT: their next attack is empowered |
 | `damage_shared` | `name`, `card`, `shares: { card, damage, remainingHealth }[]` | After the hit, the share each partner carried |
 | `energy_gained` | `name`, `card`, `amount`, `energy` | ENERGY_GAIN (absent on a full gauge) |
 | `effect_cleansed` | `name`, `source`, `card`, `effectType` | SUPPORT removed a status |
@@ -346,6 +348,7 @@ Simulates a turn-based card battle between two players.
 - `last-dodged-attacker`: the card whose attack the `targetCardId` card dodged last (`FightingCard.lastDodgedAttacker`); nobody if it cannot be targeted. Pairs with `dodge`
 - `lowest-health-ally`: like `most-wounded-ally` without threshold: nobody only when the caster stands alone
 - `lowest-health-points-ally` / `strongest-ally`: like `fastest-ally`, on the fewest health points / the highest attack at launch
+- `lowest-health-enemy`: the targetable enemy with the fewest health points, ties in deck order
 - `random-enemies`: specials only (400 elsewhere, and `targetCount` without it), `targetCount` targetable enemies drawn per launch, in deck order
 - `special-targets`: in the `shieldApplication` of a HEALING special only (400 elsewhere), the healed targets
 - `most-wounded-ally`: the caster's ally in the worst shape below `activationCondition.threshold` (required, never a `targetCardId`), on the live board; caster and dead excluded, nobody when every ally is above, ties in deck order
@@ -359,7 +362,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 - `ally-death` / `enemy-death` (the dead card id), `any-ally-death`, `self-death` (own id implied, before the survivors answer), `enemy-bleed-death`, `poisoned-enemy-death`, `enemy-killed` (living killer; optional `activationCondition.threshold` on the victim health before the blow)
 - `survived`: after the owner survives a fatal blow through SURVIVE
 - `dormant`: requires `activationEvent`, `activationTargetCardId`, `replacementEvent` (its target id resolved from the killer)
-- `ally-health-below` / `any-ally-health-below`: edge-triggered downward crossing of `activationCondition.threshold` by one ally (itself with its own id) / any ally but the owner (the field belongs to the trigger alone)
+- `ally-health-below` / `any-ally-health-below` / `adjacent-ally-health-below`: edge-triggered downward crossing of `activationCondition.threshold` by one ally (itself with its own id) / any ally but the owner / one of its two deck neighbours, fixed positions (the field belongs to the trigger alone on the last two)
 - `damage-taken`: every landed hit on the monitored card; `dodge`: every dodge of it, evasion and decoys included
 - `bleed-stacks-applied`: once per fight per skill, when the stacks the owner **laid** reach `stackThreshold`
 - `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `ally-skill-used` (allies of a card whose action is not its plain attack)
@@ -369,7 +372,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 
 - `ATTACK`: deals damage
 - `HEALING`: heals, then shields; the attack and stance fields, `statAlterations` and `random-enemies` are refused (400). With nobody to heal or shield (a support-blocked target counts as found), it is not cast: the card keeps its energy and takes its regular action, which counts as offensive (entangle)
-- `STANCE`: strikes nobody. `stanceActivation` required; optional `statAlterations`, `shieldApplication`, `concealment`. Being no attack, it does not lift a concealment. `damages`, `rate`, `hits`, `targetingStrategy`, `effect`, `energyRefund`, `markedTargetBonus`, `bleedStackBonus`, `concealedBonus` and `execution` are refused (400). Reported as `special_stance`; the gauge empties as for any special
+- `STANCE`: strikes nobody. `stanceActivation` required; optional `statAlterations`, `shieldApplication`, `concealment`, `battlefield`, `allyBoons`. Being no attack, it does not lift a concealment. `damages`, `rate`, `hits`, `targetingStrategy`, `effect`, `energyRefund`, `markedTargetBonus`, `bleedStackBonus`, `concealedBonus` and `execution` are refused (400). Reported as `special_stance`; the gauge empties as for any special
 
 ### SkillKind
 
@@ -385,12 +388,13 @@ Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *
 - `BUFF_TRANSFER`: `event`, `targetingStrategy`, `buffType`
 - `STANCE`: `event`, `stanceActivation`, no targeting; optional `statAlterations`, `rampingChance`
 - `CONCEALMENT`: hides its owner; on `next-action` it takes the action (no attack that turn)
-- `REAL_DAMAGE`, `AFFLICTION`: `event`, `targetingStrategy` and `rate` (optional `basis`) / `effect`; optional `requiresStance`
+- `REAL_DAMAGE`, `AFFLICTION`: `event`, `targetingStrategy` and `rate` (optional `basis`) / `effect`; optional `requiresStance`; AFFLICTION also `interval`, `requiresAlly` (silent without a living ally)
 - `ANALYSIS`: `event`, `maxStacks`, `effect`; no targeting
 - `AFTERSHOCK`: `event`, `damages`; optional `effect`, `requiresStance`
 - `WEAK_POINT_LEGACY`: `event`, `rate`; optional `requiresStance`
 - `SUPPORT`: `event`, `targetingStrategy` and a `shield`, `cleanse`, `purge` or `alterations`; optional `interval`, `energyCost`; on `next-action` it takes the action when it helps somebody
 - `ENERGY_GAIN`: `event`, `amount`, no targeting; never fills past the special cost
+- `EMPOWERMENT`: `event`, `rate` > 0, no targeting; the next action attack of its owner × (1 + rate), once
 - `SPECIAL_ECHO`: `event`, no targeting; optional `requiresStance`; 400 unless the owner special is an ATTACK
 
 ### RateBasis

@@ -70,7 +70,7 @@ cards/
 │   │   poisoned-enemy-agility.ts, aura.ts, innate-vulnerability.ts # Card-bound passives, not Skill implementors
 │   ├── real-damage.ts, affliction.ts # REAL_DAMAGE (real damage on targets), AFFLICTION (effect without attack)
 │   ├── analysis.ts, aftershock.ts, weak-point-legacy.ts # ANALYSIS, AFTERSHOCK, WEAK_POINT_LEGACY
-│   ├── support.ts, energy-gain.ts # SUPPORT, ENERGY_GAIN
+│   ├── support.ts, energy-gain.ts, empowerment.ts # SUPPORT, ENERGY_GAIN, EMPOWERMENT
 │   ├── attacker-insight.ts, special-echo.ts # ATTACKER_INSIGHT (card-bound), SPECIAL_ECHO
 │   ├── card-bound-passives.ts # CardBoundPassives: the passives a card holds
 │   └── power-id-consistency.ts # Composite power validation
@@ -89,7 +89,8 @@ cards/
     ├── skill-activation-conditions/ # health-threshold-condition
     ├── damage/ # damage-composition
     ├── battlefield/ # Battlefield, deployment, exposure
-    ├── vulnerability/ # vulnerability (timed weakness to one damage type)
+    ├── vulnerability/ # vulnerability (timed weakness to one damage type, detonation)
+    ├── boon/ # boons (hit damage bonus and special cost discount granted by allies)
     ├── heal-over-time/ # heals-over-time
     └── state/ # card-statuses (a card statuses), card-state-frozen/stunted/bleeding/stacked-poison/hypothermia/entangled, status-category
 ```
@@ -120,12 +121,12 @@ targeting-card-strategy.ts (interface)
 targeted-from-position.ts, targeted-card.ts, targeted-all.ts, targeted-line-three.ts, target-and-neighbors.ts
 all-owner-cards.ts, all-allies.ts, launcher.ts (self)
 allied-card-by-id.ts, last-attacker-of-ally.ts # [] if dead; last-attacker-of-ally.ts also holds LastDodgedAttackerStrategy
-most-wounded-ally.ts, ranked-ally.ts (fastest, strongest, lowest-health-points), protected-ally.ts, first-bleeding-enemy.ts, random-enemies.ts, no-targets.ts
+most-wounded-ally.ts, ranked-ally.ts (fastest, strongest, lowest-health-points), protected-ally.ts, first-bleeding-enemy.ts, lowest-health-enemy.ts, random-enemies.ts, no-targets.ts
 ```
 
 ### `trigger/`
 
-`trigger.ts`, `activatable-trigger.ts`, `turn-end`, `next-action`, `turn-start`, `fight-start`, `death-trigger` (ally/enemy death), `self-death`, `enemy-bleed-death`, `enemy-killed`, `survived`, `dynamic-trigger`, `bleed-stacks-applied`, `damage-taken`, `dodge`, `poisoned-enemy-death`, `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `any-ally-death`, `ally-skill-used`, `ally-health-below-threshold-trigger`, `any-ally-health-below-threshold-trigger`, `buffed-ally-kill`.
+`trigger.ts`, `activatable-trigger.ts`, `turn-end`, `next-action`, `turn-start`, `fight-start`, `death-trigger` (ally/enemy death), `self-death`, `enemy-bleed-death`, `enemy-killed`, `survived`, `dynamic-trigger`, `bleed-stacks-applied`, `damage-taken`, `dodge`, `poisoned-enemy-death`, `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `any-ally-death`, `ally-skill-used`, `ally-health-below-threshold-trigger`, `any-ally-health-below-threshold-trigger`, `adjacent-ally-health-below-threshold-trigger`, `buffed-ally-kill`.
 
 ### `http-api/`
 

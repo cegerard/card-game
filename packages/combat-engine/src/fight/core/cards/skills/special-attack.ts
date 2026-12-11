@@ -190,12 +190,16 @@ export class SpecialAttack extends BaseSpecial {
       this.defensePenetration,
     );
     const finalResult = target.applyFinalDamage(
-      target.exposedDamage(total, source),
+      target.exposedDamage(
+        total + source.hitBonusDamageAgainst(target),
+        source,
+      ),
     );
     const { damageToHealth, shieldAbsorbed } = finalResult;
+    const remainingHealth = target.actualHealth;
 
     const effects = [
-      ...target.strikeWeakPoints(context, true),
+      ...target.landedHitEffects(source, context),
       ...this.effects
         .map((effect) => effect.applyEffect(target, source, context))
         .filter((r): r is EffectResult => r != null),
@@ -210,7 +214,7 @@ export class SpecialAttack extends BaseSpecial {
       defender: target,
       interceptedFor,
       kind,
-      remainingHealth: target.actualHealth,
+      remainingHealth,
       effects: nonEmpty(effects),
       survived: finalResult.survived,
       survivedSkillName: finalResult.survivedSkillName,

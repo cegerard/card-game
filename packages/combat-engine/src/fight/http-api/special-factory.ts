@@ -12,14 +12,14 @@ import { Alteration } from '../core/cards/@types/alteration/alteration';
 import { DamageComposition } from '../core/cards/@types/damage/damage-composition';
 import { ShieldApplication } from '../core/cards/@types/shield/shield-application';
 import { NoTargets } from '../core/targeting-card-strategies/no-targets';
-import { SpecialStance } from '../core/cards/skills/special-stance';
+import { AllyBoons, SpecialStance } from '../core/cards/skills/special-stance';
 import { buildEffect } from './attack-effect-factory';
 import {
   buildDamageBonuses,
   buildEnergyRefund,
   buildExecution,
 } from './attack-skill-factory';
-import { requireBuffType } from './skill-wiring-factory';
+import { asBadRequest, requireBuffType } from './skill-wiring-factory';
 import { buildBattlefield } from './battlefield-factory';
 
 // What only a special that strikes can carry
@@ -69,6 +69,9 @@ export function buildSpecial(dto: SpecialDto, randomizer: Randomizer): Special {
     throw new BadRequestException(
       'Only a STANCE special can conceal its caster: an attack would reveal it at once',
     );
+  }
+  if (dto.allyBoons && dto.kind !== SpecialKind.STANCE) {
+    throw new BadRequestException('Only a STANCE special grants allyBoons');
   }
   if (dto.battlefield && dto.kind !== SpecialKind.STANCE) {
     throw new BadRequestException(
@@ -175,7 +178,7 @@ function buildSpecialAttack(
     buildExecution(dto.execution),
     dto.defensePenetration,
     dto.undodgeable,
-    buildBattlefield(dto.adjacentTargetsBattlefield),
+    buildBattlefield(dto.adjacentTargetsBattlefield, randomizer),
   );
 }
 
@@ -189,15 +192,33 @@ function buildSpecialStance(
     'STANCE special strikes nobody and cannot carry',
   );
 
-  return new SpecialStance(
-    dto.name,
-    dto.energy,
-    dto.stanceActivation,
-    buildSpecialAlterations(dto, randomizer),
-    buildShieldApplication(dto),
-    dto.concealment?.duration,
-    buildBattlefield(dto.battlefield),
+  return asBadRequest(
+    () =>
+      new SpecialStance(
+        dto.name,
+        dto.energy,
+        dto.stanceActivation,
+        buildSpecialAlterations(dto, randomizer),
+        buildShieldApplication(dto),
+        dto.concealment?.duration,
+        buildBattlefield(dto.battlefield, randomizer),
+        buildAllyBoons(dto.allyBoons),
+      ),
   );
+}
+
+function buildAllyBoons(dto: SpecialDto['allyBoons']): AllyBoons | undefined {
+  if (!dto) return undefined;
+
+  return {
+    targeting: buildTargetingStrategy(dto.targetingStrategy),
+    duration: dto.duration,
+    hitDamage: dto.hitDamage && {
+      rate: dto.hitDamage.rate,
+      damageType: dto.hitDamage.damageType,
+    },
+    energyDiscount: dto.energyDiscount,
+  };
 }
 
 function buildSpecialAlterations(

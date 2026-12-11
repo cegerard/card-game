@@ -139,6 +139,7 @@ export function buildConcealment(
 export function buildTransformation(
   skillData: OtherSkillOf<typeof SkillKind.TRANSFORMATION>,
   ownerId: string,
+  randomizer: Randomizer,
 ): TransformationSkill {
   const threshold = skillData.activationCondition?.threshold;
   if (threshold === undefined) {
@@ -163,7 +164,7 @@ export function buildTransformation(
         poisonSurge: skillData.poisonSurge,
         activationTrigger: buildTransformationTrigger(skillData, ownerId),
         criticalDamageRate: skillData.criticalDamageRate,
-        battlefield: buildBattlefield(skillData.battlefield),
+        battlefield: buildBattlefield(skillData.battlefield, randomizer),
         eventOnly: skillData.eventOnly,
       }),
   );

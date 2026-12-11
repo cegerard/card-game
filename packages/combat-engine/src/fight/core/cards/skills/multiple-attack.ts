@@ -107,12 +107,16 @@ export class MultipleAttack implements AttackSkill {
           this.defensePenetrationAgainst(defender),
         );
         const finalResult = defender.applyFinalDamage(
-          defender.exposedDamage(total, card),
+          defender.exposedDamage(
+            total + card.hitBonusDamageAgainst(defender),
+            card,
+          ),
         );
         const { damageToHealth, shieldAbsorbed } = finalResult;
+        const remainingHealth = defender.actualHealth;
 
         const effects = [
-          ...defender.strikeWeakPoints(context, true),
+          ...defender.landedHitEffects(card, context),
           ...(this.effects ?? [])
             .map((e) => e.applyEffect(defender, card, context))
             .filter((r): r is EffectResult => r != null),
@@ -127,7 +131,7 @@ export class MultipleAttack implements AttackSkill {
           dodge: false,
           defender,
           interceptedFor,
-          remainingHealth: defender.actualHealth,
+          remainingHealth,
           effects: nonEmpty(effects),
           kind,
           survived: finalResult.survived,
@@ -151,12 +155,16 @@ export class MultipleAttack implements AttackSkill {
           this.defensePenetrationAgainst(defender),
         );
         const finisherResult = defender.applyFinalDamage(
-          defender.exposedDamage(total, card),
+          defender.exposedDamage(
+            total + card.hitBonusDamageAgainst(defender),
+            card,
+          ),
         );
         const { damageToHealth, shieldAbsorbed } = finisherResult;
+        const remainingHealth = defender.actualHealth;
 
         const finisherEffects = [
-          ...defender.strikeWeakPoints(context, true),
+          ...defender.landedHitEffects(card, context),
           ...(this.comboFinisherEffects ?? [])
             .map((e) => e.applyEffect(defender, card, context))
             .filter((r): r is EffectResult => r != null),
@@ -170,7 +178,7 @@ export class MultipleAttack implements AttackSkill {
           isCritical: false,
           dodge: false,
           defender,
-          remainingHealth: defender.actualHealth,
+          remainingHealth,
           effects: nonEmpty(finisherEffects),
           kind: finisherKind,
           survived: finisherResult.survived,

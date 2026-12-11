@@ -229,6 +229,20 @@ export class WeakPointDto implements WeakPoint {
   exploitEffect?: ExploitEffectDto;
 }
 
+class DetonationDto {
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @IsInt()
+  @Min(1)
+  hits: number;
+
+  @IsNumber()
+  @IsPositive()
+  rate: number;
+}
+
 export class EffectDto implements EffectConfig {
   @IsEnum(EffectType)
   type: EffectType;
@@ -316,6 +330,12 @@ export class EffectDto implements EffectConfig {
   @ValidateNested()
   @Type(/* istanbul ignore next */ () => WeakPointDto)
   weakPoint?: WeakPointDto;
+
+  // VULNERABILITY: explodes once on the hits-th landed hit under it
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => DetonationDto)
+  detonation?: DetonationDto;
 }
 
 // Finishes off every defender left strictly under `threshold` of its health
@@ -394,10 +414,26 @@ class DecoysDto {
 
 class BattlefieldAlliesDto {
   @IsOptional()
+  @IsBoolean()
+  excludesCaster?: boolean;
+
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(/* istanbul ignore next */ () => BattlefieldAlterationDto)
   alterations?: BattlefieldAlterationDto[];
+
+  // Laid on the defender by each landed hit of an ally
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(/* istanbul ignore next */ () => EffectDto)
+  hitEffects?: EffectDto[];
+
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  criticalDamageRate?: number;
 
   @IsOptional()
   @IsNumber()
@@ -591,6 +627,39 @@ class HealOverTimeDto {
   @IsPositive()
   @Max(1)
   survivalRate?: number;
+}
+
+class HitDamageBoonDto {
+  @IsNumber()
+  @IsPositive()
+  rate: number;
+
+  @IsEnum(DamageType)
+  damageType: DamageType;
+}
+
+class AllyBoonsDto {
+  @IsEnum(TargetingStrategy)
+  @IsNotIn([TargetingStrategy.TARGETED_CARD], {
+    message:
+      'targeted-card strategy can only be used with targeting override skills',
+  })
+  targetingStrategy: NonOverrideTargetingStrategy;
+
+  @IsInt()
+  @Min(1)
+  duration: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => HitDamageBoonDto)
+  hitDamage?: HitDamageBoonDto;
+
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  @Max(0.99)
+  energyDiscount?: number;
 }
 
 class ShieldApplicationDto implements ShieldApplication {
@@ -923,6 +992,12 @@ export class SpecialDto extends AttackBonusesDto implements SpecialSkill {
   @Type(/* istanbul ignore next */ () => BattlefieldDto)
   battlefield?: BattlefieldDto;
 
+  // STANCE only: granted to its targets for a few turns
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => AllyBoonsDto)
+  allyBoons?: AllyBoonsDto;
+
   // ATTACK only: battlefield laid on the defenders standing next to each other
   @IsOptional()
   @ValidateNested()
@@ -1053,7 +1128,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind === SkillKind.POISONED_ENEMY_AGILITY ||
       o.kind === SkillKind.REAL_DAMAGE ||
       o.kind === SkillKind.WEAK_POINT_LEGACY ||
-      o.kind === SkillKind.INNATE_VULNERABILITY,
+      o.kind === SkillKind.INNATE_VULNERABILITY ||
+      o.kind === SkillKind.EMPOWERMENT,
   )
   @IsDefined()
   @IsNumber()
@@ -1108,7 +1184,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.ANALYSIS &&
       o.kind !== SkillKind.AFTERSHOCK &&
       o.kind !== SkillKind.WEAK_POINT_LEGACY &&
-      o.kind !== SkillKind.ENERGY_GAIN,
+      o.kind !== SkillKind.ENERGY_GAIN &&
+      o.kind !== SkillKind.EMPOWERMENT,
   )
   @IsDefined()
   @IsEnum(TargetingStrategy)
@@ -1460,6 +1537,11 @@ export class OtherSkillDto implements OtherSkill {
   @IsOptional()
   @IsBoolean()
   requiresUndamaged?: boolean;
+
+  // AFFLICTION: never fires while its owner has no living ally
+  @IsOptional()
+  @IsBoolean()
+  requiresAlly?: boolean;
 
   // CONDITIONAL_ATTACK: alterations left on every defender the main attack hit
   @IsOptional()

@@ -70,6 +70,10 @@ function rejectMisplacedFields(effectDto: EffectDto): void {
     effectDto.weakPoint !== undefined
       ? ['weakPoint']
       : []),
+    ...(effectDto.type !== EffectType.VULNERABILITY &&
+    effectDto.detonation !== undefined
+      ? ['detonation']
+      : []),
     // A weak point carries its duration itself
     ...(effectDto.type === EffectType.WEAK_POINT &&
     effectDto.duration !== undefined
@@ -218,6 +222,7 @@ export function buildEffect(
             effectDto.duration,
             randomizer,
             effectDto.probability,
+            effectDto.detonation,
           ),
       );
   }

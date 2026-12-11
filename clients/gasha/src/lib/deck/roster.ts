@@ -485,6 +485,274 @@ export const CHARACTER_ROSTER: CardDefinition[] = [
     },
     behaviors: { dodge: 'simple-dodge' },
   },
+  // Même kit que samples/kits/sekhara.md du combat-engine (samples/cards.json).
+  {
+    id: 'sekhara',
+    name: 'Sekhara',
+    archetype: 'Guerrier',
+    element: 'FIRE',
+    stats: {
+      attack: 85,
+      defense: 55,
+      health: 540,
+      speed: 75,
+      agility: 60,
+      accuracy: 80,
+      regeneration: 40,
+      resistance: 45,
+    },
+    criticalChance: 0.07,
+    skills: {
+      special: {
+        kind: 'STANCE',
+        name: 'Rugissement de Ralliement',
+        energy: 60,
+        stanceActivation: {
+          name: 'Rugissement de Ralliement',
+          duration: 2,
+        },
+        statAlterations: [
+          {
+            type: 'attack',
+            rate: 0.25,
+            duration: 2,
+            targetingStrategy: 'all-allies',
+            polarity: 'buff',
+          },
+          {
+            type: 'speed',
+            rate: 0.15,
+            duration: 2,
+            targetingStrategy: 'all-allies',
+            polarity: 'buff',
+          },
+        ],
+        allyBoons: {
+          targetingStrategy: 'all-allies',
+          duration: 2,
+          hitDamage: {
+            rate: 0.6,
+            damageType: 'FIRE',
+          },
+          energyDiscount: 0.2,
+        },
+      },
+      simpleAttack: {
+        name: 'Griffes Solaires',
+        damages: [
+          {
+            type: 'PHYSICAL',
+            rate: 0.8,
+          },
+          {
+            type: 'FIRE',
+            rate: 0.7,
+          },
+        ],
+        targetingStrategy: 'position-based',
+        effects: [
+          {
+            type: 'WEAK_POINT',
+            rate: 0,
+            weakPoint: {
+              name: 'Marque Solaire',
+              duration: 2,
+              damageMultiplier: 1.15,
+            },
+          },
+          {
+            type: 'WEAK_POINT',
+            rate: 0,
+            weakPoint: {
+              name: 'Œil Stratégique',
+              duration: 2,
+              damageMultiplier: 1.2,
+            },
+          },
+        ],
+      },
+      others: [
+        {
+          kind: 'ENERGY_GAIN',
+          name: 'Griffes Solaires - Élan',
+          event: 'after-attack',
+          amount: 5,
+        },
+        {
+          kind: 'ALTERATION',
+          name: 'Esprit de Meute - Vitesse',
+          event: 'fight-start',
+          targetingStrategy: 'self',
+          polarity: 'buff',
+          buffType: 'speed',
+          rate: 0.08,
+          duration: 0,
+          perLivingAlly: {
+            maxRate: 0.32,
+          },
+        },
+        {
+          kind: 'ALTERATION',
+          name: 'Esprit de Meute - Défense',
+          event: 'fight-start',
+          targetingStrategy: 'self',
+          polarity: 'buff',
+          buffType: 'defense',
+          rate: 0.05,
+          duration: 0,
+          perLivingAlly: {
+            maxRate: 0.2,
+          },
+        },
+        {
+          kind: 'ENERGY_GAIN',
+          name: 'Esprit de Meute - Appel',
+          event: 'adjacent-ally-health-below',
+          activationCondition: {
+            type: 'health-threshold',
+            threshold: 0.3,
+          },
+          amount: 30,
+        },
+        {
+          kind: 'EMPOWERMENT',
+          name: 'Esprit de Meute - Fureur',
+          event: 'adjacent-ally-health-below',
+          activationCondition: {
+            type: 'health-threshold',
+            threshold: 0.3,
+          },
+          rate: 0.5,
+        },
+        {
+          kind: 'AFFLICTION',
+          name: 'Assaut Coordonné',
+          event: 'turn-start',
+          targetingStrategy: 'lowest-health-enemy',
+          interval: 3,
+          requiresAlly: true,
+          effect: {
+            type: 'VULNERABILITY',
+            damageType: 'FIRE',
+            rate: 0.3,
+            duration: 2,
+            detonation: {
+              name: 'Assaut Coordonné - Explosion',
+              hits: 3,
+              rate: 1.5,
+            },
+          },
+        },
+        {
+          kind: 'TRANSFORMATION',
+          name: 'Héritage de la Lionne Solaire',
+          duration: 2,
+          activationCondition: {
+            type: 'health-threshold',
+            operator: 'below',
+            threshold: 0.4,
+          },
+          activationEvent: 'any-ally-health-below',
+          activationEventThreshold: 0.4,
+          statAlterations: [
+            {
+              type: 'attack',
+              rate: 0.4,
+              duration: 2,
+              targetingStrategy: 'self',
+              polarity: 'buff',
+            },
+            {
+              type: 'defense',
+              rate: 0.3,
+              duration: 2,
+              targetingStrategy: 'self',
+              polarity: 'buff',
+            },
+            {
+              type: 'speed',
+              rate: 0.5,
+              duration: 2,
+              targetingStrategy: 'self',
+              polarity: 'buff',
+            },
+          ],
+          criticalDamageRate: 0.4,
+          stanceActivations: [
+            {
+              name: 'Héritage de la Lionne Solaire',
+              duration: 2,
+            },
+          ],
+          battlefield: {
+            name: 'Aura de Flammes Partagées',
+            duration: 2,
+            allies: {
+              excludesCaster: true,
+              alterations: [
+                {
+                  type: 'attack',
+                  rate: 0.12,
+                  polarity: 'buff',
+                },
+                {
+                  type: 'defense',
+                  rate: 0.09,
+                  polarity: 'buff',
+                },
+                {
+                  type: 'speed',
+                  rate: 0.15,
+                  polarity: 'buff',
+                },
+              ],
+              hitEffects: [
+                {
+                  type: 'WEAK_POINT',
+                  rate: 0,
+                  weakPoint: {
+                    name: 'Marque Solaire',
+                    duration: 2,
+                    damageMultiplier: 1.15,
+                  },
+                },
+              ],
+              criticalDamageRate: 0.4,
+            },
+            legacy: {
+              duration: 2,
+            },
+          },
+        },
+        {
+          kind: 'SUPPORT',
+          name: 'Héritage de la Lionne Solaire - Bouclier',
+          event: 'self-death',
+          requiresStance: 'Héritage de la Lionne Solaire',
+          targetingStrategy: 'all-allies',
+          shield: {
+            rate: 0.3,
+            duration: 2,
+            basis: 'caster-max-health',
+          },
+        },
+        {
+          kind: 'ALTERATION',
+          name: 'Héritage de la Lionne Solaire - Rage de Vengeance',
+          event: 'self-death',
+          requiresStance: 'Héritage de la Lionne Solaire',
+          targetingStrategy: 'all-allies',
+          polarity: 'buff',
+          buffType: 'attack',
+          rate: 0.5,
+          duration: 2,
+        },
+      ],
+    },
+    behaviors: {
+      dodge: 'simple-dodge',
+    },
+  },
 ];
 
 export const DEFAULT_DECK_IDS: string[] = CHARACTER_ROSTER.slice(0, 5).map(

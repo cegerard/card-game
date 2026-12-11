@@ -9,6 +9,7 @@ import {
 import { SupportSkill } from '../core/cards/skills/support';
 import { BuffTransferSkill } from '../core/cards/skills/buff-transfer';
 import { EnergyGainSkill } from '../core/cards/skills/energy-gain';
+import { EmpowermentSkill } from '../core/cards/skills/empowerment';
 import {
   assertLivingAllyScaling,
   HealthCeiling,
@@ -150,6 +151,20 @@ export function buildBuffTransfer(
     buildSkillTargeting(skillData),
     skillData.requiresStance,
     skillData.powerId,
+  );
+}
+
+export function buildEmpowerment(
+  skillData: OtherSkillOf<typeof SkillKind.EMPOWERMENT>,
+  ownerId: string,
+): EmpowermentSkill {
+  return asBadRequest(
+    () =>
+      new EmpowermentSkill(
+        skillData.name,
+        skillData.rate,
+        buildTriggerForSkill(skillData, ownerId),
+      ),
   );
 }
 

@@ -50,6 +50,7 @@ import {
 import {
   DECOY_STRUCK_TYPE,
   DecoyStruckResult,
+  DetonationResult,
   EffectResult,
   SUPPORT_BLOCK_ENDED_TYPE,
 } from './@types/attack/attack-effect';
@@ -66,9 +67,14 @@ import {
 import { ElementalMatrix } from './damage/elemental-matrix';
 import { AuraSkill } from './skills/aura';
 import {
+  DETONATION_EFFECT_TYPE,
+  Detonation,
   VULNERABILITY_ENDED_TYPE,
   Vulnerability,
 } from './@types/vulnerability/vulnerability';
+import { DamageCalculator } from './damage/damage-calculator';
+import { Boons } from './@types/boon/boons';
+import { DamageComposition } from './@types/damage/damage-composition';
 
 /**
  * Turns the resistance stat into a refusal chance. Chosen so the 20-80 design
@@ -220,6 +226,7 @@ export class FightingCard {
   private readonly statuses = new CardStatuses();
   private supportBlock: { remainingTurns: number } | null = null;
   private vulnerabilities: Vulnerability[] = [];
+  private boons = new Boons();
   private readonly weakPoints = new WeakPoints();
   private readonly healsOverTime = new HealsOverTime();
   private laidBleedStacks = 0;
@@ -374,7 +381,10 @@ export class FightingCard {
 
   /** What a critical hit multiplies `base` by, a transformation included. */
   public criticalMultiplier(base: number): number {
-    return base * (1 + (this.transformation?.criticalDamageRate ?? 0));
+    return this.exposures.reduce(
+      (multiplier, e) => multiplier * (1 + (e.criticalDamageRate ?? 0)),
+      base * (1 + (this.transformation?.criticalDamageRate ?? 0)),
+    );
   }
 
   /** The accuracy this card strikes that defender with, its weak points and insight included. */
@@ -681,11 +691,16 @@ export class FightingCard {
           s.isTriggered(trigger) &&
           (!s.requiredStance || this.hasStance(s.requiredStance)) &&
           (!s.requiresUndamaged || !this.damagedSinceLastAction) &&
+          (!s.requiresAlly || this.hasLivingAlly(context)) &&
           (s.ownerHealthCondition?.evaluate(this) ?? true),
       )
       .map((skill) =>
         skill.launch(this, context, this.currentTargetingOverride),
       );
+  }
+
+  private hasLivingAlly(context: FightingContext): boolean {
+    return context.sourcePlayer.playableCards.some((card) => card !== this);
   }
 
   /** Ticks its statuses at turn end, softened by the auras around it. */
@@ -710,7 +725,11 @@ export class FightingCard {
   }
 
   public isSpecialReady(): boolean {
-    return this.special.ready(this.specialEnergy, this.energySurcharge);
+    return this.special.ready(
+      this.specialEnergy,
+      this.energySurcharge,
+      this.boons.energyDiscount,
+    );
   }
 
   /** Ready, and with somebody to act on. */
@@ -723,6 +742,7 @@ export class FightingCard {
       this.specialEnergy,
       undefined,
       this.energySurcharge,
+      this.boons.energyDiscount,
     );
 
     return this.specialEnergy;
@@ -734,6 +754,7 @@ export class FightingCard {
       this.specialEnergy,
       amount,
       this.energySurcharge,
+      this.boons.energyDiscount,
     );
 
     return this.specialEnergy;
@@ -1004,6 +1025,7 @@ export class FightingCard {
     this.receivedDamagesAtActionStart = this.receivedDamages;
     this.statuses.clear();
     this.vulnerabilities = [];
+    this.boons = new Boons();
     this.supportBlock = null;
     this.alterations.clear();
     this.shield.clear();
@@ -1149,6 +1171,39 @@ export class FightingCard {
 
   public decreaseLifestealDuration(): void {
     this.lifesteal = countDown(this.lifesteal).left;
+  }
+
+  /** Each hit of the card deals `amount` more of that type; casts of one name add up. */
+  public addHitDamageBonus(
+    name: string,
+    damageType: DamageType,
+    amount: number,
+    duration: number,
+  ): void {
+    this.boons.addHitDamage(name, damageType, amount, duration);
+  }
+
+  /** The special of the card costs `rate` less for a while. */
+  public grantEnergyDiscount(rate: number, duration: number): void {
+    this.boons.grantEnergyDiscount(rate, duration);
+  }
+
+  /** What the hit damage bonuses of the card add to a hit on that defender, through its element and defense. */
+  public hitBonusDamageAgainst(defender: FightingCard): number {
+    return this.boons.hitDamages.reduce(
+      (sum, { damageType, amount }) =>
+        sum +
+        DamageCalculator.calculateDamage(
+          [new DamageComposition(damageType, 1)],
+          amount,
+          defender,
+        ).total,
+      0,
+    );
+  }
+
+  public decreaseBoonDurations(): void {
+    this.boons.tick();
   }
 
   /** Opens a stance on the card, or refreshes the one of that name. */
@@ -1305,10 +1360,16 @@ export class FightingCard {
     damageType: DamageType,
     rate: number,
     duration: number,
+    detonation?: Detonation,
   ): Vulnerability | undefined {
     if (this.isDead() || this.resists()) return undefined;
 
-    const vulnerability = { damageType, rate, remainingTurns: duration };
+    const vulnerability = {
+      damageType,
+      rate,
+      remainingTurns: duration,
+      detonation,
+    };
     this.vulnerabilities = [
       ...this.vulnerabilities.filter((v) => v.damageType !== damageType),
       vulnerability,
@@ -1356,6 +1417,75 @@ export class FightingCard {
   /** The damage of a hit from that attacker, amplified by the card weak points. */
   public exposedDamage(damage: number, attacker: FightingCard): number {
     return Math.round(damage * this.weakPoints.damageMultiplierFor(attacker));
+  }
+
+  /**
+   * What a hit landing on the card from that attacker sets off: its
+   * consumable weak points, then the effects the battlefields of the attacker
+   * grant its hits.
+   */
+  public landedHitEffects(
+    attacker: FightingCard,
+    context: FightingContext,
+  ): EffectResult[] {
+    const granted = this.isDead()
+      ? []
+      : attacker.exposures
+          .flatMap((exposure) => exposure.hitEffects ?? [])
+          .map((effect) => effect.applyEffect(this, attacker, context))
+          .filter((result): result is EffectResult => result != null);
+
+    return [
+      ...this.strikeWeakPoints(context, true),
+      ...granted,
+      ...this.detonate(context),
+    ];
+  }
+
+  /** Counts a landed hit on every armed detonation; the last one explodes. */
+  private detonate(context: FightingContext): DetonationResult[] {
+    return this.vulnerabilities.flatMap((vulnerability) => {
+      const detonation = vulnerability.detonation;
+      if (!detonation || this.isDead()) return [];
+      detonation.hitsTaken++;
+      if (detonation.hitsTaken < detonation.hits) return [];
+
+      vulnerability.detonation = undefined;
+      return [this.explode(detonation, vulnerability.damageType, context)];
+    });
+  }
+
+  private explode(
+    detonation: Detonation,
+    damageType: DamageType,
+    context: FightingContext,
+  ): DetonationResult {
+    const { name, source, rate } = detonation;
+    const outcome = { type: DETONATION_EFFECT_TYPE, name, source, card: this };
+    if (this.dodge(source)) {
+      return {
+        ...outcome,
+        damage: 0,
+        dodge: true,
+        remainingHealth: this.actualHealth,
+      };
+    }
+
+    const { total } = DamageCalculator.calculateDamage(
+      [new DamageComposition(damageType, rate)],
+      source.attackPower(context, this),
+      this,
+    );
+    const hit = this.applyFinalDamage(this.exposedDamage(total, source));
+
+    return {
+      ...outcome,
+      damage: hit.damageToHealth + hit.shieldAbsorbed,
+      dodge: false,
+      remainingHealth: this.actualHealth,
+      shieldAbsorbed: hit.shieldAbsorbed > 0 ? hit.shieldAbsorbed : undefined,
+      survivedSkillName: hit.survived ? hit.survivedSkillName : undefined,
+    };
   }
 
   /**
