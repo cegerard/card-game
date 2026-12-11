@@ -89,7 +89,8 @@ cards/
     ├── skill-activation-conditions/ # health-threshold-condition
     ├── damage/ # damage-composition
     ├── battlefield/ # Battlefield, deployment, exposure
-    ├── vulnerability/ # vulnerability (timed weakness to one damage type)
+    ├── vulnerability/ # vulnerability (timed weakness to one damage type, detonation)
+    ├── boon/ # boons (hit damage bonus and special cost discount granted by allies)
     ├── heal-over-time/ # heals-over-time
     └── state/ # card-statuses (a card statuses), card-state-frozen/stunted/bleeding/stacked-poison/hypothermia/entangled, status-category
 ```

@@ -629,6 +629,39 @@ class HealOverTimeDto {
   survivalRate?: number;
 }
 
+class HitDamageBoonDto {
+  @IsNumber()
+  @IsPositive()
+  rate: number;
+
+  @IsEnum(DamageType)
+  damageType: DamageType;
+}
+
+class AllyBoonsDto {
+  @IsEnum(TargetingStrategy)
+  @IsNotIn([TargetingStrategy.TARGETED_CARD], {
+    message:
+      'targeted-card strategy can only be used with targeting override skills',
+  })
+  targetingStrategy: NonOverrideTargetingStrategy;
+
+  @IsInt()
+  @Min(1)
+  duration: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => HitDamageBoonDto)
+  hitDamage?: HitDamageBoonDto;
+
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  @Max(0.99)
+  energyDiscount?: number;
+}
+
 class ShieldApplicationDto implements ShieldApplication {
   @IsNumber()
   rate: number;
@@ -958,6 +991,12 @@ export class SpecialDto extends AttackBonusesDto implements SpecialSkill {
   @ValidateNested()
   @Type(/* istanbul ignore next */ () => BattlefieldDto)
   battlefield?: BattlefieldDto;
+
+  // STANCE only: granted to its targets for a few turns
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => AllyBoonsDto)
+  allyBoons?: AllyBoonsDto;
 
   // ATTACK only: battlefield laid on the defenders standing next to each other
   @IsOptional()

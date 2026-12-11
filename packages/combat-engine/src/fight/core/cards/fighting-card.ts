@@ -73,6 +73,7 @@ import {
   Vulnerability,
 } from './@types/vulnerability/vulnerability';
 import { DamageCalculator } from './damage/damage-calculator';
+import { Boons } from './@types/boon/boons';
 import { DamageComposition } from './@types/damage/damage-composition';
 
 /**
@@ -225,6 +226,7 @@ export class FightingCard {
   private readonly statuses = new CardStatuses();
   private supportBlock: { remainingTurns: number } | null = null;
   private vulnerabilities: Vulnerability[] = [];
+  private boons = new Boons();
   private readonly weakPoints = new WeakPoints();
   private readonly healsOverTime = new HealsOverTime();
   private laidBleedStacks = 0;
@@ -723,7 +725,11 @@ export class FightingCard {
   }
 
   public isSpecialReady(): boolean {
-    return this.special.ready(this.specialEnergy, this.energySurcharge);
+    return this.special.ready(
+      this.specialEnergy,
+      this.energySurcharge,
+      this.boons.energyDiscount,
+    );
   }
 
   /** Ready, and with somebody to act on. */
@@ -736,6 +742,7 @@ export class FightingCard {
       this.specialEnergy,
       undefined,
       this.energySurcharge,
+      this.boons.energyDiscount,
     );
 
     return this.specialEnergy;
@@ -747,6 +754,7 @@ export class FightingCard {
       this.specialEnergy,
       amount,
       this.energySurcharge,
+      this.boons.energyDiscount,
     );
 
     return this.specialEnergy;
@@ -1017,6 +1025,7 @@ export class FightingCard {
     this.receivedDamagesAtActionStart = this.receivedDamages;
     this.statuses.clear();
     this.vulnerabilities = [];
+    this.boons = new Boons();
     this.supportBlock = null;
     this.alterations.clear();
     this.shield.clear();
@@ -1162,6 +1171,39 @@ export class FightingCard {
 
   public decreaseLifestealDuration(): void {
     this.lifesteal = countDown(this.lifesteal).left;
+  }
+
+  /** Each hit of the card deals `amount` more of that type; casts of one name add up. */
+  public addHitDamageBonus(
+    name: string,
+    damageType: DamageType,
+    amount: number,
+    duration: number,
+  ): void {
+    this.boons.addHitDamage(name, damageType, amount, duration);
+  }
+
+  /** The special of the card costs `rate` less for a while. */
+  public grantEnergyDiscount(rate: number, duration: number): void {
+    this.boons.grantEnergyDiscount(rate, duration);
+  }
+
+  /** What the hit damage bonuses of the card add to a hit on that defender, through its element and defense. */
+  public hitBonusDamageAgainst(defender: FightingCard): number {
+    return this.boons.hitDamages.reduce(
+      (sum, { damageType, amount }) =>
+        sum +
+        DamageCalculator.calculateDamage(
+          [new DamageComposition(damageType, 1)],
+          amount,
+          defender,
+        ).total,
+      0,
+    );
+  }
+
+  public decreaseBoonDurations(): void {
+    this.boons.tick();
   }
 
   /** Opens a stance on the card, or refreshes the one of that name. */

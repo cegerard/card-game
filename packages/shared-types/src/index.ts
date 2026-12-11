@@ -493,6 +493,17 @@ export interface SpecialSkill extends AttackBonuses {
   undodgeable?: boolean;
   /** STANCE uniquement : altère le champ de bataille. */
   battlefield?: Battlefield;
+  /**
+   * STANCE uniquement : accordé aux cibles pour `duration` tours. `hitDamage` : chaque
+   * frappe d'une cible inflige `rate` × l'Attaque du lanceur en plus, de ce type,
+   * cumulé à chaque lancement ; `energyDiscount` : part du coût de sa spéciale qu'une cible ne paie pas.
+   */
+  allyBoons?: {
+    targetingStrategy: Exclude<TargetingStrategy, 'targeted-card'>;
+    duration: number;
+    hitDamage?: { rate: number; damageType: DamageType };
+    energyDiscount?: number;
+  };
   /** Requis avec le ciblage `random-enemies` : nombre d'ennemis tirés. */
   targetCount?: number;
   /** ATTACK uniquement : champ de bataille posé sur les cibles voisines l'une de l'autre dans leur deck (deux au moins). */

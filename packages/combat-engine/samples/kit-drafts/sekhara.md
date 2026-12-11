@@ -89,8 +89,11 @@ Décidées le 2026-12-08 et le 2026-12-10.
 - SEK-ULT-3 à SEK-ULT-5 : l'aura ne couvre que les alliés de Sekhara, pas elle.
 - SEK-ULT-8 : Rage de Vengeance dure 2 tours.
 
+- SEK-ASS-1 : Sekhara désigne l'ennemi qui a le moins de PV (en valeur, pas en ratio).
+- SEK-SPE-2 : le bonus s'applique à chaque frappe et s'ajoute à chaque Rugissement (60 % de l'Attaque de Sekhara au premier, 120 % au deuxième…).
+
 ## Points encore ouverts
 
 - SEK-ASS-2, choix du moteur à confirmer : l'explosion part une fois par Assaut, ne peut pas être critique, part même si Sekhara est tombée, et un ennemi qu'elle tue est crédité à l'auteur du 3e coup. Un nouvel Assaut sur la même cible remet le compte à zéro.
-- SEK-ASS-1 : quelle cible Sekhara désigne.
-- SEK-SPE-2 : le bonus s'ajoute-t-il à chaque frappe d'une attaque multiple, ou une fois par attaque ? Un nouveau Rugissement pendant les 2 tours remplace-t-il le bonus ou s'y ajoute-t-il ?
+- SEK-SPE-2, choix du moteur à confirmer : chaque Rugissement relance les 2 tours de tout le cumul, qui disparaît d'un bloc quand ils s'écoulent. Les dégâts en plus passent par l'élément et la défense de la cible, comme toute composante de dégâts du moteur. Le montant est figé au lancement (60 % de l'Attaque de Sekhara à ce moment).
+- SEK-SPE-2, SEK-SPE-3 : Flammes Partagées et Coordination Solaire n'ont pas d'étape dans le rapport de combat (seul `special_stance` annonce le Rugissement). Leur en donner une demande un nouveau `StepKind`, donc de toucher au fight-replayer.

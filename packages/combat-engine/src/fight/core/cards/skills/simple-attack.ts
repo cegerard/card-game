@@ -110,7 +110,10 @@ export class SimpleAttack implements AttackSkill {
           ),
         );
         const finalResult = defender.applyFinalDamage(
-          defender.exposedDamage(total, card),
+          defender.exposedDamage(
+            total + card.hitBonusDamageAgainst(defender),
+            card,
+          ),
         );
         const weakPointEffects = defender.landedHitEffects(card, context);
         const { damageToHealth, shieldAbsorbed } = finalResult;

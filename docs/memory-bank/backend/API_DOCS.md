@@ -78,6 +78,7 @@ Simulates a turn-based card battle between two players.
   defensePenetration?: number, // ATTACK only (400 on STANCE): see OtherSkillDto.defensePenetration
   undodgeable?: boolean, // ATTACK only (400 on STANCE): no dodge roll and no stance evasion
   battlefield?: BattlefieldDto, // STANCE only (400 otherwise): see ARCHITECTURE (Battlefield)
+  allyBoons?: { targetingStrategy, duration, hitDamage?: { rate, damageType }, energyDiscount? }, // STANCE only, one boon at least: ARCHITECTURE (Ally boons); energyDiscount in ]0, 1[
   targetCount?: number, // Required by random-enemies (integer >= 1)
   adjacentTargetsBattlefield?: BattlefieldDto // ATTACK only: laid on the defenders standing next to each other (2 at least)
 }
@@ -371,7 +372,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 
 - `ATTACK`: deals damage
 - `HEALING`: heals, then shields; the attack and stance fields, `statAlterations` and `random-enemies` are refused (400). With nobody to heal or shield (a support-blocked target counts as found), it is not cast: the card keeps its energy and takes its regular action, which counts as offensive (entangle)
-- `STANCE`: strikes nobody. `stanceActivation` required; optional `statAlterations`, `shieldApplication`, `concealment`. Being no attack, it does not lift a concealment. `damages`, `rate`, `hits`, `targetingStrategy`, `effect`, `energyRefund`, `markedTargetBonus`, `bleedStackBonus`, `concealedBonus` and `execution` are refused (400). Reported as `special_stance`; the gauge empties as for any special
+- `STANCE`: strikes nobody. `stanceActivation` required; optional `statAlterations`, `shieldApplication`, `concealment`, `battlefield`, `allyBoons`. Being no attack, it does not lift a concealment. `damages`, `rate`, `hits`, `targetingStrategy`, `effect`, `energyRefund`, `markedTargetBonus`, `bleedStackBonus`, `concealedBonus` and `execution` are refused (400). Reported as `special_stance`; the gauge empties as for any special
 
 ### SkillKind
 

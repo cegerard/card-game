@@ -107,7 +107,10 @@ export class MultipleAttack implements AttackSkill {
           this.defensePenetrationAgainst(defender),
         );
         const finalResult = defender.applyFinalDamage(
-          defender.exposedDamage(total, card),
+          defender.exposedDamage(
+            total + card.hitBonusDamageAgainst(defender),
+            card,
+          ),
         );
         const { damageToHealth, shieldAbsorbed } = finalResult;
 
@@ -151,7 +154,10 @@ export class MultipleAttack implements AttackSkill {
           this.defensePenetrationAgainst(defender),
         );
         const finisherResult = defender.applyFinalDamage(
-          defender.exposedDamage(total, card),
+          defender.exposedDamage(
+            total + card.hitBonusDamageAgainst(defender),
+            card,
+          ),
         );
         const { damageToHealth, shieldAbsorbed } = finisherResult;
 

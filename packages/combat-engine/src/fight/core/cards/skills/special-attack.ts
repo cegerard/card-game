@@ -190,7 +190,10 @@ export class SpecialAttack extends BaseSpecial {
       this.defensePenetration,
     );
     const finalResult = target.applyFinalDamage(
-      target.exposedDamage(total, source),
+      target.exposedDamage(
+        total + source.hitBonusDamageAgainst(target),
+        source,
+      ),
     );
     const { damageToHealth, shieldAbsorbed } = finalResult;
 
