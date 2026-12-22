@@ -1,4 +1,6 @@
 import { BattlefieldDto } from './dto/fight-data.dto';
+import { Randomizer } from '../core/randomizer';
+import { buildEffect } from './attack-effect-factory';
 import {
   Battlefield,
   BattlefieldAlteration,
@@ -10,7 +12,8 @@ import {
 } from './skill-wiring-factory';
 
 export function buildBattlefield(
-  dto?: BattlefieldDto,
+  dto: BattlefieldDto | undefined,
+  randomizer: Randomizer,
 ): Battlefield | undefined {
   if (!dto) return undefined;
 
@@ -22,7 +25,12 @@ export function buildBattlefield(
         element:
           dto.element === undefined ? undefined : requireElement(dto.element),
         allies: dto.allies && {
+          excludesCaster: dto.allies.excludesCaster,
           alterations: buildAlterations(dto.allies.alterations),
+          hitEffects: dto.allies.hitEffects?.map((effect) =>
+            buildEffect(effect, randomizer),
+          ),
+          criticalDamageRate: dto.allies.criticalDamageRate,
           healRate: dto.allies.healRate,
           damageSharing: dto.allies.damageSharing && {
             rate: dto.allies.damageSharing.rate,

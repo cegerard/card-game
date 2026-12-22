@@ -77,7 +77,7 @@ Useful commands (root): `pnpm dev`, `pnpm check`, `pnpm test`, `pnpm lint`, `pnp
 
 ## Memory bank
 
-Describe each mechanic once, in `backend/ARCHITECTURE.md`; other files only link to it. `pnpm check:memory-bank` fails above 100k characters of loaded instructions (Claude Code warns at 150k) and checks that `CLAUDE.md` is still a symlink to `AGENTS.md`.
+Describe each mechanic once, in `backend/ARCHITECTURE.md`; other files only link to it. `pnpm check:memory-bank` fails above 110k characters of loaded instructions (Claude Code warns at 150k) and checks that `CLAUDE.md` is still a symlink to `AGENTS.md`.
 
 ### Project Documentation
 

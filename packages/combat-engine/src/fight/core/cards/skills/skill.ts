@@ -39,6 +39,7 @@ export enum SkillKind {
   Analysis = 'analysis',
   Support = 'support',
   Energy = 'energy',
+  Empowerment = 'empowerment',
 }
 
 type BaseSkillResults = {
@@ -127,6 +128,10 @@ export type EnergySkillResults = BaseSkillResults & {
   energy: number;
 };
 
+export type EmpowermentSkillResults = BaseSkillResults & {
+  skillKind: SkillKind.Empowerment;
+};
+
 export type ProtectionSkillResults = BaseSkillResults & {
   skillKind: SkillKind.Protection;
   results: ProtectionResult[];
@@ -180,7 +185,8 @@ export type SkillResults =
   | AnalysisSkillResults
   | ConcealmentSkillResults
   | SupportSkillResults
-  | EnergySkillResults;
+  | EnergySkillResults
+  | EmpowermentSkillResults;
 
 export interface Skill {
   id: string;
@@ -199,6 +205,9 @@ export interface Skill {
    * never launched and keeps its cooldown.
    */
   readonly requiresUndamaged?: boolean;
+
+  /** Set, the skill never fires while its owner has no living ally; gated like `requiredStance`. */
+  readonly requiresAlly?: boolean;
 
   /** Set, the skill only fires while its owner health meets it; gated like `requiredStance`. */
   readonly ownerHealthCondition?: HealthThresholdCondition;

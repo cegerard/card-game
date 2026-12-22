@@ -72,6 +72,7 @@ export class TurnManager {
         });
       }
       card.decreaseLifestealDuration();
+      card.decreaseBoonDurations();
       card.decreaseStatusImmunityDuration();
       const endedTransformation = card.decreaseTransformationDuration();
       if (endedTransformation) {

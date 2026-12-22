@@ -106,7 +106,21 @@ export type EffectResult =
   | VulnerabilityEndedResult
   | SupportBlockedResult
   | SupportBlockEndedResult
-  | DecoyStruckResult;
+  | DecoyStruckResult
+  | DetonationResult;
+
+/** The explosion of a vulnerability detonation on its bearer. */
+export type DetonationResult = {
+  type: 'detonation';
+  name: string;
+  source: FightingCard;
+  card: FightingCard;
+  damage: number;
+  dodge: boolean;
+  remainingHealth: number;
+  shieldAbsorbed?: number;
+  survivedSkillName?: string;
+};
 
 /** Whether an effect with that optional chance fails its roll (none: never). */
 export function failsChance(

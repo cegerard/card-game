@@ -16,9 +16,10 @@ export interface Special {
    *
    * @param actualEnergy - The current energy level.
    * @param surcharge - Extra energy the special costs right now (an enemy battlefield), 0 by default.
+   * @param discount - Share of its cost the card does not pay right now (an ally boon), 0 by default.
    * @returns A boolean indicating whether the special skill is ready.
    */
-  ready(actualEnergy: number, surcharge?: number): boolean;
+  ready(actualEnergy: number, surcharge?: number, discount?: number): boolean;
 
   /**
    * Launches the special skill.
@@ -46,12 +47,14 @@ export interface Special {
    * @param actualEnergy - The current energy level.
    * @param surcharge - Extra energy the special costs right now (an enemy battlefield), 0 by default.
    * @param amount - The energy gained, a turn's worth by default.
+   * @param discount - Share of its cost the card does not pay right now, 0 by default.
    * @returns The new energy level after the increase.
    */
   increaseEnergy(
     actualEnergy: number,
     amount?: number,
     surcharge?: number,
+    discount?: number,
   ): number;
 
   /**
@@ -72,16 +75,21 @@ export abstract class BaseSpecial implements Special {
     protected readonly energyNeeded: number,
   ) {}
 
-  public ready(actualEnergy: number, surcharge = 0): boolean {
-    return actualEnergy >= this.energyNeeded + surcharge;
+  public ready(actualEnergy: number, surcharge = 0, discount = 0): boolean {
+    return actualEnergy >= this.cost(surcharge, discount);
   }
 
   public increaseEnergy(
     actualEnergy: number,
     amount: number = ENERGY_INCREASE_FACTOR,
     surcharge = 0,
+    discount = 0,
   ): number {
-    return Math.min(actualEnergy + amount, this.energyNeeded + surcharge);
+    return Math.min(actualEnergy + amount, this.cost(surcharge, discount));
+  }
+
+  private cost(surcharge: number, discount: number): number {
+    return Math.round(this.energyNeeded * (1 - discount)) + surcharge;
   }
 
   public findsTargets(_source: FightingCard, _context: FightingContext) {

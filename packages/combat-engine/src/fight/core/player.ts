@@ -23,6 +23,15 @@ export class Player {
     return this.cards.indexOf(card);
   }
 
+  /** Whether both cards stand side by side in the deck, dead or alive. */
+  public areAdjacent(card: FightingCard, other: FightingCard): boolean {
+    return (
+      this.ownCard(card) &&
+      this.ownCard(other) &&
+      Math.abs(this.cardPosition(card) - this.cardPosition(other)) === 1
+    );
+  }
+
   /**
    * The living teammate currently standing in front of that card, if any, as
    * far as the attacker can see it: a concealed guardian shields nobody.

@@ -1,3 +1,4 @@
+import { FightingCard } from '../cards/fighting-card';
 import { FightingContext } from '../cards/@types/fighting-context';
 import { ActivatableTrigger } from './activatable-trigger';
 
@@ -13,14 +14,14 @@ const EVENT_PREFIX = 'ally-health-';
  * and a card watching its own health already has the single-ally trigger.
  */
 export class AnyAllyHealthBelowThresholdTrigger implements ActivatableTrigger {
-  public readonly id = 'any-ally-health-below-threshold';
+  public readonly id: string = 'any-ally-health-below-threshold';
 
   private readonly allyWasAboveThreshold = new Map<string, boolean>();
   private firingAllyId: string | null = null;
 
   constructor(
     private readonly threshold: number,
-    private readonly ownerId: string,
+    protected readonly ownerId: string,
   ) {}
 
   isTriggered(triggerId: string): boolean {
@@ -38,7 +39,7 @@ export class AnyAllyHealthBelowThresholdTrigger implements ActivatableTrigger {
     if (allyId === this.ownerId) return;
 
     const ally = context.sourcePlayer.allCards.find((c) => c.id === allyId);
-    if (!ally) return;
+    if (!ally || !this.watches(ally, context)) return;
 
     const wasAbove = this.allyWasAboveThreshold.get(allyId) ?? true;
     const nowBelow = ally.healthRatio < this.threshold;
@@ -48,6 +49,11 @@ export class AnyAllyHealthBelowThresholdTrigger implements ActivatableTrigger {
     if (wasAbove && nowBelow) {
       this.firingAllyId = allyId;
     }
+  }
+
+  /** Whether the owner keeps an eye on that ally: every one but itself here. */
+  protected watches(_ally: FightingCard, _context: FightingContext): boolean {
+    return true;
   }
 
   private extractAllyId(triggerId: string): string | undefined {

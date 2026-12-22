@@ -76,6 +76,8 @@ export const SkillKind = {
   SUPPORT: 'SUPPORT',
   /** Remplit la jauge du porteur de `amount` à chaque déclenchement. */
   ENERGY_GAIN: 'ENERGY_GAIN',
+  /** La prochaine attaque d'action du porteur frappe `1 + rate` fois plus fort, une fois ; sans ciblage. */
+  EMPOWERMENT: 'EMPOWERMENT',
   /** Passif : Précision +`accuracyRate` et Esquive +`agilityRate` (parts des stats de base) contre un ennemi qui a déjà attaqué pendant le combat. */
   ATTACKER_INSIGHT: 'ATTACKER_INSIGHT',
   /** Relance la spéciale ATTACK du porteur, jauge intacte ; pensé pour `self-death` avec `requiresStance`. */
@@ -165,6 +167,8 @@ export const TriggerEvent = {
   SURVIVED: 'survived',
   ALLY_HEALTH_BELOW: 'ally-health-below',
   ANY_ALLY_HEALTH_BELOW: 'any-ally-health-below',
+  /** Comme any-ally-health-below, limité aux deux alliés voisins du porteur dans le deck (positions fixes). */
+  ADJACENT_ALLY_HEALTH_BELOW: 'adjacent-ally-health-below',
   SELF_DEATH: 'self-death',
   ENEMY_BLEED_DEATH: 'enemy-bleed-death',
   TURN_START: 'turn-start',
@@ -215,6 +219,8 @@ export const TargetingStrategy = {
   LOWEST_HEALTH_ALLY: 'lowest-health-ally',
   /** Allié vivant qui a le moins de PV (en valeur, pas en ratio), lanceur exclu. */
   LOWEST_HEALTH_POINTS_ALLY: 'lowest-health-points-ally',
+  /** Ennemi ciblable qui a le moins de PV (en valeur, pas en ratio). */
+  LOWEST_HEALTH_ENEMY: 'lowest-health-enemy',
   /** Allié vivant à la plus forte Attaque au lancement (buffs compris), lanceur exclu. */
   STRONGEST_ALLY: 'strongest-ally',
   /** Spéciales uniquement : `targetCount` ennemis ciblables tirés au hasard à chaque lancer. */
@@ -300,6 +306,8 @@ export interface EffectConfig {
   probability?: number;
   /** WEAK_POINT uniquement (requis). */
   weakPoint?: WeakPoint;
+  /** VULNERABILITY : au `hits`-ième coup touché sous la vulnérabilité, explose une fois (`rate` × l'Attaque du poseur, du type de la vulnérabilité, esquive et défense comprises). */
+  detonation?: { name: string; hits: number; rate: number };
 }
 
 /** Faiblesse révélée sur la cible, l'attaquant en étant le révélateur. */
@@ -346,7 +354,13 @@ export interface Battlefield {
   /** Élément du champ de bataille, lu par `battlefieldBonus`. */
   element?: Element;
   allies?: {
+    /** Le lanceur reste hors de sa propre aura. */
+    excludesCaster?: boolean;
     alterations?: BattlefieldAlteration[];
+    /** Effets posés sur le défenseur par chaque coup touché d'un allié. */
+    hitEffects?: EffectConfig[];
+    /** Les coups critiques des alliés font `1 + rate` fois plus mal. */
+    criticalDamageRate?: number;
     /** Part de sa santé max que chaque allié récupère en fin de tour. */
     healRate?: number;
     /** Chaque coup sur un membre perd `rate`, porté par les autres membres, `maxShareRate` du coup chacun au plus ; jamais mortel. */
@@ -479,6 +493,17 @@ export interface SpecialSkill extends AttackBonuses {
   undodgeable?: boolean;
   /** STANCE uniquement : altère le champ de bataille. */
   battlefield?: Battlefield;
+  /**
+   * STANCE uniquement : accordé aux cibles pour `duration` tours. `hitDamage` : chaque
+   * frappe d'une cible inflige `rate` × l'Attaque du lanceur en plus, de ce type,
+   * cumulé à chaque lancement ; `energyDiscount` : part du coût de sa spéciale qu'une cible ne paie pas.
+   */
+  allyBoons?: {
+    targetingStrategy: Exclude<TargetingStrategy, 'targeted-card'>;
+    duration: number;
+    hitDamage?: { rate: number; damageType: DamageType };
+    energyDiscount?: number;
+  };
   /** Requis avec le ciblage `random-enemies` : nombre d'ennemis tirés. */
   targetCount?: number;
   /** ATTACK uniquement : champ de bataille posé sur les cibles voisines l'une de l'autre dans leur deck (deux au moins). */
@@ -553,7 +578,7 @@ export interface OtherSkill {
   activationCondition?: BuffCondition;
   /** Requis pour CONDITIONAL_ATTACK. */
   damages?: DamageComposition[];
-  /** CONDITIONAL_ATTACK, CONCEALMENT et SUPPORT : actions entre deux déclenchements (recharge). */
+  /** CONDITIONAL_ATTACK, CONCEALMENT, SUPPORT et AFFLICTION : actions entre deux déclenchements (recharge). */
   interval?: number;
   hits?: number;
   amplifier?: number;
@@ -570,6 +595,8 @@ export interface OtherSkill {
   energyCost?: number;
   /** CONDITIONAL_ATTACK et CONCEALMENT : ne part jamais si le porteur a perdu des points de vie depuis le début de sa dernière action (bouclier et esquive exclus). */
   requiresUndamaged?: boolean;
+  /** AFFLICTION : ne part jamais tant que le porteur n'a plus d'allié vivant. */
+  requiresAlly?: boolean;
   /** CONDITIONAL_ATTACK (avec `requiresStance`) : ferme la posture requise une fois l'attaque partie, pour ne frapper qu'une fois par posture. */
   endsStance?: boolean;
   /** CONDITIONAL_ATTACK : altérations laissées sur chaque défenseur touché par l'attaque principale (une fois par défenseur, coups esquivés exclus), sans ciblage propre. */

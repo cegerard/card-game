@@ -22,6 +22,7 @@ import {
   StrongestAllyStrategy,
 } from '../core/targeting-card-strategies/ranked-ally';
 import { RandomEnemiesStrategy } from '../core/targeting-card-strategies/random-enemies';
+import { LowestHealthEnemyStrategy } from '../core/targeting-card-strategies/lowest-health-enemy';
 import { Randomizer } from '../core/randomizer';
 import { TargetingCardStrategy } from '../core/targeting-card-strategies/targeting-card-strategy';
 
@@ -38,6 +39,7 @@ const STATIC_STRATEGY_MAP: Record<string, TargetingCardStrategy> = {
   [TargetingStrategy.LOWEST_HEALTH_POINTS_ALLY]:
     new LowestHealthPointsAllyStrategy(),
   [TargetingStrategy.STRONGEST_ALLY]: new StrongestAllyStrategy(),
+  [TargetingStrategy.LOWEST_HEALTH_ENEMY]: new LowestHealthEnemyStrategy(),
 };
 
 export function buildTargetingStrategy(

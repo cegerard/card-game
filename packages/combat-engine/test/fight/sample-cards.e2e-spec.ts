@@ -12,7 +12,7 @@ const roster: any[] = JSON.parse(
 // The roster outgrew a deck (5 cards at most). The mirror match keeps the five
 // cards these checks were written for: Selkhet's ultimate can wipe a team in
 // one blow, leaving Aegis no time to show his kit. Selkhet, Vespera, Svana,
-// Hyōki, Umiko and Lysandra each fight in a deck of their own below.
+// Hyōki, Umiko, Lysandra and Sekhara each fight in a deck of their own below.
 const without = (...ids: string[]) =>
   roster.filter((card) => !ids.includes(card.id));
 const sampleCards = without(
@@ -22,6 +22,7 @@ const sampleCards = without(
   'hyoki',
   'umiko',
   'lysandra',
+  'sekhara',
 );
 
 // The decks fight with real dodges, criticals and probabilities: a fixed seed
@@ -211,7 +212,15 @@ describe('samples/cards.json with Selkhet in a deck', () => {
 
     const response = await fight(
       app,
-      without('kaelion', 'vespera', 'svana', 'hyoki', 'umiko', 'lysandra'),
+      without(
+        'kaelion',
+        'vespera',
+        'svana',
+        'hyoki',
+        'umiko',
+        'lysandra',
+        'sekhara',
+      ),
       sampleCards,
     );
     steps = Object.values(response.body);
@@ -255,7 +264,15 @@ describe('samples/cards.json with Vespera in a deck', () => {
 
     const response = await fight(
       app,
-      without('kaelion', 'selkhet', 'svana', 'hyoki', 'umiko', 'lysandra'),
+      without(
+        'kaelion',
+        'selkhet',
+        'svana',
+        'hyoki',
+        'umiko',
+        'lysandra',
+        'sekhara',
+      ),
       sampleCards,
     );
     steps = Object.values(response.body);
@@ -293,7 +310,15 @@ describe('samples/cards.json with Svana in a deck', () => {
 
     const response = await fight(
       app,
-      without('kaelion', 'selkhet', 'vespera', 'hyoki', 'umiko', 'lysandra'),
+      without(
+        'kaelion',
+        'selkhet',
+        'vespera',
+        'hyoki',
+        'umiko',
+        'lysandra',
+        'sekhara',
+      ),
       sampleCards,
     );
     steps = Object.values(response.body);
@@ -331,7 +356,15 @@ describe('samples/cards.json with Hyōki in a deck', () => {
 
     const response = await fight(
       app,
-      without('kaelion', 'selkhet', 'vespera', 'svana', 'umiko', 'lysandra'),
+      without(
+        'kaelion',
+        'selkhet',
+        'vespera',
+        'svana',
+        'umiko',
+        'lysandra',
+        'sekhara',
+      ),
       sampleCards,
     );
     steps = Object.values(response.body);
@@ -369,7 +402,15 @@ describe('samples/cards.json with Umiko in a deck', () => {
 
     const response = await fight(
       app,
-      without('kaelion', 'selkhet', 'vespera', 'svana', 'hyoki', 'lysandra'),
+      without(
+        'kaelion',
+        'selkhet',
+        'vespera',
+        'svana',
+        'hyoki',
+        'lysandra',
+        'sekhara',
+      ),
       sampleCards,
     );
     steps = Object.values(response.body);
@@ -407,7 +448,15 @@ describe('samples/cards.json with Lysandra in a deck', () => {
 
     const response = await fight(
       app,
-      without('kaelion', 'selkhet', 'vespera', 'svana', 'hyoki', 'umiko'),
+      without(
+        'kaelion',
+        'selkhet',
+        'vespera',
+        'svana',
+        'hyoki',
+        'umiko',
+        'sekhara',
+      ),
       sampleCards,
     );
     steps = Object.values(response.body);
@@ -427,5 +476,51 @@ describe('samples/cards.json with Lysandra in a deck', () => {
     );
 
     expect(sparks.length).toBeGreaterThan(0);
+  });
+});
+
+describe('samples/cards.json with Sekhara in a deck', () => {
+  let app: INestApplication;
+  let steps: any[];
+
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    app.useLogger(false);
+    await app.init();
+
+    const response = await fight(
+      app,
+      without(
+        'kaelion',
+        'selkhet',
+        'vespera',
+        'svana',
+        'hyoki',
+        'umiko',
+        'lysandra',
+      ),
+      sampleCards,
+    );
+    steps = Object.values(response.body);
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('is a deck the engine accepts and can fight with', () => {
+    expect(steps[steps.length - 1].kind).toBe('fight_end');
+  });
+
+  it('lets Sekhara strike with her solar claws', () => {
+    const claws = steps.filter(
+      (s) => s.kind === 'attack' && s.name === 'Griffes Solaires',
+    );
+
+    expect(claws.length).toBeGreaterThan(0);
   });
 });

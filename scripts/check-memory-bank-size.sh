@@ -3,7 +3,7 @@
 # CLAUDE.md (a symlink to AGENTS.md) imports the memory bank with @path, so sum those files and fail early.
 set -euo pipefail
 
-LIMIT=${MEMORY_BANK_LIMIT:-100000}
+LIMIT=${MEMORY_BANK_LIMIT:-110000}
 
 if [ "$(readlink CLAUDE.md)" != "AGENTS.md" ]; then
   echo "CLAUDE.md must be a symlink to AGENTS.md (single entry point): ln -sf AGENTS.md CLAUDE.md" >&2

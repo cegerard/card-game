@@ -2,6 +2,8 @@ import { createFightingCard } from '../../../../../../test/helpers/fighting-card
 import { EnergyGainSkill } from '../energy-gain';
 import { AllySkillUsedTrigger } from '../../../trigger/ally-skill-used';
 import { skillResultsToSteps } from '../../../fight-simulator/skill-results-to-steps';
+import { AllyHealthBelowThresholdTrigger } from '../../../trigger/ally-health-below-threshold-trigger';
+import { Player } from '../../../player';
 
 describe('EnergyGainSkill', () => {
   const skill = new EnergyGainSkill('Souffle', 3, new AllySkillUsedTrigger());
@@ -22,6 +24,23 @@ describe('EnergyGainSkill', () => {
     owner.gainEnergy(Number.MAX_SAFE_INTEGER);
 
     expect(skillResultsToSteps(owner, [skill.launch(owner)])).toEqual([]);
+  });
+
+  it('fires on an event its trigger has to observe first', () => {
+    const ally = createFightingCard({ id: 'ally', health: 100 });
+    const context = {
+      sourcePlayer: new Player('P1', [ally]),
+      opponentPlayer: new Player('P2', [createFightingCard()]),
+    };
+    const watcher = new EnergyGainSkill(
+      'Ralliement',
+      30,
+      new AllyHealthBelowThresholdTrigger('ally', 0.3),
+    );
+    ally.addRealDamage(80);
+    watcher.activate('ally-health-ally', context);
+
+    expect(watcher.isTriggered('ally-health-ally')).toBe(true);
   });
 
   it('rejects an amount below 1', () => {

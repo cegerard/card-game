@@ -27,6 +27,7 @@ import {
   executionReactionSteps,
   hitDamage,
   survivedSteps,
+  detonationSteps,
 } from './hit-steps';
 import type { SurvivedReactor } from './survived-reactions';
 import { battlefieldStartedSteps } from './battlefield-steps';
@@ -102,6 +103,7 @@ export function skillResultsToSteps(
           steps.push(
             ...defenseSteps(hit),
             ...survivedSteps(hit, survivedReactor),
+            ...detonationSteps(hit),
             ...(hit.defender.isDead()
               ? [deathStep(hit.defender)]
               : effectResultsToSteps(card, hit.effects)),
@@ -199,6 +201,14 @@ export function skillResultsToSteps(
           card: card.identityInfo,
           amount: skillResult.amount,
           energy: skillResult.energy,
+        });
+        break;
+      case SkillKind.Empowerment:
+        steps.push({
+          kind: StepKind.AttackEmpowered,
+          name: skillResult.name,
+          source: card.identityInfo,
+          cards: [card.identityInfo],
         });
         break;
       case SkillKind.Shield:

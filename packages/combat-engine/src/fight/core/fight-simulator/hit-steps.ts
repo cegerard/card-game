@@ -6,6 +6,8 @@ import { ExecutionResult } from '../cards/@types/action-result/execution-result'
 import { damageSharedSteps } from './battlefield-steps';
 import { executionSteps } from './execution-steps';
 import type { SurvivedReactor } from './survived-reactions';
+import { DetonationResult } from '../cards/@types/attack/attack-effect';
+import { DETONATION_EFFECT_TYPE } from '../cards/@types/vulnerability/vulnerability';
 
 /*
  * The steps one hit leaves, shared by every attack path: the action of a card
@@ -68,6 +70,51 @@ export function survivedSteps(
       card: hit.defender.identityInfo,
     },
     ...(survivedReactor?.(hit.defender) ?? []),
+  ];
+}
+
+/**
+ * The explosions the hit set off, each an attack of the card that laid it,
+ * reported right after the hit even when it killed the defender.
+ */
+export function detonationSteps(hit: AttackResult): Step[] {
+  return (hit.effects ?? [])
+    .filter((effect) => effect.type === DETONATION_EFFECT_TYPE)
+    .flatMap(explosionSteps);
+}
+
+/** An explosion, then the SURVIVE that held it. */
+function explosionSteps(explosion: DetonationResult): Step[] {
+  const { name, source, card, damage, dodge, remainingHealth } = explosion;
+
+  return [
+    {
+      kind: StepKind.Attack,
+      name,
+      attacker: source.identityInfo,
+      damages: [
+        {
+          defender: card.identityInfo,
+          damage,
+          isCritical: false,
+          dodge,
+          remainingHealth,
+          ...(explosion.shieldAbsorbed && {
+            shieldAbsorbed: explosion.shieldAbsorbed,
+          }),
+        },
+      ],
+      energy: source.actualEnergy,
+    },
+    ...(explosion.survivedSkillName
+      ? [
+          {
+            kind: StepKind.Survived,
+            name: explosion.survivedSkillName,
+            card: card.identityInfo,
+          },
+        ]
+      : []),
   ];
 }
 

@@ -8,6 +8,7 @@ import { createFightingCard } from '../../../../../../test/helpers/fighting-card
 import { FightingCard } from '../../fighting-card';
 import { StackedPoisonAttackEffect } from '../../@types/attack/attack-stacked-poison-effect';
 import { MathRandomizer } from '../../../../tools/math-randomizer';
+import { EveryNTurnsCondition } from '../../@types/attack/conditions/every-n-turns-condition';
 
 describe('RealDamageSkill', () => {
   let source: FightingCard;
@@ -93,5 +94,47 @@ describe('AfflictionSkill', () => {
 
   it('reports one effect result per target', () => {
     expect(results.results).toHaveLength(2);
+  });
+});
+
+describe('AfflictionSkill with a cooldown', () => {
+  let source: FightingCard;
+  let skill: AfflictionSkill;
+
+  const context = () => ({
+    sourcePlayer: new Player('p1', [source]),
+    opponentPlayer: new Player('p2', [createFightingCard()]),
+  });
+
+  beforeEach(() => {
+    source = createFightingCard();
+    skill = new AfflictionSkill(
+      'Assaut',
+      new StackedPoisonAttackEffect(0.03, 3, 5, 2, new MathRandomizer()),
+      new TurnEnd(),
+      new TargetedAll(),
+      { cooldown: new EveryNTurnsCondition(2) },
+    );
+  });
+
+  it('waits for its interval', () => {
+    skill.tick();
+
+    expect(skill.isTriggered('turn-end')).toBe(false);
+  });
+
+  it('fires once its interval ran', () => {
+    skill.tick();
+    skill.tick();
+
+    expect(skill.isTriggered('turn-end')).toBe(true);
+  });
+
+  it('starts its cooldown again once it afflicted somebody', () => {
+    skill.tick();
+    skill.tick();
+    skill.launch(source, context());
+
+    expect(skill.isTriggered('turn-end')).toBe(false);
   });
 });

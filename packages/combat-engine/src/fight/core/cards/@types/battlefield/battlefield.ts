@@ -6,6 +6,7 @@ import { LivingAllyScaling } from '../alteration/live-rate';
 import { BuffResult, DebuffResult } from '../action-result/alteration-result';
 import { Player } from '../../../player';
 import { round2 } from '../../../../tools/round';
+import { AttackEffect } from '../attack/attack-effect';
 
 export type BattlefieldAlteration = {
   type: BuffType;
@@ -25,7 +26,13 @@ export type BattlefieldConfig = {
   /** The element of the battlefield, read by the attacks boosted on it. */
   element?: Element;
   allies?: {
+    /** Set, the caster stands out of its own aura. */
+    excludesCaster?: boolean;
     alterations?: BattlefieldAlteration[];
+    /** Laid on the defender by each landed hit of an ally. */
+    hitEffects?: AttackEffect[];
+    /** Critical hits of the allies deal `1 + rate` times more. */
+    criticalDamageRate?: number;
     /** Share of its max health each ally heals at its turn end. */
     healRate?: number;
     damageSharing?: DamageSharingConfig;
@@ -80,6 +87,8 @@ export type BattlefieldExposure = {
   sharing?: DamageSharing;
   decoys?: DecoyPool;
   energySurcharge?: number;
+  hitEffects?: AttackEffect[];
+  criticalDamageRate?: number;
 };
 
 /** Decoys one cast leaves its side, shared by every ally standing in it. */
@@ -103,6 +112,9 @@ export class Battlefield {
     assertRate('decoy chance', config.allies?.decoys?.chance);
     assertPositiveInteger('decoy count', config.allies?.decoys?.count);
     assertPositiveInteger('energy surcharge', config.enemies?.energySurcharge);
+    if (config.allies?.criticalDamageRate <= 0) {
+      throw new Error('Battlefield critical damage rate must be above 0');
+    }
   }
 
   /** Laid on every living enemy, or on `enemies` alone when given. */
@@ -137,10 +149,13 @@ export class BattlefieldDeployment {
   ): BattlefieldResult {
     const { allies, enemies, duration } = this.config;
     const revived = this.revive(context.sourcePlayer);
+    const allyCards = context.sourcePlayer.playableCards.filter(
+      (card) => !allies?.excludesCaster || card !== this.source,
+    );
     const sharing: DamageSharing | undefined = allies?.damageSharing && {
       ...allies.damageSharing,
       name: this.name,
-      circle: context.sourcePlayer.playableCards,
+      circle: allyCards,
     };
     const damage = enemies?.damage && {
       amount: round2(enemies.damage.rate * this.source.actualAttack),
@@ -153,13 +168,15 @@ export class BattlefieldDeployment {
       left: allies.decoys.count,
     };
 
-    context.sourcePlayer.playableCards.forEach((card) =>
+    allyCards.forEach((card) =>
       card.expose({
         deployment: this,
         remainingTurns: duration,
         healRate: allies?.healRate,
         sharing,
         decoys,
+        hitEffects: allies?.hitEffects,
+        criticalDamageRate: allies?.criticalDamageRate,
       }),
     );
     enemyCards.forEach((card) =>
@@ -176,11 +193,7 @@ export class BattlefieldDeployment {
       remainingTurns: duration,
       revived,
       alterations: [
-        ...this.alter(
-          context.sourcePlayer,
-          context.sourcePlayer.playableCards,
-          allies?.alterations,
-        ),
+        ...this.alter(context.sourcePlayer, allyCards, allies?.alterations),
         ...this.alter(context.opponentPlayer, enemyCards, enemies?.alterations),
       ],
     };

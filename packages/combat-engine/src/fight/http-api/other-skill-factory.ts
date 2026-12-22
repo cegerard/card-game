@@ -16,6 +16,7 @@ import {
 import {
   buildAlteration,
   buildBuffTransfer,
+  buildEmpowerment,
   buildEnergyGain,
   buildHealing,
   buildSupport,
@@ -46,6 +47,7 @@ const BUILDERS: { [K in SkillKind]: SkillBuilder<K> | null } = {
   [SkillKind.SUPPORT]: buildSupport,
   [SkillKind.BUFF_TRANSFER]: buildBuffTransfer,
   [SkillKind.ENERGY_GAIN]: buildEnergyGain,
+  [SkillKind.EMPOWERMENT]: buildEmpowerment,
   [SkillKind.CONDITIONAL_ATTACK]: buildConditionalAttack,
   [SkillKind.AFTERSHOCK]: buildAftershock,
   [SkillKind.BLEED_DETONATION]: buildBleedExplosion,

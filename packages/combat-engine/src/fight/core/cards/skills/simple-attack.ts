@@ -110,10 +110,15 @@ export class SimpleAttack implements AttackSkill {
           ),
         );
         const finalResult = defender.applyFinalDamage(
-          defender.exposedDamage(total, card),
+          defender.exposedDamage(
+            total + card.hitBonusDamageAgainst(defender),
+            card,
+          ),
         );
-        const weakPointEffects = defender.strikeWeakPoints(context, true);
         const { damageToHealth, shieldAbsorbed } = finalResult;
+        // Read before the effects of the hit: a detonation reports its own blow
+        const remainingHealth = defender.actualHealth;
+        const weakPointEffects = defender.landedHitEffects(card, context);
 
         const effects = [
           ...weakPointEffects,
@@ -133,7 +138,7 @@ export class SimpleAttack implements AttackSkill {
           interceptedFor,
           effects: nonEmpty(effects),
           kind,
-          remainingHealth: defender.actualHealth,
+          remainingHealth,
           survived: finalResult.survived,
           survivedSkillName: finalResult.survivedSkillName,
           mitigated: finalResult.mitigated,

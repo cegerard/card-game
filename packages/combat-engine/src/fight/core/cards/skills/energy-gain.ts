@@ -1,5 +1,7 @@
 import { FightingCard } from '../fighting-card';
 import { Trigger } from '../../trigger/trigger';
+import { isActivatableTrigger } from '../../trigger/activatable-trigger';
+import { FightingContext } from '../@types/fighting-context';
 import { EnergySkillResults, Skill, SkillKind } from './skill';
 
 /** Fills the special gauge of its owner by `amount` each time its event fires. */
@@ -32,5 +34,11 @@ export class EnergyGainSkill implements Skill {
 
   isTriggered(triggerName: string): boolean {
     return this.trigger.isTriggered(triggerName);
+  }
+
+  activate(triggerId: string, context: FightingContext): void {
+    if (isActivatableTrigger(this.trigger)) {
+      this.trigger.activate(triggerId, context);
+    }
   }
 }
