@@ -15,6 +15,7 @@ import { StateResult } from './@types/action-result/state-result';
 import { CardStateStackedPoison } from './@types/state/card-state-stacked-poison';
 import { CardStatuses } from './@types/state/card-statuses';
 import { BleedApplication } from './skills/bleed-empowerment';
+import { Strike } from './@types/attack/strike';
 import { CardBoundPassives } from './skills/card-bound-passives';
 import { EffectLevel } from './@types/attack/effect-level';
 import {
@@ -387,9 +388,13 @@ export class FightingCard {
     );
   }
 
-  /** The accuracy this card strikes that defender with, its weak points and insight included. */
-  public accuracyAgainst(defender: FightingCard): number {
+  /**
+   * The accuracy this card strikes that defender with, its weak points and
+   * insight included; `strikeRate` is the bonus of the attack itself.
+   */
+  public accuracyAgainst(defender: FightingCard, strikeRate = 0): number {
     const rate =
+      strikeRate +
       defender.weakPoints.accuracyRateFor(this) +
       (this.passives.attackerInsight?.accuracyRateAgainst(defender) ?? 0);
 
@@ -1491,7 +1496,7 @@ export class FightingCard {
   ): DetonationResult {
     const { name, source, rate } = detonation;
     const outcome = { type: DETONATION_EFFECT_TYPE, name, source, card: this };
-    if (this.dodge(source)) {
+    if (this.dodge(source, { damageTypes: [damageType] })) {
       return {
         ...outcome,
         damage: 0,
@@ -1667,9 +1672,10 @@ export class FightingCard {
   public missedBy(
     attacker: FightingCard,
     context: FightingContext,
+    strike: Strike,
   ): EffectResult[] | undefined {
     const decoy = this.decoyTakesAttack();
-    if (!decoy && !this.dodge(attacker)) return undefined;
+    if (!decoy && !this.dodge(attacker, strike)) return undefined;
 
     return [
       ...(decoy ? [decoy] : []),
@@ -1678,12 +1684,12 @@ export class FightingCard {
   }
 
   /** The stance evasion, then the dodge roll; decoys are `missedBy()` own. */
-  public dodge(attacker: FightingCard): boolean {
+  public dodge(attacker: FightingCard, strike: Strike): boolean {
     if (this.evades()) return true;
 
     return this.dodgeBehavior.dodge(
-      this.agilityAgainst(attacker),
-      attacker.accuracyAgainst(this),
+      this.agilityAgainst(attacker, strike.damageTypes),
+      attacker.accuracyAgainst(this, strike.accuracyRate),
     );
   }
 
@@ -1709,15 +1715,22 @@ export class FightingCard {
     return this.randomizer.random() < chance;
   }
 
-  /** The agility this card dodges that attacker with, its insight included. */
-  public agilityAgainst(attacker: FightingCard): number {
+  /**
+   * The agility this card dodges an attack of these damage types from that
+   * attacker with, its passives included.
+   */
+  public agilityAgainst(
+    attacker: FightingCard,
+    damageTypes: DamageType[],
+  ): number {
     const agility = attacker.deniesDodgeBonusOf(this)
       ? this.agilityWithoutBuffs
       : this.actualAgility;
-    const insightRate =
-      this.passives.attackerInsight?.agilityRateAgainst(attacker) ?? 0;
+    const rate =
+      (this.passives.attackerInsight?.agilityRateAgainst(attacker) ?? 0) +
+      (this.passives.damageTypeAgility?.rateAgainst(damageTypes) ?? 0);
 
-    return agility + round2(this.agility * insightRate);
+    return agility + round2(this.agility * rate);
   }
 
   public deniesDodgeBonusOf(defender: FightingCard): boolean {
@@ -1749,6 +1762,29 @@ export class FightingCard {
       stacking,
       ...options,
     });
+  }
+
+  /**
+   * Adds a buff to its pile and restarts the whole pile, which a full one
+   * does too; returns the buff added, undefined at the cap.
+   */
+  public stackBuff(
+    buffType: BuffType,
+    buffRate: number,
+    duration: number,
+    stacking: AlterationStacking,
+  ): Buff | undefined {
+    const buff = this.applyBuff(
+      buffType,
+      buffRate,
+      duration,
+      undefined,
+      undefined,
+      stacking,
+    );
+    this.alterations.restartPile('buff', stacking.id, duration);
+
+    return buff;
   }
 
   public buffCasters(): FightingCard[] {

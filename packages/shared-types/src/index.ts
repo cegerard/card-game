@@ -88,6 +88,8 @@ export const SkillKind = {
   INNATE_VULNERABILITY: 'INNATE_VULNERABILITY',
   /** Passif : le porteur refuse les statuts de `statuses`, tout le combat. */
   STATUS_IMMUNITY: 'STATUS_IMMUNITY',
+  /** Passif : Esquive +`rate` (part de la stat de base) contre une attaque dont tous les dégâts sont de `damageType`. */
+  DAMAGE_TYPE_AGILITY: 'DAMAGE_TYPE_AGILITY',
 } as const;
 export type SkillKind = (typeof SkillKind)[keyof typeof SkillKind];
 
@@ -525,6 +527,8 @@ export interface SimpleAttackSkill extends AttackBonuses {
   effects?: EffectConfig[];
   /** Altérations laissées sur le défenseur touché (coups esquivés exclus), sans ciblage propre. */
   hitAlterations?: Omit<StatAlteration, 'targetingStrategy' | 'condition'>[];
+  /** Buff que chaque coup touché ajoute à l'attaquant, jusqu'à `maxStacks` cumuls ; chaque coup touché relance la durée de tous. */
+  hitStreak?: { type: BuffType; rate: number; duration: number; maxStacks: number };
 }
 
 export interface MultipleAttackSkill extends AttackBonuses {
@@ -672,11 +676,11 @@ export interface OtherSkill {
   whileShielded?: string;
   /** ALTERATION : `terminationEvent` ne la retire que sur un coup coûtant strictement plus que cette part de la santé max. */
   terminationDamageRate?: number;
-  /** ATTACKER_INSIGHT (requis) : part de la Précision de base gagnée contre un ennemi qui a déjà attaqué. */
+  /** ATTACKER_INSIGHT (requis) : part de la Précision de base gagnée contre un ennemi qui a déjà attaqué ; CONDITIONAL_ATTACK : part gagnée pour cette attaque seule (hors `splash`). */
   accuracyRate?: number;
   /** ATTACKER_INSIGHT (requis) : part de l'Esquive de base gagnée contre un ennemi qui a déjà attaqué. */
   agilityRate?: number;
-  /** INNATE_VULNERABILITY (requis) : type de dégâts que le porteur subit davantage. */
+  /** INNATE_VULNERABILITY (requis) : type de dégâts que le porteur subit davantage ; DAMAGE_TYPE_AGILITY (requis) : type qu'il esquive mieux. */
   damageType?: DamageType;
   /** AURA : part de leurs PV max que les voisins du porteur soignent au début de leur tour. */
   healRate?: number;

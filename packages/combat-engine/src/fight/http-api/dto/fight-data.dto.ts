@@ -390,6 +390,23 @@ export class HitAlterationDto {
   terminationEvent?: string;
 }
 
+export class HitStreakDto {
+  @IsEnum(BuffType)
+  type: BuffType;
+
+  @IsNumber()
+  @IsPositive()
+  rate: number;
+
+  @IsInt()
+  @Min(1)
+  duration: number;
+
+  @IsInt()
+  @Min(1)
+  maxStacks: number;
+}
+
 // The share of a stat a living ally of the bearer is worth, up to maxRate
 class PerLivingAllyDto {
   @IsNumber()
@@ -1080,6 +1097,12 @@ class SimpleAttackDto extends AttackBonusesDto implements SimpleAttackSkill {
   @ValidateNested({ each: true })
   @Type(/* istanbul ignore next */ () => HitAlterationDto)
   hitAlterations?: HitAlterationDto[];
+
+  // Buff each landed hit adds to the attacker, restarting the whole pile
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => HitStreakDto)
+  hitStreak?: HitStreakDto;
 }
 
 class MultipleAttackDto
@@ -1167,6 +1190,7 @@ export class OtherSkillDto implements OtherSkill {
       o.kind === SkillKind.REAL_DAMAGE ||
       o.kind === SkillKind.WEAK_POINT_LEGACY ||
       o.kind === SkillKind.INNATE_VULNERABILITY ||
+      o.kind === SkillKind.DAMAGE_TYPE_AGILITY ||
       o.kind === SkillKind.EMPOWERMENT,
   )
   @IsDefined()
@@ -1219,6 +1243,7 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.AURA &&
       o.kind !== SkillKind.INNATE_VULNERABILITY &&
       o.kind !== SkillKind.STATUS_IMMUNITY &&
+      o.kind !== SkillKind.DAMAGE_TYPE_AGILITY &&
       o.kind !== SkillKind.SPECIAL_ECHO &&
       o.kind !== SkillKind.ANALYSIS &&
       o.kind !== SkillKind.AFTERSHOCK &&
@@ -1272,7 +1297,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.ATTACKER_INSIGHT &&
       o.kind !== SkillKind.AURA &&
       o.kind !== SkillKind.INNATE_VULNERABILITY &&
-      o.kind !== SkillKind.STATUS_IMMUNITY,
+      o.kind !== SkillKind.STATUS_IMMUNITY &&
+      o.kind !== SkillKind.DAMAGE_TYPE_AGILITY,
   )
   @IsDefined()
   @IsEnum(TriggerEvent)
@@ -1413,8 +1439,12 @@ export class OtherSkillDto implements OtherSkill {
   @IsNotEmpty()
   whileShielded?: string;
 
-  // ATTACKER_INSIGHT (required): shares of base accuracy and agility gained against an enemy that already attacked
-  @ValidateIf((o) => o.kind === SkillKind.ATTACKER_INSIGHT)
+  // ATTACKER_INSIGHT (required): shares of base accuracy and agility gained against an enemy that already attacked;
+  // CONDITIONAL_ATTACK: the accuracy alone, for this attack
+  @ValidateIf(
+    (o) =>
+      o.kind === SkillKind.ATTACKER_INSIGHT || o.accuracyRate !== undefined,
+  )
   @IsDefined()
   @IsNumber()
   @Min(0)
@@ -1426,8 +1456,13 @@ export class OtherSkillDto implements OtherSkill {
   @Min(0)
   agilityRate?: number;
 
-  // INNATE_VULNERABILITY (required): the damage type its owner takes more of
-  @ValidateIf((o) => o.kind === SkillKind.INNATE_VULNERABILITY)
+  // INNATE_VULNERABILITY (required): the damage type its owner takes more of;
+  // DAMAGE_TYPE_AGILITY (required): the one it dodges better
+  @ValidateIf(
+    (o) =>
+      o.kind === SkillKind.INNATE_VULNERABILITY ||
+      o.kind === SkillKind.DAMAGE_TYPE_AGILITY,
+  )
   @IsDefined()
   @IsEnum(DamageType)
   damageType?: DamageType;

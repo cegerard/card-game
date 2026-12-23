@@ -20,7 +20,7 @@ describe('Battlefield decoys and energy surcharge', () => {
 
   const aimAt = (target: FightingCard, roll: number) => {
     randomizer.setNextRandomValue(roll);
-    return target.missedBy(enemy, context);
+    return target.missedBy(enemy, context, { damageTypes: [] });
   };
 
   beforeEach(() => {

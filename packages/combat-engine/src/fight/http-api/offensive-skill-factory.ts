@@ -221,6 +221,7 @@ function buildConditionalAttackSkill(
         undefined,
         skillData.defensePenetration,
         skillData.weakPointPenetration,
+        skillData.accuracyRate,
       )
     : new SimpleAttack(
         skillData.name,
@@ -233,6 +234,8 @@ function buildConditionalAttackSkill(
           ? new BleedDetonation(skillData.bleedDetonation.ratePerStack)
           : undefined,
         skillData.weakPointPenetration,
+        undefined,
+        skillData.accuracyRate,
       );
 }
 

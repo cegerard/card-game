@@ -103,6 +103,7 @@ Simulates a turn-based card battle between two players.
   targetingStrategy: TargetingStrategy,
   effects?: EffectDto[],
   hitAlterations?: ..., // Same as OtherSkillDto.hitAlterations
+  hitStreak?: { type: BuffType, rate, duration, maxStacks }, // rate > 0, integers >= 1: ARCHITECTURE (Hit streak)
   bleedStackBonus?: ..., concealedBonus?: ..., // Same as SpecialDto
   // Any attack (simple, multiple, special): x multiplier, every type unless damageType
   frozenTargetBonus?: { multiplier: number, damageType?: ... }, // against an already frozen defender
@@ -182,8 +183,8 @@ Simulates a turn-based card battle between two players.
   whileHealthBelow?: number, // ALTERATION only (not with perLivingAlly): counts only while the bearer health ratio is under it
   whileShielded?: string, // ALTERATION only (not with the other live rates): counts only while the bearer holds the shield of the SHIELD skill of that name
   terminationDamageRate?: number, // ALTERATION only, in ]0, 1]: `terminationEvent` ends it only on a hit costing more than that share of max health
-  accuracyRate?: number, agilityRate?: number, // ATTACKER_INSIGHT (required, >= 0)
-  damageType?: DamageType, // INNATE_VULNERABILITY (required): the type its owner takes `1 + rate` times
+  accuracyRate?: number, agilityRate?: number, // ATTACKER_INSIGHT (required, >= 0); accuracyRate on CONDITIONAL_ATTACK too: ARCHITECTURE (Accuracy of one attack)
+  damageType?: DamageType, // INNATE_VULNERABILITY (required): the type its owner takes `1 + rate` times; DAMAGE_TYPE_AGILITY (required): the type it dodges better
   statuses?: StateEffectType[], // STATUS_IMMUNITY (required, min 1): statuses its owner refuses
   healRate?: number, statusDamageReduction?: { rate, statuses: StateEffectType[] }, // AURA, one at least: ARCHITECTURE (Aura); rate in ]0, 1]
   amount?: number, // ENERGY_GAIN (required, integer >= 1)
@@ -381,7 +382,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 
 ### SkillKind
 
-Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *Passive* kinds take no `event` and no `targetingStrategy`, emit no step and stay on the card (ARCHITECTURE, Card-bound passives): `SURVIVE` (`name` only), `DAMAGE_REDUCTION`, `DODGE_BONUS_DENIAL`, `BLEED_STACK_SCALING`, `BLEED_EMPOWERMENT` (`requiresStance`, `rate`), `LOW_HEALTH_TARGET_BONUS` (`rate` > 0, `activationCondition.threshold`), `POISONED_ENEMY_AGILITY` (`rate`, `maxRate` > 0), `ATTACKER_INSIGHT`, `AURA`, `INNATE_VULNERABILITY` (`damageType`, `rate` > 0), `STATUS_IMMUNITY` (`statuses`).
+Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *Passive* kinds take no `event` and no `targetingStrategy`, emit no step and stay on the card (ARCHITECTURE, Card-bound passives): `SURVIVE` (`name` only), `DAMAGE_REDUCTION`, `DODGE_BONUS_DENIAL`, `BLEED_STACK_SCALING`, `BLEED_EMPOWERMENT` (`requiresStance`, `rate`), `LOW_HEALTH_TARGET_BONUS` (`rate` > 0, `activationCondition.threshold`), `POISONED_ENEMY_AGILITY` (`rate`, `maxRate` > 0), `ATTACKER_INSIGHT`, `AURA`, `INNATE_VULNERABILITY` (`damageType`, `rate` > 0), `STATUS_IMMUNITY` (`statuses`), `DAMAGE_TYPE_AGILITY` (`damageType`, `rate` > 0).
 
 - `HEALING`: optional `healBasis`, `activationLimit`, `endEvent`
 - `BUFF`: `buffType`, `duration` (0 = permanent or event-bound)

@@ -13,6 +13,7 @@ import { buildTriggeredDebuff } from './attack-effect-factory';
 import { AttackerInsightSkill } from '../core/cards/skills/attacker-insight';
 import { AuraSkill } from '../core/cards/skills/aura';
 import { InnateVulnerabilitySkill } from '../core/cards/skills/innate-vulnerability';
+import { DamageTypeAgilitySkill } from '../core/cards/skills/damage-type-agility';
 import { StatusImmunitySkill } from '../core/cards/skills/status-immunity';
 import { asBadRequest } from './skill-wiring-factory';
 import { OtherSkillOf } from './skill-kind-fields';
@@ -154,6 +155,17 @@ export function buildInnateVulnerability(
 
   return asBadRequest(
     () => new InnateVulnerabilitySkill(dto.name, dto.damageType, dto.rate),
+  );
+}
+
+export function buildDamageTypeAgility(
+  others: OtherSkillDto[],
+): DamageTypeAgilitySkill | undefined {
+  const dto = findSkill(others, SkillKind.DAMAGE_TYPE_AGILITY);
+  if (!dto) return undefined;
+
+  return asBadRequest(
+    () => new DamageTypeAgilitySkill(dto.name, dto.damageType, dto.rate),
   );
 }
 

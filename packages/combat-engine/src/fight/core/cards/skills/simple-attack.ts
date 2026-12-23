@@ -17,6 +17,7 @@ import {
 import { BleedDetonation } from '../@types/attack/bleed-detonation';
 import { penetrationAgainst } from '../@types/weak-point/weak-point-strike';
 import { HitAlterations } from '../@types/attack/hit-alterations';
+import { HitStreak } from '../@types/attack/hit-streak';
 
 export class SimpleAttack implements AttackSkill {
   constructor(
@@ -29,6 +30,8 @@ export class SimpleAttack implements AttackSkill {
     private readonly bleedDetonation?: BleedDetonation,
     private readonly weakPointPenetration?: number,
     private readonly hitAlterations?: HitAlterations,
+    private readonly accuracyRate?: number,
+    private readonly hitStreak?: HitStreak,
   ) {}
 
   public get targetingId(): string {
@@ -45,13 +48,18 @@ export class SimpleAttack implements AttackSkill {
         ? targetingStrategy
         : this.targetingStrategy;
     const attack = this.executeAttack(card, context, targeting);
-    if (!this.hitAlterations) return attack;
+    if (!this.hitAlterations && !this.hitStreak) return attack;
+
+    const { buffs = [], debuffs = [] } =
+      this.hitAlterations?.apply(attack.results) ?? {};
+    const streak = this.hitStreak?.apply(card, attack.results) ?? [];
 
     return {
       ...attack,
       hitAlterations: {
         name: this.name,
-        ...this.hitAlterations.apply(attack.results),
+        buffs: [...buffs, ...streak],
+        debuffs,
       },
     };
   }
@@ -82,7 +90,10 @@ export class SimpleAttack implements AttackSkill {
         const isCritical = criticalRoll < card.criticalChanceAgainst(defender);
         const damageMultiplier = isCritical ? card.criticalMultiplier(2) : 1;
 
-        const missed = defender.missedBy(card, context);
+        const missed = defender.missedBy(card, context, {
+          damageTypes: kind,
+          accuracyRate: this.accuracyRate,
+        });
         if (missed) {
           return {
             damage: 0,

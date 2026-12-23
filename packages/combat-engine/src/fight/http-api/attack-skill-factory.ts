@@ -20,6 +20,7 @@ import { EnergyRefund } from '../core/cards/@types/attack/energy-refund';
 import { DamageComposition } from '../core/cards/@types/damage/damage-composition';
 import { MultipleAttack } from '../core/cards/skills/multiple-attack';
 import { AttackSkill } from '../core/cards/skills/attack-skill';
+import { HitStreak } from '../core/cards/@types/attack/hit-streak';
 import { Execution } from '../core/cards/@types/attack/execution';
 import { buildEffects } from './attack-effect-factory';
 import {
@@ -70,6 +71,8 @@ export function buildAttackSkill(
     undefined,
     undefined,
     buildHitAlterations(sa.hitAlterations),
+    undefined,
+    sa.hitStreak && new HitStreak(sa.name, sa.hitStreak),
   );
 }
 
