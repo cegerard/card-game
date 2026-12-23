@@ -86,6 +86,8 @@ export const SkillKind = {
   AURA: 'AURA',
   /** Passif : le porteur subit `1 + rate` fois les dégâts de `damageType` de chaque coup, tout le combat, sans jet de résistance. */
   INNATE_VULNERABILITY: 'INNATE_VULNERABILITY',
+  /** Passif : le porteur refuse les statuts de `statuses`, tout le combat. */
+  STATUS_IMMUNITY: 'STATUS_IMMUNITY',
 } as const;
 export type SkillKind = (typeof SkillKind)[keyof typeof SkillKind];
 
@@ -301,6 +303,10 @@ export interface EffectConfig {
   stackMultiplier?: number;
   /** POISON à charges : se pose malgré une immunité aux dégâts sur la durée. */
   ignoresImmunity?: boolean;
+  /** POISON par niveau : tours de plus sur une cible déjà empoisonnée ; un poison de niveau supérieur ou égal reste en place et gagne ces tours. */
+  poisonedExtraTurns?: number;
+  /** POISON par niveau : chance (1 par défaut) qu'aucune purification ne le retire pendant `turns` tours de la cible. */
+  cleanseLock?: { turns: number; probability?: number };
   triggeredDebuff?: EffectTriggeredDebuff;
   terminationEvent?: string;
   probability?: number;
@@ -440,6 +446,8 @@ export interface AttackBonuses {
   concealedBonus?: DamageTypeBonus;
   /** Bonus contre une cible déjà gelée, sur tous les types de dégâts sans `damageType`. */
   frozenTargetBonus?: { damageType?: DamageType; multiplier: number };
+  /** Bonus contre une cible déjà empoisonnée, sur tous les types de dégâts sans `damageType`. */
+  poisonedTargetBonus?: { damageType?: DamageType; multiplier: number };
   /** Bonus tant qu'un champ de bataille de cet élément court (l'attaquant ou la cible s'y tient), sur tous les types sans `damageType`. */
   battlefieldBonus?: {
     element: Element;
@@ -593,6 +601,8 @@ export interface OtherSkill {
   weakPointPenetration?: number;
   /** CONDITIONAL_ATTACK et SUPPORT : énergie dépensée seulement quand le skill touche ou aide quelqu'un ; en dessous, il ne part pas. */
   energyCost?: number;
+  /** CONDITIONAL_ATTACK : énergie gagnée quand elle touche une cible déjà empoisonnée avant l'attaque. */
+  poisonedTargetEnergy?: number;
   /** CONDITIONAL_ATTACK et CONCEALMENT : ne part jamais si le porteur a perdu des points de vie depuis le début de sa dernière action (bouclier et esquive exclus). */
   requiresUndamaged?: boolean;
   /** AFFLICTION : ne part jamais tant que le porteur n'a plus d'allié vivant. */
@@ -648,6 +658,8 @@ export interface OtherSkill {
   criticalDamageRate?: number;
   /** TRANSFORMATION : porte chaque Poison à charges du terrain à `stacks` au moins et multiplie ses dégâts. */
   poisonSurge?: { stacks: number; damageMultiplier: number };
+  /** TRANSFORMATION : porte tous les poisons du terrain au niveau 3 (3 charges pour un Poison à charges) et relance leurs 5 tours ; un poison par niveau inflige au moins `rate` × l'Attaque du porteur. */
+  poisonPeak?: { rate: number };
   /** TRANSFORMATION : altère le champ de bataille à son déclenchement. */
   battlefield?: Battlefield;
   /** TRANSFORMATION avec `activationEvent: 'any-ally-health-below'` (requis) : seuil de santé de l'allié. */
@@ -670,6 +682,8 @@ export interface OtherSkill {
   healRate?: number;
   /** AURA : part des dégâts de ces statuts (dégâts sur la durée) que les voisins du porteur ne subissent pas. */
   statusDamageReduction?: { rate: number; statuses: StateEffectType[] };
+  /** STATUS_IMMUNITY (requis) : statuts refusés. */
+  statuses?: StateEffectType[];
   /** ENERGY_GAIN (requis) : énergie gagnée à chaque déclenchement. */
   amount?: number;
   /** SUPPORT : bouclier de `rate` × la santé max du lanceur (ou de chaque cible selon `basis`), pour `duration` tours. */

@@ -38,6 +38,7 @@ import { LowHealthTargetBonusSkill } from '../../src/fight/core/cards/skills/low
 import { SurviveSkill } from '../../src/fight/core/cards/skills/survive';
 import { AuraSkill } from '../../src/fight/core/cards/skills/aura';
 import { InnateVulnerabilitySkill } from '../../src/fight/core/cards/skills/innate-vulnerability';
+import { StatusImmunitySkill } from '../../src/fight/core/cards/skills/status-immunity';
 import { DamageReductionSkill } from '../../src/fight/core/cards/skills/damage-reduction';
 import { BleedEmpowermentSkill } from '../../src/fight/core/cards/skills/bleed-empowerment';
 import { PoisonedEnemyAgilitySkill } from '../../src/fight/core/cards/skills/poisoned-enemy-agility';
@@ -77,6 +78,7 @@ type FightingCardParams = {
   survive?: SurviveSkill;
   aura?: AuraSkill;
   innateVulnerability?: InnateVulnerabilitySkill;
+  statusImmunity?: StatusImmunitySkill;
   damageReduction?: DamageReductionSkill;
   extraSkills?: Skill[];
   skills?: {
@@ -552,6 +554,7 @@ export function createFightingCard(
       survive: params.survive,
       aura: params.aura,
       innateVulnerability: params.innateVulnerability,
+      statusImmunity: params.statusImmunity,
       damageReduction: params.damageReduction,
     },
     {

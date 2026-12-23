@@ -68,6 +68,8 @@ export type DebuffSkillResults = BaseSkillResults & {
 export type AttackSkillResults = BaseSkillResults & {
   skillKind: SkillKind.Attack;
   results: AttackResult[];
+  /** Energy the attack earned its owner, already in the gauge. */
+  energyGained?: number;
   /** A secondary strike around the primary target, reported on its own. */
   splash?: { name: string; results: AttackResult[] };
   /** Defenders the main attack finished off under its execution threshold. */

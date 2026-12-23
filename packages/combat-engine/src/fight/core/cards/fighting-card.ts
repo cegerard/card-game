@@ -458,6 +458,28 @@ export class FightingCard {
     return this.statuses.level('poison');
   }
 
+  public get isPoisoned(): boolean {
+    return this.statuses.has('poison');
+  }
+
+  /** Adds turns to the running poison; false without one or when refused. */
+  public prolongPoison(turns: number): boolean {
+    const { poison } = this.statuses;
+    if (!poison || turns <= 0 || this.isDead()) return false;
+    if (this.refusesStatus('poison') || this.resists()) return false;
+
+    poison.remainingTurns += turns;
+    return true;
+  }
+
+  /** Brings the running poison to its highest level; false without one. */
+  public peakPoison(damage: number): boolean {
+    const { poison } = this.statuses;
+    poison?.peak(damage);
+
+    return poison !== undefined;
+  }
+
   public poisonStacks(): number {
     return this.stackedPoison?.stacks ?? 0;
   }
@@ -556,8 +578,7 @@ export class FightingCard {
     { ignoresImmunity = false }: { ignoresImmunity?: boolean } = {},
   ): boolean {
     if (this.isDead()) return false;
-    if (!ignoresImmunity && this.isImmuneTo(statusCategoryOf(newState.type)))
-      return false;
+    if (!ignoresImmunity && this.refusesStatus(newState.type)) return false;
 
     if (this.resists()) return false;
 
@@ -1063,6 +1084,14 @@ export class FightingCard {
    */
   public isImmuneTo(category: StatusCategory): boolean {
     return this.isStatusImmune || this.stances.grantImmunityTo(category);
+  }
+
+  /** Whether an immunity, to that status alone or to its category, refuses it. */
+  public refusesStatus(type: StateEffectType): boolean {
+    return (
+      this.isImmuneTo(statusCategoryOf(type)) ||
+      (this.passives.statusImmunity?.covers(type) ?? false)
+    );
   }
 
   public get isStatusImmune(): boolean {

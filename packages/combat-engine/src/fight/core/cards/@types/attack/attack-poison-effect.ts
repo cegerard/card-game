@@ -1,11 +1,21 @@
 import { FightingCard } from '../../fighting-card';
-import { AttackEffect, StateEffectResult } from './attack-effect';
-import { CardStatePoisoned } from '../state/card-state-poisoned';
+import { AttackEffect, failsChance, StateEffectResult } from './attack-effect';
+import { CardStatePoisoned, poisonTurns } from '../state/card-state-poisoned';
 import { EffectLevel } from './effect-level';
 import { FightingContext } from '../fighting-context';
 import { EffectTriggeredDebuff } from './effect-triggered-debuff';
 import { round2 } from '../../../../tools/round';
 import { Randomizer } from '../../../randomizer';
+
+export type PoisonOptions = {
+  /**
+   * Turns added on a target already poisoned: to the poison laid, or to the
+   * running one when its level keeps the new one out.
+   */
+  poisonedExtraTurns?: number;
+  /** Chance (always, by default) no cleanse removes it for `turns` turns. */
+  cleanseLock?: { turns: number; probability?: number };
+};
 
 export class PoisonAttackEffect implements AttackEffect {
   public readonly rate: number;
@@ -23,6 +33,7 @@ export class PoisonAttackEffect implements AttackEffect {
     triggeredDebuff?: EffectTriggeredDebuff,
     terminationEvent?: string,
     probability?: number,
+    private readonly options: PoisonOptions = {},
   ) {
     this.rate = rate;
     this.level = level;
@@ -37,22 +48,39 @@ export class PoisonAttackEffect implements AttackEffect {
     card: FightingCard,
     context: FightingContext,
   ): StateEffectResult {
-    if (
-      this.probability !== undefined &&
-      this.randomizer.random() >= this.probability
-    )
-      return;
+    if (failsChance(this.randomizer, this.probability)) return;
     if (defender.frozenLevel > 0) return;
-    if (defender.poisonLevel >= this.level) return;
+
+    const extraTurns = defender.isPoisoned
+      ? (this.options.poisonedExtraTurns ?? 0)
+      : 0;
+    if (defender.poisonLevel >= this.level) {
+      return defender.prolongPoison(extraTurns)
+        ? this.reportOn(defender)
+        : undefined;
+    }
 
     const poisonedState = new CardStatePoisoned(
       this.level,
-      this.computePoisonedTurns(),
+      poisonTurns(this.level) + extraTurns,
       round2(card.attackPower(context) * this.rate),
       this.terminationEvent,
+      this.rollCleanseLock(),
     );
     if (!defender.setState(poisonedState)) return;
 
+    return this.reportOn(defender);
+  }
+
+  /** Turns the poison laid resists a cleanse, 0 when the roll fails. */
+  private rollCleanseLock(): number {
+    const lock = this.options.cleanseLock;
+    if (!lock || failsChance(this.randomizer, lock.probability)) return 0;
+
+    return lock.turns;
+  }
+
+  private reportOn(defender: FightingCard): StateEffectResult {
     const effectResult: StateEffectResult = {
       type: this.type,
       card: defender,
@@ -62,9 +90,5 @@ export class PoisonAttackEffect implements AttackEffect {
       effectResult.triggeredDebuff = { card: defender, debuff: appliedDebuff };
     }
     return effectResult;
-  }
-
-  private computePoisonedTurns() {
-    return 2 * this.level - 1;
   }
 }

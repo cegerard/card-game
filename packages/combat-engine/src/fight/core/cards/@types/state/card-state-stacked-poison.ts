@@ -2,6 +2,11 @@ import { FightingCard } from '../../fighting-card';
 import { StateResult } from '../action-result/state-result';
 import { round2 } from '../../../../tools/round';
 import { CardState } from './card-state';
+import { poisonTurns } from './card-state-poisoned';
+import { Poison } from './poison';
+
+/** Stacks a peaking poison is raised to, as many as a poison has levels. */
+const PEAK_STACKS = 3;
 
 /**
  * A poison counted in stacks: each stack multiplies the tick by
@@ -10,7 +15,7 @@ import { CardState } from './card-state';
  * it last, which is how a poisoner hears of its victims' death. A freeze
  * pauses it, like the level-based poison.
  */
-export class CardStateStackedPoison implements CardState {
+export class CardStateStackedPoison implements Poison {
   public readonly type = 'poison' as const;
   private amplifier = 1;
 
@@ -46,6 +51,11 @@ export class CardStateStackedPoison implements CardState {
   public surge(stacks: number, damageMultiplier: number): void {
     this.stackCount = Math.max(this.stackCount, stacks);
     this.amplifier *= damageMultiplier;
+  }
+
+  public peak(): void {
+    this.surge(PEAK_STACKS, 1);
+    this.remainingTurns = poisonTurns(3);
   }
 
   public applyState(card: FightingCard, damageRate = 1): StateResult {

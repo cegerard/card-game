@@ -50,6 +50,7 @@ export function buildConditionalAttack(
           powerId: skillData.powerId,
           requiredStance: skillData.requiresStance,
           energyCost: skillData.energyCost,
+          poisonedTargetEnergy: skillData.poisonedTargetEnergy,
           splash: skillData.splash
             ? new Splash(
                 skillData.splash.name,

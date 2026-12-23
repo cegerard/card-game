@@ -33,7 +33,7 @@ import { DeathSkillHandler } from '../fight-simulator/death-skill-handler';
 import { ShieldResult } from '../cards/@types/action-result/shield-result';
 import { triggerReactiveSkills } from '../fight-simulator/reactive-skill-checker';
 import {
-  hitAlterationResults,
+  attackSideResults,
   skillResultsToSteps,
 } from '../fight-simulator/skill-results-to-steps';
 import { effectResultsToSteps } from '../fight-simulator/effect-results-to-steps';
@@ -232,9 +232,9 @@ export class ActionStage {
     };
 
     this.handleAttackResult(attackResults.results, report, card);
-    report.hitAlterationSteps = skillResultsToSteps(
+    report.sideSteps = skillResultsToSteps(
       card,
-      hitAlterationResults(attackResults),
+      attackSideResults(card, attackResults),
     );
 
     return report;
@@ -278,9 +278,9 @@ export class ActionStage {
       attackSkill.executions?.results ?? [],
       this.survivedReactor,
     );
-    result.hitAlterationSteps = skillResultsToSteps(
+    result.sideSteps = skillResultsToSteps(
       card,
-      hitAlterationResults(attackSkill),
+      attackSideResults(card, attackSkill),
     );
     this.attachStanceReports(card, attackSkill, result);
     result.endEventSteps = this.endEventSteps(card, attackSkill);
@@ -430,9 +430,9 @@ export class ActionStage {
       attackSkill.executions?.results ?? [],
       this.survivedReactor,
     );
-    reports[0].hitAlterationSteps = skillResultsToSteps(
+    reports[0].sideSteps = skillResultsToSteps(
       card,
-      hitAlterationResults(attackSkill),
+      attackSideResults(card, attackSkill),
     );
     this.attachStanceReports(card, attackSkill, reports[0]);
     reports[0].endEventSteps = this.endEventSteps(card, attackSkill);
@@ -652,7 +652,7 @@ export class ActionStage {
           acc.actionSteps.push(...report.detonationSteps);
           acc.actionSteps.push(...(report.executionSteps ?? []));
           acc.actionSteps.push(...report.concealmentEndedReports);
-          acc.actionSteps.push(...(report.hitAlterationSteps ?? []));
+          acc.actionSteps.push(...(report.sideSteps ?? []));
           acc.actionSteps.push(...(report.battlefieldSteps ?? []));
 
           if (report.buffReport) {

@@ -162,6 +162,7 @@ export function buildTransformation(
         endCostRate: skillData.endCostRate,
         stanceActivations: skillData.stanceActivations,
         poisonSurge: skillData.poisonSurge,
+        poisonPeak: skillData.poisonPeak,
         activationTrigger: buildTransformationTrigger(skillData, ownerId),
         criticalDamageRate: skillData.criticalDamageRate,
         battlefield: buildBattlefield(skillData.battlefield, randomizer),

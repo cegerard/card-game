@@ -229,6 +229,20 @@ export class WeakPointDto implements WeakPoint {
   exploitEffect?: ExploitEffectDto;
 }
 
+class CleanseLockDto {
+  // Turns of the bearer during which nothing cleanses the poison
+  @IsInt()
+  @Min(1)
+  turns: number;
+
+  // Omitted, the lock always holds
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  probability?: number;
+}
+
 class DetonationDto {
   @IsString()
   @IsNotEmpty()
@@ -305,6 +319,18 @@ export class EffectDto implements EffectConfig {
   @IsOptional()
   @IsBoolean()
   ignoresImmunity?: boolean;
+
+  // Level POISON only: extra turns on a target already poisoned
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  poisonedExtraTurns?: number;
+
+  // Level POISON only: chance no cleanse removes it at first
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => CleanseLockDto)
+  cleanseLock?: CleanseLockDto;
 
   @IsOptional()
   @IsNumber()
@@ -759,8 +785,8 @@ export class DamageTypeBonusDto implements DamageTypeBonus {
   multiplier: number;
 }
 
-// Boosts every damage type, or only `damageType`, against a frozen defender
-export class FrozenTargetBonusDto {
+// Boosts every damage type, or only `damageType`, against a defender already under a status
+export class TargetStatusBonusDto {
   @IsOptional()
   @IsEnum(DamageType)
   damageType?: DamageType;
@@ -771,7 +797,7 @@ export class FrozenTargetBonusDto {
 }
 
 // Boosts every damage type, or only `damageType`, while a battlefield of that element runs
-export class BattlefieldBonusDto extends FrozenTargetBonusDto {
+export class BattlefieldBonusDto extends TargetStatusBonusDto {
   @IsEnum(Element)
   element: Element;
 }
@@ -798,8 +824,13 @@ class AttackBonusesDto implements AttackBonuses {
 
   @IsOptional()
   @ValidateNested()
-  @Type(/* istanbul ignore next */ () => FrozenTargetBonusDto)
-  frozenTargetBonus?: FrozenTargetBonusDto;
+  @Type(/* istanbul ignore next */ () => TargetStatusBonusDto)
+  frozenTargetBonus?: TargetStatusBonusDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => TargetStatusBonusDto)
+  poisonedTargetBonus?: TargetStatusBonusDto;
 
   @IsOptional()
   @ValidateNested()
@@ -837,6 +868,13 @@ class StanceActivationDto implements StanceActivation {
 }
 
 // Raises every stacked poison to `stacks` at least and multiplies its damage
+export class PoisonPeakDto {
+  // Share of its owner attack a level poison deals at least once raised
+  @IsNumber()
+  @IsPositive()
+  rate: number;
+}
+
 export class PoisonSurgeDto {
   @IsInt()
   @Min(1)
@@ -1180,6 +1218,7 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.ATTACKER_INSIGHT &&
       o.kind !== SkillKind.AURA &&
       o.kind !== SkillKind.INNATE_VULNERABILITY &&
+      o.kind !== SkillKind.STATUS_IMMUNITY &&
       o.kind !== SkillKind.SPECIAL_ECHO &&
       o.kind !== SkillKind.ANALYSIS &&
       o.kind !== SkillKind.AFTERSHOCK &&
@@ -1232,7 +1271,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.POISONED_ENEMY_AGILITY &&
       o.kind !== SkillKind.ATTACKER_INSIGHT &&
       o.kind !== SkillKind.AURA &&
-      o.kind !== SkillKind.INNATE_VULNERABILITY,
+      o.kind !== SkillKind.INNATE_VULNERABILITY &&
+      o.kind !== SkillKind.STATUS_IMMUNITY,
   )
   @IsDefined()
   @IsEnum(TriggerEvent)
@@ -1392,6 +1432,14 @@ export class OtherSkillDto implements OtherSkill {
   @IsEnum(DamageType)
   damageType?: DamageType;
 
+  // STATUS_IMMUNITY (required): the statuses its owner refuses
+  @ValidateIf((o) => o.kind === SkillKind.STATUS_IMMUNITY)
+  @IsDefined()
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsString({ each: true })
+  statuses?: StateEffectType[];
+
   // AURA: share of their max health the neighbours of the owner heal at the start of their turn
   @IsOptional()
   @IsNumber()
@@ -1446,6 +1494,12 @@ export class OtherSkillDto implements OtherSkill {
   @ValidateNested()
   @Type(/* istanbul ignore next */ () => PoisonSurgeDto)
   poisonSurge?: PoisonSurgeDto;
+
+  // TRANSFORMATION: brings every poison on the board to its highest level and restarts it
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => PoisonPeakDto)
+  poisonPeak?: PoisonPeakDto;
 
   // Required for CONDITIONAL_ATTACK kind, unless a bleed detonation replaces it, and AFTERSHOCK
   @ValidateIf(
@@ -1527,6 +1581,12 @@ export class OtherSkillDto implements OtherSkill {
   @IsInt()
   @Min(1)
   energyCost?: number;
+
+  // CONDITIONAL_ATTACK: energy gained when it hits a target poisoned beforehand
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  poisonedTargetEnergy?: number;
 
   // CONDITIONAL_ATTACK: closes its requiresStance once it struck, so it fires once per stance
   @IsOptional()

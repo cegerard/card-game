@@ -13,6 +13,7 @@ const RESERVED_FIELDS = {
   basis: [SkillKind.BLEED_EMPOWERMENT, SkillKind.REAL_DAMAGE],
   stanceActivations: [SkillKind.TRANSFORMATION],
   poisonSurge: [SkillKind.TRANSFORMATION],
+  poisonPeak: [SkillKind.TRANSFORMATION],
   criticalDamageRate: [SkillKind.TRANSFORMATION],
   battlefield: [SkillKind.TRANSFORMATION],
   activationEventThreshold: [SkillKind.TRANSFORMATION],
@@ -30,6 +31,7 @@ const RESERVED_FIELDS = {
   healRate: [SkillKind.AURA],
   statusDamageReduction: [SkillKind.AURA],
   damageType: [SkillKind.INNATE_VULNERABILITY],
+  statuses: [SkillKind.STATUS_IMMUNITY],
   amount: [SkillKind.ENERGY_GAIN],
   hitAlterations: [SkillKind.CONDITIONAL_ATTACK],
   endsStance: [SkillKind.CONDITIONAL_ATTACK],
@@ -43,6 +45,7 @@ const RESERVED_FIELDS = {
     SkillKind.AFFLICTION,
   ],
   requiresAlly: [SkillKind.AFFLICTION],
+  poisonedTargetEnergy: [SkillKind.CONDITIONAL_ATTACK],
   energyCost: [SkillKind.CONDITIONAL_ATTACK, SkillKind.SUPPORT],
   rampingChance: [SkillKind.STANCE],
 } as const satisfies Partial<Record<keyof OtherSkillDto, readonly SkillKind[]>>;

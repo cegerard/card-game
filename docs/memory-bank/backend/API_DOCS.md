@@ -106,6 +106,7 @@ Simulates a turn-based card battle between two players.
   bleedStackBonus?: ..., concealedBonus?: ..., // Same as SpecialDto
   // Any attack (simple, multiple, special): x multiplier, every type unless damageType
   frozenTargetBonus?: { multiplier: number, damageType?: ... }, // against an already frozen defender
+  poisonedTargetBonus?: { multiplier: number, damageType?: ... }, // against an already poisoned defender
   battlefieldBonus?: { element: Element, multiplier: number, damageType?: ... } // while the attacker or the defender stands in a battlefield of that element
 }
 ```
@@ -173,6 +174,7 @@ Simulates a turn-based card battle between two players.
   criticalDamageRate?: number, // TRANSFORMATION only: critical multiplier x (1 + rate) while it runs
   activationEvent?: TriggerEvent, // DORMANT (above); TRANSFORMATION: an event setting it off too, still once
   eventOnly?: boolean, // TRANSFORMATION with activationEvent only: the event alone sets it off, activationCondition then gates it on the owner health
+  poisonPeak?: { rate: number }, // TRANSFORMATION only, rate > 0: ARCHITECTURE (Poison peak), `status_change: poison` per card
   poisonSurge?: { stacks: number, damageMultiplier: number }, // TRANSFORMATION only: surges every living stacked poison (ARCHITECTURE), `status_change: poison` per card
   battlefield?: BattlefieldDto, // TRANSFORMATION only: laid when it starts
   activationEventThreshold?: number, // TRANSFORMATION, required with activationEvent any-ally-health-below: the ally health ratio
@@ -182,6 +184,7 @@ Simulates a turn-based card battle between two players.
   terminationDamageRate?: number, // ALTERATION only, in ]0, 1]: `terminationEvent` ends it only on a hit costing more than that share of max health
   accuracyRate?: number, agilityRate?: number, // ATTACKER_INSIGHT (required, >= 0)
   damageType?: DamageType, // INNATE_VULNERABILITY (required): the type its owner takes `1 + rate` times
+  statuses?: StateEffectType[], // STATUS_IMMUNITY (required, min 1): statuses its owner refuses
   healRate?: number, statusDamageReduction?: { rate, statuses: StateEffectType[] }, // AURA, one at least: ARCHITECTURE (Aura); rate in ]0, 1]
   amount?: number, // ENERGY_GAIN (required, integer >= 1)
   shield?: { rate, duration, basis? }, cleanse?: number, purge?: boolean, alterations?: { type, rate, duration, polarity }[], // SUPPORT only: shield of rate × caster max health (basis `caster-max-health`, default) or the target one (`target-max-health`), statuses removed at random, or every status and debuff (purge, not with cleanse), alterations — on each target
@@ -196,6 +199,7 @@ Simulates a turn-based card battle between two players.
   weakPointPenetration?: number, // CONDITIONAL_ATTACK only, in [0, 1]: replaces defensePenetration against a defender carrying a weak point
   defensePenetration?: number, // In [0, 1] (400 outside), default 0: ARCHITECTURE (Defense penetration)
   energyCost?: number, // CONDITIONAL_ATTACK and SUPPORT, integer >= 1: nothing fires below that special energy, spent only when it strikes or helps somebody
+  poisonedTargetEnergy?: number, // CONDITIONAL_ATTACK only, integer >= 1: ARCHITECTURE (Energy cost)
   endsStance?: boolean, // CONDITIONAL_ATTACK with `requiresStance` only (400 otherwise): ARCHITECTURE (Stance on fire)
   requiresUndamaged?: boolean, // CONDITIONAL_ATTACK and CONCEALMENT only: ARCHITECTURE (Undamaged since last action); with `interval`, both must hold
   hitAlterations?: { // CONDITIONAL_ATTACK (and SimpleAttackDto): see ARCHITECTURE (Attack Add-ons)
@@ -236,6 +240,7 @@ Simulates a turn-based card battle between two players.
   stacks?: number, // MARK, BLEED and stacked POISON: stacks applied per trigger (default 1)
   stackMultiplier?: number, // Stacked POISON (required, > 0): the tick is multiplied by it at each stack (2: 3%, 6%, 12%)
   ignoresImmunity?: boolean, // Stacked POISON: laid through a damage-over-time immunity (resistance still rolls)
+  poisonedExtraTurns?: number, cleanseLock?: { turns: number, probability?: number }, // Level POISON only (400 elsewhere), integers >= 1: ARCHITECTURE (Level poison options)
   probability?: number, // 0-1 chance to apply effect on hit; omit for guaranteed application
   triggeredDebuff?: { // Optional debuff applied on effect hit (not on STUNT and the control effects)
     debuffType: BuffType,
@@ -321,7 +326,7 @@ Simulates a turn-based card battle between two players.
 | `revived` | `name`, `source`, `card`, `remainingHealth` | A dead ally comes back |
 | `attack_empowered` | `name`, `source`, `cards` | Legacy or EMPOWERMENT: their next attack is empowered |
 | `damage_shared` | `name`, `card`, `shares: { card, damage, remainingHealth }[]` | After the hit, the share each partner carried |
-| `energy_gained` | `name`, `card`, `amount`, `energy` | ENERGY_GAIN (absent on a full gauge) |
+| `energy_gained` | `name`, `card`, `amount`, `energy` | ENERGY_GAIN, or an attack `poisonedTargetEnergy` (absent on a full gauge) |
 | `effect_cleansed` | `name`, `source`, `card`, `effectType` | SUPPORT removed a status |
 | `action_failed` | `card`, `cause: entangle` | Instead of the action an entanglement made fail |
 | `energy_drained` | `card`, `amount`, `energy` | ENERGY_DRAIN (absent on an empty gauge) |
@@ -376,7 +381,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 
 ### SkillKind
 
-Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *Passive* kinds take no `event` and no `targetingStrategy`, emit no step and stay on the card (ARCHITECTURE, Card-bound passives): `SURVIVE` (`name` only), `DAMAGE_REDUCTION`, `DODGE_BONUS_DENIAL`, `BLEED_STACK_SCALING`, `BLEED_EMPOWERMENT` (`requiresStance`, `rate`), `LOW_HEALTH_TARGET_BONUS` (`rate` > 0, `activationCondition.threshold`), `POISONED_ENEMY_AGILITY` (`rate`, `maxRate` > 0), `ATTACKER_INSIGHT`, `AURA`, `INNATE_VULNERABILITY` (`damageType`, `rate` > 0).
+Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *Passive* kinds take no `event` and no `targetingStrategy`, emit no step and stay on the card (ARCHITECTURE, Card-bound passives): `SURVIVE` (`name` only), `DAMAGE_REDUCTION`, `DODGE_BONUS_DENIAL`, `BLEED_STACK_SCALING`, `BLEED_EMPOWERMENT` (`requiresStance`, `rate`), `LOW_HEALTH_TARGET_BONUS` (`rate` > 0, `activationCondition.threshold`), `POISONED_ENEMY_AGILITY` (`rate`, `maxRate` > 0), `ATTACKER_INSIGHT`, `AURA`, `INNATE_VULNERABILITY` (`damageType`, `rate` > 0), `STATUS_IMMUNITY` (`statuses`).
 
 - `HEALING`: optional `healBasis`, `activationLimit`, `endEvent`
 - `BUFF`: `buffType`, `duration` (0 = permanent or event-bound)
