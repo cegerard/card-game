@@ -44,6 +44,8 @@ export type TransformationConfig = {
    * reacts to the owner health, it gates the event on it instead.
    */
   eventOnly?: boolean;
+  /** First turn of the owner `activationTrigger` can set it off, with `eventOnly`. */
+  activationTurn?: number;
 };
 
 /**
@@ -57,6 +59,7 @@ export class TransformationSkill implements HealthReactiveSkill {
   public readonly name: string;
   public readonly isHealthReactive = true as const;
   public readonly ownerHealthCondition?: HealthThresholdCondition;
+  public readonly fromTurn?: number;
   private consumed = false;
 
   constructor(private readonly config: TransformationConfig) {
@@ -64,6 +67,10 @@ export class TransformationSkill implements HealthReactiveSkill {
     if (config.eventOnly && !config.activationTrigger) {
       throw new Error('TRANSFORMATION eventOnly needs an activationEvent');
     }
+    if (config.activationTurn !== undefined && !config.eventOnly) {
+      throw new Error('TRANSFORMATION activationTurn needs eventOnly');
+    }
+    this.fromTurn = config.activationTurn;
     if (config.eventOnly) {
       this.ownerHealthCondition = config.activationCondition;
     }

@@ -203,6 +203,8 @@ export const TriggerEvent = {
   POISON_APPLIED: 'poison-applied',
   /** AFFLICTION uniquement : au début du tour de chaque ennemi, sauté ou non ; ne touche que cet ennemi, s'il est dans le ciblage. */
   ENEMY_TURN_START: 'enemy-turn-start',
+  /** Sur la carte dont la transformation vient de prendre fin, à la fin de son tour ; les altérations liées à `transformation-ended-<id>` tombent ensuite. */
+  TRANSFORMATION_ENDED: 'transformation-ended',
 } as const;
 export type TriggerEvent = (typeof TriggerEvent)[keyof typeof TriggerEvent];
 
@@ -229,6 +231,8 @@ export const TargetingStrategy = {
   LOWEST_HEALTH_POINTS_ALLY: 'lowest-health-points-ally',
   /** Ennemi ciblable qui a le moins de PV (en valeur, pas en ratio). */
   LOWEST_HEALTH_ENEMY: 'lowest-health-enemy',
+  /** Ennemi ciblable auquel son poison doit encore infliger le plus de dégâts ; personne si aucun n'est empoisonné. */
+  MOST_POISONED_ENEMY: 'most-poisoned-enemy',
   /** Allié vivant à la plus forte Attaque au lancement (buffs compris), lanceur exclu. */
   STRONGEST_ALLY: 'strongest-ally',
   /** Spéciales uniquement : `targetCount` ennemis ciblables tirés au hasard à chaque lancer. */
@@ -659,6 +663,8 @@ export interface OtherSkill {
   statusImmunity?: boolean;
   /** TRANSFORMATION : seul `activationEvent` la déclenche ; `activationCondition` ne réagit plus à la santé du porteur, elle conditionne l'événement. */
   eventOnly?: boolean;
+  /** TRANSFORMATION avec `eventOnly` : `activationEvent` ne la déclenche qu'à partir de ce tour du porteur, tours sautés compris ; une résurrection repart de zéro. */
+  activationTurn?: number;
   endCostRate?: number;
   /** TRANSFORMATION : postures ouvertes sur le porteur, chacune pour sa durée. */
   stanceActivations?: StanceActivation[];

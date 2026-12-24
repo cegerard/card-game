@@ -111,6 +111,7 @@ export class ActionStage {
     const steps: SplittedSteps = { actionSteps: [], statusChangeSteps: [] };
 
     cards.forEach((card) => {
+      card.beginTurn();
       steps.actionSteps.push(
         ...turnStartHealSteps(
           card,

@@ -40,6 +40,10 @@ export class CardStateStackedPoison implements Poison {
     );
   }
 
+  public get pendingDamage(): number {
+    return this.damage * this.remainingTurns;
+  }
+
   /** A fresh application keeps the surge the running poison went through. */
   public carryOver(previous?: CardState): void {
     if (previous instanceof CardStateStackedPoison) {

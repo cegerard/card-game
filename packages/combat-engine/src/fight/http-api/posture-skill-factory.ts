@@ -167,6 +167,7 @@ export function buildTransformation(
         criticalDamageRate: skillData.criticalDamageRate,
         battlefield: buildBattlefield(skillData.battlefield, randomizer),
         eventOnly: skillData.eventOnly,
+        activationTurn: skillData.activationTurn,
       }),
   );
 }

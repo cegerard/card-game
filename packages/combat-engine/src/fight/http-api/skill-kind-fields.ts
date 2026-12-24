@@ -18,6 +18,7 @@ const RESERVED_FIELDS = {
   battlefield: [SkillKind.TRANSFORMATION],
   activationEventThreshold: [SkillKind.TRANSFORMATION],
   eventOnly: [SkillKind.TRANSFORMATION],
+  activationTurn: [SkillKind.TRANSFORMATION],
   perLivingAlly: [SkillKind.ALTERATION],
   whileHealthBelow: [SkillKind.ALTERATION],
   whileShielded: [SkillKind.ALTERATION],

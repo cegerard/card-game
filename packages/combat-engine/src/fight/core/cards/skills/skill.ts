@@ -214,6 +214,9 @@ export interface Skill {
   /** Set, the skill only fires while its owner health meets it; gated like `requiredStance`. */
   readonly ownerHealthCondition?: HealthThresholdCondition;
 
+  /** Set, the skill never fires before that turn of its owner; gated like `requiredStance`. */
+  readonly fromTurn?: number;
+
   /**
    * Executes the skill. When `targetingStrategy` is provided, it overrides
    * the skill's own default targeting strategy for this invocation.

@@ -214,6 +214,9 @@ export class FightingCard {
   private turnsDead = 0;
   private revivalCount = 0;
 
+  // Turns the card lived since the fight began or since it came back
+  private turnsLived = 0;
+
   private lastPreDamageHealthRatio = 1;
 
   // Health lost between the start of its previous action and this one
@@ -315,6 +318,11 @@ export class FightingCard {
    */
   public get damagedSinceLastAction(): boolean {
     return this.damagedBeforeAction;
+  }
+
+  /** Counts a turn of the card, even one it skips. */
+  public beginTurn(): void {
+    this.turnsLived++;
   }
 
   public beginAction(): void {
@@ -465,6 +473,11 @@ export class FightingCard {
 
   public get isPoisoned(): boolean {
     return this.statuses.has('poison');
+  }
+
+  /** What its poison still has to deal, 0 without one. */
+  public get pendingPoisonDamage(): number {
+    return this.statuses.poison?.pendingDamage ?? 0;
   }
 
   /** Adds turns to the running poison; false without one or when refused. */
@@ -718,7 +731,8 @@ export class FightingCard {
           (!s.requiredStance || this.hasStance(s.requiredStance)) &&
           (!s.requiresUndamaged || !this.damagedSinceLastAction) &&
           (!s.requiresAlly || this.hasLivingAlly(context)) &&
-          (s.ownerHealthCondition?.evaluate(this) ?? true),
+          (s.ownerHealthCondition?.evaluate(this) ?? true) &&
+          this.turnsLived >= (s.fromTurn ?? 0),
       )
       .map((skill) =>
         skill.launch(this, context, this.currentTargetingOverride),
@@ -1065,6 +1079,7 @@ export class FightingCard {
     this.empowerment = null;
     this.healsOverTime.clear();
     this.turnsDead = 0;
+    this.turnsLived = 0;
     this.revivalCount++;
   }
 

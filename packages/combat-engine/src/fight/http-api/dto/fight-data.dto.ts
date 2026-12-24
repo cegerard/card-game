@@ -1388,6 +1388,12 @@ export class OtherSkillDto implements OtherSkill {
   @IsBoolean()
   eventOnly?: boolean;
 
+  // TRANSFORMATION with eventOnly: first turn of its owner activationEvent sets it off
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  activationTurn?: number;
+
   @IsOptional()
   @IsNumber()
   @IsPositive()

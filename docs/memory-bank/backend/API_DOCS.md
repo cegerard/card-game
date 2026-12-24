@@ -175,6 +175,7 @@ Simulates a turn-based card battle between two players.
   criticalDamageRate?: number, // TRANSFORMATION only: critical multiplier x (1 + rate) while it runs
   activationEvent?: TriggerEvent, // DORMANT (above); TRANSFORMATION: an event setting it off too, still once
   eventOnly?: boolean, // TRANSFORMATION with activationEvent only: the event alone sets it off, activationCondition then gates it on the owner health
+  activationTurn?: number, // TRANSFORMATION with eventOnly only, integer >= 1: first turn of its owner the event sets it off
   poisonPeak?: { rate: number }, // TRANSFORMATION only, rate > 0: ARCHITECTURE (Poison peak), `status_change: poison` per card
   poisonSurge?: { stacks: number, damageMultiplier: number }, // TRANSFORMATION only: surges every living stacked poison (ARCHITECTURE), `status_change: poison` per card
   battlefield?: BattlefieldDto, // TRANSFORMATION only: laid when it starts
@@ -355,6 +356,7 @@ Simulates a turn-based card battle between two players.
 - `lowest-health-ally`: like `most-wounded-ally` without threshold: nobody only when the caster stands alone
 - `lowest-health-points-ally` / `strongest-ally`: like `fastest-ally`, on the fewest health points / the highest attack at launch
 - `lowest-health-enemy`: the targetable enemy with the fewest health points, ties in deck order
+- `most-poisoned-enemy`: the targetable enemy whose poison still has the most damage to deal (tick × remaining turns), ties in deck order; nobody without a poison
 - `random-enemies`: specials only (400 elsewhere, and `targetCount` without it), `targetCount` targetable enemies drawn per launch, in deck order
 - `special-targets`: in the `shieldApplication` of a HEALING special only (400 elsewhere), the healed targets
 - `most-wounded-ally`: the caster's ally in the worst shape below `activationCondition.threshold` (required, never a `targetCardId`), on the live board; caster and dead excluded, nobody when every ally is above, ties in deck order
@@ -373,6 +375,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 - `bleed-stacks-applied`: once per fight per skill, when the stacks the owner **laid** reach `stackThreshold`
 - `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `ally-skill-used` (allies of a card whose action is not its plain attack)
 - `poison-applied`: on the attacker, after an attack that laid or prolonged a poison; `enemy-turn-start`: AFFLICTION only (400 elsewhere), on that enemy alone
+- `transformation-ended`: on the card whose transformation just ran out; `terminationEvent: "transformation-ended-<id>"` ends an alteration right after
 - `buffed-ally-kill`: on the caster of a buff, skill or special laid, whose bearer (an ally) killed an enemy while carrying it
 
 ### SpecialKind
