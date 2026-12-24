@@ -8,4 +8,6 @@ export type FightingContext = {
   lastAttacker?: FightingCard;
   /** The card the attack that fired `after-attack` was aimed at. */
   attackTarget?: FightingCard;
+  /** The enemy whose turn fired `enemy-turn-start`. */
+  startingEnemy?: FightingCard;
 };

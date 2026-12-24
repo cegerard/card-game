@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { SkillKind } from '@card-game/shared-types';
+import { SkillKind, TriggerEvent } from '@card-game/shared-types';
 import { OtherSkillDto } from './dto/fight-data.dto';
 
 /**
@@ -68,9 +68,23 @@ export type OtherSkillOf<K extends SkillKind> = Omit<
   'kind' | Exclude<ReservedField, FieldsReservedTo<K>>
 > & { kind: K };
 
-/** Refuses a skill carrying a field reserved to other kinds. */
+/**
+ * Refuses a skill carrying a field reserved to other kinds, or waiting for the
+ * event only an affliction restricts to the enemy that fired it.
+ */
 export function rejectMisplacedFields(others: OtherSkillDto[]): void {
   for (const skill of others) {
+    const { event, activationEvent, replacementEvent } = skill;
+    if (
+      skill.kind !== SkillKind.AFFLICTION &&
+      [event, activationEvent, replacementEvent].includes(
+        TriggerEvent.ENEMY_TURN_START,
+      )
+    ) {
+      throw new BadRequestException(
+        `${skill.kind} skill cannot use the ${TriggerEvent.ENEMY_TURN_START} event`,
+      );
+    }
     const misplaced = (
       Object.entries(RESERVED_FIELDS) as [ReservedField, readonly SkillKind[]][]
     )

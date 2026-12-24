@@ -199,6 +199,10 @@ export const TriggerEvent = {
   ALLY_SKILL_USED: 'ally-skill-used',
   /** Sur le lanceur d'un buff dont le porteur, un de ses alliés, a tué un ennemi pendant ce buff. */
   BUFFED_ALLY_KILL: 'buffed-ally-kill',
+  /** Sur l'attaquant dont l'attaque vient de poser ou de prolonger un poison ; ni une AFFLICTION ni une riposte ne comptent. */
+  POISON_APPLIED: 'poison-applied',
+  /** AFFLICTION uniquement : au début du tour de chaque ennemi, sauté ou non ; ne touche que cet ennemi, s'il est dans le ciblage. */
+  ENEMY_TURN_START: 'enemy-turn-start',
 } as const;
 export type TriggerEvent = (typeof TriggerEvent)[keyof typeof TriggerEvent];
 
