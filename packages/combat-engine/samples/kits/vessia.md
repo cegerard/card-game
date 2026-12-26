@@ -1,7 +1,7 @@
 # Vessia
 
 Export de la fiche Notion, source de vérité du kit :
-https://app.notion.com/p/2cb908559db98177a82ce51ded2432ca (exportée le 2026-12-25).
+https://app.notion.com/p/2cb908559db98177a82ce51ded2432ca (exportée le 2026-12-26).
 
 Chaque effet testable porte un identifiant. `test/kits/kit-traceability.e2e-spec.ts`
 exige au moins un test `it('[ID] …')` par identifiant dans `test/fight/vessia-kit.e2e-spec.ts`,
@@ -26,8 +26,8 @@ et compare les caractéristiques ci-dessous à `samples/cards.json`.
 ## Attaque : Crocs Boueux
 
 - [VSS-ATK-1] Inflige 60 % d'Attaque en dégâts physiques, 70 % en dégâts d'Eau et 70 % en dégâts de Terre.
-- [VSS-ATK-2] 80 % de chances d'appliquer Poison niveau 1 (8 % d'Attaque pendant 3 tours).
-- [VSS-ATK-3] Chaque coup réussi augmente la Précision de Vessia de 2 % pour son prochain tour (cumulable jusqu'à 3 fois).
+- [VSS-ATK-2] 80 % de chances d'appliquer Poison niveau 1 (8 % d'Attaque pendant 1 tour).
+- [VSS-ATK-3] Chaque coup réussi augmente la Précision de Vessia de 5 % pour son prochain tour (cumulable jusqu'à 3 fois).
 
 ## Compétence spéciale : Étreinte du Serpent des Marais
 
@@ -42,13 +42,13 @@ et compare les caractéristiques ci-dessous à `samples/cards.json`.
 
 ## Sang Froid (passif)
 
-- [VSS-SAN-1] Vessia est immunisée au poison et aux altérations d'état liées à l'eau ou la terre (boue, enlisement, noyade).
+- [VSS-SAN-1] Vessia est immunisée au poison.
 - [VSS-SAN-2] +15 % d'Esquive contre les attaques physiques directes.
 
 ## Brume Venimeuse (passif)
 
 - [VSS-BRU-1] Chaque fois que Vessia applique un poison, une brume toxique se forme autour d'elle.
-- [VSS-BRU-2] Les trois ennemis en face ont 20 % de chances d'être empoisonnés au niveau 1 au début de leur tour.
+- [VSS-BRU-2] Les trois ennemis en face ont 50 % de chances d'être empoisonnés au niveau 1 au début de leur tour.
 - [VSS-BRU-3] La brume persiste 2 tours après l'application du dernier poison.
 
 ## Morsure Fulgurante
@@ -62,7 +62,7 @@ et compare les caractéristiques ci-dessous à `samples/cards.json`.
 
 ## Pazienza Mortale (ultime)
 
-- [VSS-PAZ-1] Se déclenche automatiquement si Vessia reste en vie pendant 8 tours consécutifs.
+- [VSS-PAZ-1] Se déclenche automatiquement si Vessia reste en vie jusqu'à son 6e tour.
 - [VSS-PAZ-2] Marécage empoisonné pendant 4 tours : les ennemis subissent 12 % d'Attaque par tour.
 - [VSS-PAZ-3] Le marécage réduit la Vitesse des ennemis de 20 %.
 - [VSS-PAZ-4] Apothéose du poison : tous les poisons passent au niveau 3 et leur durée revient à 5 tours.
@@ -72,13 +72,7 @@ et compare les caractéristiques ci-dessous à `samples/cards.json`.
 
 ## Écarts avec Notion
 
-Décidés du 2026-12-23 au 2026-12-25, à l'intégration.
-
-- VSS-ATK-2 : les poisons suivent la règle générale des niveaux ; le niveau 1 dure 1 tour, et non 3.
-- VSS-ATK-3 : +5 % de Précision par coup au lieu de 2 % ; +2 % ne changeait aucun combat contre le roster.
-- VSS-SAN-1 : seule l'immunité au poison existe ; boue, enlisement et noyade ne sont pas des états du moteur.
-- VSS-BRU-2 : 50 % de chances au lieu de 20 %, pour que la brume se sente en combat.
-- VSS-PAZ-1 : au 6e tour de Vessia au lieu de 8 tours ; la Morsure Fulgurante occupe déjà le 5e.
+Aucun : la fiche a été alignée le 2026-12-26 sur les valeurs retenues à l'intégration.
 
 ## Précisions
 
