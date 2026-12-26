@@ -2546,5 +2546,255 @@
     "behaviors": {
       "dodge": "simple-dodge"
     }
+  },
+  {
+    "id": "vessia",
+    "name": "Vessia",
+    "attack": 70,
+    "defense": 50,
+    "health": 500,
+    "speed": 70,
+    "agility": 70,
+    "accuracy": 75,
+    "criticalChance": 0.08,
+    "regeneration": 55,
+    "resistance": 60,
+    "element": "WATER",
+    "skills": {
+      "special": {
+        "kind": "ATTACK",
+        "name": "Étreinte du Serpent des Marais",
+        "damages": [
+          {
+            "type": "WATER",
+            "rate": 1
+          }
+        ],
+        "energy": 50,
+        "targetingStrategy": "position-based",
+        "poisonedTargetBonus": {
+          "multiplier": 1.4
+        },
+        "effects": [
+          {
+            "type": "POISON",
+            "rate": 0.25,
+            "level": 3,
+            "poisonedExtraTurns": 1,
+            "cleanseLock": {
+              "turns": 2,
+              "probability": 0.65
+            },
+            "triggeredDebuff": {
+              "debuffType": "speed",
+              "debuffRate": 0.25,
+              "duration": 3,
+              "probability": 0.7
+            }
+          },
+          {
+            "type": "WEAK_POINT",
+            "rate": 0,
+            "weakPoint": {
+              "name": "Marque du serpent",
+              "revealerAccuracyRate": 0.2
+            }
+          }
+        ]
+      },
+      "simpleAttack": {
+        "name": "Crocs Boueux",
+        "damages": [
+          {
+            "type": "PHYSICAL",
+            "rate": 0.6
+          },
+          {
+            "type": "WATER",
+            "rate": 0.7
+          },
+          {
+            "type": "EARTH",
+            "rate": 0.7
+          }
+        ],
+        "targetingStrategy": "position-based",
+        "effects": [
+          {
+            "type": "POISON",
+            "rate": 0.08,
+            "level": 1,
+            "probability": 0.8
+          }
+        ],
+        "hitStreak": {
+          "type": "accuracy",
+          "rate": 0.05,
+          "duration": 1,
+          "maxStacks": 3
+        }
+      },
+      "others": [
+        {
+          "kind": "STATUS_IMMUNITY",
+          "name": "Sang Froid",
+          "statuses": [
+            "poison"
+          ]
+        },
+        {
+          "kind": "DAMAGE_TYPE_AGILITY",
+          "name": "Sang Froid - Esquive",
+          "damageType": "PHYSICAL",
+          "rate": 0.15
+        },
+        {
+          "kind": "STANCE",
+          "name": "Brume Venimeuse",
+          "event": "poison-applied",
+          "stanceActivation": {
+            "name": "Brume Venimeuse",
+            "duration": 2
+          }
+        },
+        {
+          "kind": "AFFLICTION",
+          "name": "Brume Venimeuse - Vapeurs",
+          "event": "enemy-turn-start",
+          "requiresStance": "Brume Venimeuse",
+          "targetingStrategy": "line-three",
+          "effect": {
+            "type": "POISON",
+            "rate": 0.08,
+            "level": 1,
+            "probability": 0.5
+          }
+        },
+        {
+          "kind": "CONDITIONAL_ATTACK",
+          "name": "Morsure Fulgurante",
+          "event": "next-action",
+          "targetingStrategy": "position-based",
+          "interval": 5,
+          "damages": [
+            {
+              "type": "PHYSICAL",
+              "rate": 1.5
+            }
+          ],
+          "accuracyRate": 0.3,
+          "defensePenetration": 0.5,
+          "poisonedTargetEnergy": 20,
+          "effect": {
+            "type": "POISON",
+            "rate": 0.15,
+            "level": 2
+          }
+        },
+        {
+          "kind": "TRANSFORMATION",
+          "name": "Pazienza Mortale",
+          "duration": 3,
+          "activationEvent": "turn-start",
+          "eventOnly": true,
+          "activationTurn": 6,
+          "activationCondition": {
+            "type": "health-threshold",
+            "operator": "above",
+            "threshold": 0
+          },
+          "poisonPeak": {
+            "rate": 0.25
+          },
+          "stanceActivations": [
+            {
+              "name": "Pazienza Mortale",
+              "duration": 3
+            },
+            {
+              "name": "Pazienza Mortale - Régénération serpentine",
+              "duration": 4
+            }
+          ],
+          "battlefield": {
+            "name": "Marécage empoisonné",
+            "duration": 4,
+            "enemies": {
+              "alterations": [
+                {
+                  "type": "speed",
+                  "rate": 0.2,
+                  "polarity": "debuff"
+                }
+              ],
+              "damage": {
+                "rate": 0.12,
+                "damageType": "EARTH"
+              }
+            }
+          }
+        },
+        {
+          "kind": "ALTERATION",
+          "name": "Pazienza Mortale - Vitesse ascendante",
+          "event": "transformed",
+          "targetingStrategy": "self",
+          "polarity": "buff",
+          "buffType": "speed",
+          "rate": 0.1,
+          "duration": 0,
+          "stackId": "vitesse-ascendante",
+          "maxStacks": 4,
+          "terminationEvent": "transformation-ended-vessia"
+        },
+        {
+          "kind": "ALTERATION",
+          "name": "Pazienza Mortale - Vitesse ascendante",
+          "event": "turn-start",
+          "requiresStance": "Pazienza Mortale",
+          "targetingStrategy": "self",
+          "polarity": "buff",
+          "buffType": "speed",
+          "rate": 0.1,
+          "duration": 0,
+          "stackId": "vitesse-ascendante",
+          "maxStacks": 4,
+          "terminationEvent": "transformation-ended-vessia"
+        },
+        {
+          "kind": "HEALING",
+          "name": "Pazienza Mortale - Régénération serpentine",
+          "event": "turn-end",
+          "requiresStance": "Pazienza Mortale - Régénération serpentine",
+          "targetingStrategy": "self",
+          "rate": 0.08,
+          "healBasis": "target-max-health"
+        },
+        {
+          "kind": "CONDITIONAL_ATTACK",
+          "name": "Pazienza Mortale - Frappe finale",
+          "event": "transformation-ended",
+          "targetingStrategy": "most-poisoned-enemy",
+          "interval": 1,
+          "damages": [
+            {
+              "type": "PHYSICAL",
+              "rate": 1.5
+            }
+          ],
+          "accuracyRate": 0.3,
+          "defensePenetration": 0.5,
+          "poisonedTargetEnergy": 20,
+          "effect": {
+            "type": "POISON",
+            "rate": 0.15,
+            "level": 2
+          }
+        }
+      ]
+    },
+    "behaviors": {
+      "dodge": "simple-dodge"
+    }
   }
 ]

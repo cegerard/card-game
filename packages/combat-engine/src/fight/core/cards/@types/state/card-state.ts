@@ -8,6 +8,8 @@ export interface CardState {
   level?: EffectLevel;
   remainingTurns: number;
   terminationEvent?: string;
+  /** Set, no cleanse nor purge removes the status for now. */
+  readonly resistsCleanse?: boolean;
 
   /** `damageRate` scales the damage of a ticking status (default 1). */
   applyState(card: FightingCard, damageRate?: number): StateResult;

@@ -33,7 +33,7 @@ import { DeathSkillHandler } from '../fight-simulator/death-skill-handler';
 import { ShieldResult } from '../cards/@types/action-result/shield-result';
 import { triggerReactiveSkills } from '../fight-simulator/reactive-skill-checker';
 import {
-  hitAlterationResults,
+  attackSideResults,
   skillResultsToSteps,
 } from '../fight-simulator/skill-results-to-steps';
 import { effectResultsToSteps } from '../fight-simulator/effect-results-to-steps';
@@ -45,6 +45,8 @@ import {
 import { BLEED_STACKS_APPLIED } from '../trigger/bleed-stacks-applied';
 import { TURN_START } from '../trigger/turn-start';
 import { ENEMY_ATTACK } from '../trigger/enemy-attack';
+import { POISON_APPLIED } from '../trigger/poison-applied';
+import { ENEMY_TURN_START } from '../trigger/enemy-turn-start';
 import { AFTER_ATTACK } from '../trigger/after-attack';
 import { ALLY_SKILL_USED } from '../trigger/ally-skill-used';
 import { SpecialStanceActionReport } from '../fight-simulator/@types/special-stance-report';
@@ -109,12 +111,14 @@ export class ActionStage {
     const steps: SplittedSteps = { actionSteps: [], statusChangeSteps: [] };
 
     cards.forEach((card) => {
+      card.beginTurn();
       steps.actionSteps.push(
         ...turnStartHealSteps(
           card,
           fightingContextOf(card, this.player1, this.player2).sourcePlayer,
         ),
       );
+      steps.actionSteps.push(...this.dispatchEnemyTurnStart(card));
       if (card.frozenLevel > 0 || card.isStunted) return;
 
       card.beginAction();
@@ -184,6 +188,22 @@ export class ActionStage {
     };
   }
 
+  /** Tells the opponents of the card its turn starts. */
+  private dispatchEnemyTurnStart(card: FightingCard): Step[] {
+    const { opponentPlayer } = fightingContextOf(
+      card,
+      this.player1,
+      this.player2,
+    );
+
+    return opponentPlayer.playableCards.flatMap((opponent) =>
+      this.launchOwnReactions(opponent, ENEMY_TURN_START, {
+        ...fightingContextOf(opponent, this.player1, this.player2),
+        startingEnemy: card,
+      }),
+    );
+  }
+
   /** Tells the teammates of the card it just used a skill. */
   private dispatchAllySkillUsed(card: FightingCard): Step[] {
     const team = this.player1.ownCard(card) ? this.player1 : this.player2;
@@ -232,9 +252,9 @@ export class ActionStage {
     };
 
     this.handleAttackResult(attackResults.results, report, card);
-    report.hitAlterationSteps = skillResultsToSteps(
+    report.sideSteps = skillResultsToSteps(
       card,
-      hitAlterationResults(attackResults),
+      attackSideResults(card, attackResults),
     );
 
     return report;
@@ -278,9 +298,9 @@ export class ActionStage {
       attackSkill.executions?.results ?? [],
       this.survivedReactor,
     );
-    result.hitAlterationSteps = skillResultsToSteps(
+    result.sideSteps = skillResultsToSteps(
       card,
-      hitAlterationResults(attackSkill),
+      attackSideResults(card, attackSkill),
     );
     this.attachStanceReports(card, attackSkill, result);
     result.endEventSteps = this.endEventSteps(card, attackSkill);
@@ -430,9 +450,9 @@ export class ActionStage {
       attackSkill.executions?.results ?? [],
       this.survivedReactor,
     );
-    reports[0].hitAlterationSteps = skillResultsToSteps(
+    reports[0].sideSteps = skillResultsToSteps(
       card,
-      hitAlterationResults(attackSkill),
+      attackSideResults(card, attackSkill),
     );
     this.attachStanceReports(card, attackSkill, reports[0]);
     reports[0].endEventSteps = this.endEventSteps(card, attackSkill);
@@ -652,7 +672,7 @@ export class ActionStage {
           acc.actionSteps.push(...report.detonationSteps);
           acc.actionSteps.push(...(report.executionSteps ?? []));
           acc.actionSteps.push(...report.concealmentEndedReports);
-          acc.actionSteps.push(...(report.hitAlterationSteps ?? []));
+          acc.actionSteps.push(...(report.sideSteps ?? []));
           acc.actionSteps.push(...(report.battlefieldSteps ?? []));
 
           if (report.buffReport) {
@@ -794,6 +814,7 @@ export class ActionStage {
     report.statusChanges.push(
       ...this.dispatchAttackEvents(attackResults, attackerCard),
       ...this.dispatchBleedStacksApplied(attackerCard),
+      ...this.dispatchPoisonApplied(attackResults, attackerCard),
     );
   }
 
@@ -845,6 +866,23 @@ export class ActionStage {
     return this.launchOwnReactions(
       attackerCard,
       `${BLEED_STACKS_APPLIED}:${attackerCard.bleedStacksApplied}`,
+      fightingContextOf(attackerCard, this.player1, this.player2),
+    );
+  }
+
+  /** Tells the attacker its attack left a poison on somebody. */
+  private dispatchPoisonApplied(
+    attackResults: AttackResult[],
+    attackerCard: FightingCard,
+  ): Step[] {
+    const poisoned = attackResults.some((result) =>
+      result.effects?.some((effect) => effect.type === 'poison'),
+    );
+    if (!poisoned || attackerCard.isDead()) return [];
+
+    return this.launchOwnReactions(
+      attackerCard,
+      POISON_APPLIED,
       fightingContextOf(attackerCard, this.player1, this.player2),
     );
   }

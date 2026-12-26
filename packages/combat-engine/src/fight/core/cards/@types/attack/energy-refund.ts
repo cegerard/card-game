@@ -1,3 +1,4 @@
+import type { DamageType } from '@card-game/shared-types';
 import { FightingCard } from '../../fighting-card';
 
 /**
@@ -25,10 +26,12 @@ export class EnergyRefund {
   public amountFor(
     source: FightingCard,
     target: FightingCard | undefined,
+    damageTypes: DamageType[],
   ): number {
     if (!target) return 0;
 
-    const margin = source.actualAccuracy - target.agilityAgainst(source);
+    const margin =
+      source.actualAccuracy - target.agilityAgainst(source, damageTypes);
 
     return margin > this.minAccuracyMargin ? this.amount : 0;
   }

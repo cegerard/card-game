@@ -29,14 +29,20 @@ describe('Dodge bonus denial', () => {
   it('lets a bleeding defender keep its agility bonus against anybody else', () => {
     const attacker = createFightingCard({ accuracy: 80 });
 
-    expect(evasiveDefender(true).dodge(attacker)).toBe(true);
+    expect(evasiveDefender(true).dodge(attacker, { damageTypes: [] })).toBe(
+      true,
+    );
   });
 
   it('denies the agility bonus of a bleeding defender', () => {
-    expect(evasiveDefender(true).dodge(tracker)).toBe(false);
+    expect(evasiveDefender(true).dodge(tracker, { damageTypes: [] })).toBe(
+      false,
+    );
   });
 
   it('leaves a defender that does not bleed untouched', () => {
-    expect(evasiveDefender(false).dodge(tracker)).toBe(true);
+    expect(evasiveDefender(false).dodge(tracker, { damageTypes: [] })).toBe(
+      true,
+    );
   });
 });

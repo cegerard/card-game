@@ -21,7 +21,7 @@ describe('FightingCard evasion stance', () => {
     });
     randomizer.setNextRandomValue(0.4);
 
-    expect(defender.dodge(attacker)).toBe(true);
+    expect(defender.dodge(attacker, { damageTypes: [] })).toBe(true);
   });
 
   it('falls back to the dodge roll when the evasion roll fails', () => {
@@ -32,17 +32,17 @@ describe('FightingCard evasion stance', () => {
     });
     randomizer.setNextRandomValue(0.6);
 
-    expect(defender.dodge(attacker)).toBe(false);
+    expect(defender.dodge(attacker, { damageTypes: [] })).toBe(false);
   });
 
   it('keeps its evasion when the stance is refreshed without one', () => {
     defender.activateStance({ name: 'mirage', duration: 2, evasionChance: 1 });
     defender.activateStance({ name: 'mirage', duration: 2 });
 
-    expect(defender.dodge(attacker)).toBe(true);
+    expect(defender.dodge(attacker, { damageTypes: [] })).toBe(true);
   });
 
   it('never evades without a stance granting it', () => {
-    expect(defender.dodge(attacker)).toBe(false);
+    expect(defender.dodge(attacker, { damageTypes: [] })).toBe(false);
   });
 });

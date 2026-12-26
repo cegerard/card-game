@@ -50,6 +50,7 @@ export function buildConditionalAttack(
           powerId: skillData.powerId,
           requiredStance: skillData.requiresStance,
           energyCost: skillData.energyCost,
+          poisonedTargetEnergy: skillData.poisonedTargetEnergy,
           splash: skillData.splash
             ? new Splash(
                 skillData.splash.name,
@@ -220,6 +221,7 @@ function buildConditionalAttackSkill(
         undefined,
         skillData.defensePenetration,
         skillData.weakPointPenetration,
+        skillData.accuracyRate,
       )
     : new SimpleAttack(
         skillData.name,
@@ -232,6 +234,8 @@ function buildConditionalAttackSkill(
           ? new BleedDetonation(skillData.bleedDetonation.ratePerStack)
           : undefined,
         skillData.weakPointPenetration,
+        undefined,
+        skillData.accuracyRate,
       );
 }
 

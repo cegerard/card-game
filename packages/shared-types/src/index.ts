@@ -86,6 +86,10 @@ export const SkillKind = {
   AURA: 'AURA',
   /** Passif : le porteur subit `1 + rate` fois les dégâts de `damageType` de chaque coup, tout le combat, sans jet de résistance. */
   INNATE_VULNERABILITY: 'INNATE_VULNERABILITY',
+  /** Passif : le porteur refuse les statuts de `statuses`, tout le combat. */
+  STATUS_IMMUNITY: 'STATUS_IMMUNITY',
+  /** Passif : Esquive +`rate` (part de la stat de base) contre une attaque dont tous les dégâts sont de `damageType`. */
+  DAMAGE_TYPE_AGILITY: 'DAMAGE_TYPE_AGILITY',
 } as const;
 export type SkillKind = (typeof SkillKind)[keyof typeof SkillKind];
 
@@ -195,6 +199,12 @@ export const TriggerEvent = {
   ALLY_SKILL_USED: 'ally-skill-used',
   /** Sur le lanceur d'un buff dont le porteur, un de ses alliés, a tué un ennemi pendant ce buff. */
   BUFFED_ALLY_KILL: 'buffed-ally-kill',
+  /** Sur l'attaquant dont l'attaque vient de poser ou de prolonger un poison ; ni une AFFLICTION ni une riposte ne comptent. */
+  POISON_APPLIED: 'poison-applied',
+  /** AFFLICTION uniquement : au début du tour de chaque ennemi, sauté ou non ; ne touche que cet ennemi, s'il est dans le ciblage. */
+  ENEMY_TURN_START: 'enemy-turn-start',
+  /** Sur la carte dont la transformation vient de prendre fin, à la fin de son tour ; les altérations liées à `transformation-ended-<id>` tombent ensuite. */
+  TRANSFORMATION_ENDED: 'transformation-ended',
 } as const;
 export type TriggerEvent = (typeof TriggerEvent)[keyof typeof TriggerEvent];
 
@@ -221,6 +231,8 @@ export const TargetingStrategy = {
   LOWEST_HEALTH_POINTS_ALLY: 'lowest-health-points-ally',
   /** Ennemi ciblable qui a le moins de PV (en valeur, pas en ratio). */
   LOWEST_HEALTH_ENEMY: 'lowest-health-enemy',
+  /** Ennemi ciblable auquel son poison doit encore infliger le plus de dégâts ; personne si aucun n'est empoisonné. */
+  MOST_POISONED_ENEMY: 'most-poisoned-enemy',
   /** Allié vivant à la plus forte Attaque au lancement (buffs compris), lanceur exclu. */
   STRONGEST_ALLY: 'strongest-ally',
   /** Spéciales uniquement : `targetCount` ennemis ciblables tirés au hasard à chaque lancer. */
@@ -301,6 +313,10 @@ export interface EffectConfig {
   stackMultiplier?: number;
   /** POISON à charges : se pose malgré une immunité aux dégâts sur la durée. */
   ignoresImmunity?: boolean;
+  /** POISON par niveau : tours de plus sur une cible déjà empoisonnée ; un poison de niveau supérieur ou égal reste en place et gagne ces tours. */
+  poisonedExtraTurns?: number;
+  /** POISON par niveau : chance (1 par défaut) qu'aucune purification ne le retire pendant `turns` tours de la cible. */
+  cleanseLock?: { turns: number; probability?: number };
   triggeredDebuff?: EffectTriggeredDebuff;
   terminationEvent?: string;
   probability?: number;
@@ -440,6 +456,8 @@ export interface AttackBonuses {
   concealedBonus?: DamageTypeBonus;
   /** Bonus contre une cible déjà gelée, sur tous les types de dégâts sans `damageType`. */
   frozenTargetBonus?: { damageType?: DamageType; multiplier: number };
+  /** Bonus contre une cible déjà empoisonnée, sur tous les types de dégâts sans `damageType`. */
+  poisonedTargetBonus?: { damageType?: DamageType; multiplier: number };
   /** Bonus tant qu'un champ de bataille de cet élément court (l'attaquant ou la cible s'y tient), sur tous les types sans `damageType`. */
   battlefieldBonus?: {
     element: Element;
@@ -517,6 +535,8 @@ export interface SimpleAttackSkill extends AttackBonuses {
   effects?: EffectConfig[];
   /** Altérations laissées sur le défenseur touché (coups esquivés exclus), sans ciblage propre. */
   hitAlterations?: Omit<StatAlteration, 'targetingStrategy' | 'condition'>[];
+  /** Buff que chaque coup touché ajoute à l'attaquant, jusqu'à `maxStacks` cumuls ; chaque coup touché relance la durée de tous. */
+  hitStreak?: { type: BuffType; rate: number; duration: number; maxStacks: number };
 }
 
 export interface MultipleAttackSkill extends AttackBonuses {
@@ -593,6 +613,8 @@ export interface OtherSkill {
   weakPointPenetration?: number;
   /** CONDITIONAL_ATTACK et SUPPORT : énergie dépensée seulement quand le skill touche ou aide quelqu'un ; en dessous, il ne part pas. */
   energyCost?: number;
+  /** CONDITIONAL_ATTACK : énergie gagnée quand elle touche une cible déjà empoisonnée avant l'attaque. */
+  poisonedTargetEnergy?: number;
   /** CONDITIONAL_ATTACK et CONCEALMENT : ne part jamais si le porteur a perdu des points de vie depuis le début de sa dernière action (bouclier et esquive exclus). */
   requiresUndamaged?: boolean;
   /** AFFLICTION : ne part jamais tant que le porteur n'a plus d'allié vivant. */
@@ -641,6 +663,8 @@ export interface OtherSkill {
   statusImmunity?: boolean;
   /** TRANSFORMATION : seul `activationEvent` la déclenche ; `activationCondition` ne réagit plus à la santé du porteur, elle conditionne l'événement. */
   eventOnly?: boolean;
+  /** TRANSFORMATION avec `eventOnly` : `activationEvent` ne la déclenche qu'à partir de ce tour du porteur, tours sautés compris ; une résurrection repart de zéro. */
+  activationTurn?: number;
   endCostRate?: number;
   /** TRANSFORMATION : postures ouvertes sur le porteur, chacune pour sa durée. */
   stanceActivations?: StanceActivation[];
@@ -648,6 +672,8 @@ export interface OtherSkill {
   criticalDamageRate?: number;
   /** TRANSFORMATION : porte chaque Poison à charges du terrain à `stacks` au moins et multiplie ses dégâts. */
   poisonSurge?: { stacks: number; damageMultiplier: number };
+  /** TRANSFORMATION : porte tous les poisons du terrain au niveau 3 (3 charges pour un Poison à charges) et relance leurs 5 tours ; un poison par niveau inflige au moins `rate` × l'Attaque du porteur. */
+  poisonPeak?: { rate: number };
   /** TRANSFORMATION : altère le champ de bataille à son déclenchement. */
   battlefield?: Battlefield;
   /** TRANSFORMATION avec `activationEvent: 'any-ally-health-below'` (requis) : seuil de santé de l'allié. */
@@ -660,16 +686,18 @@ export interface OtherSkill {
   whileShielded?: string;
   /** ALTERATION : `terminationEvent` ne la retire que sur un coup coûtant strictement plus que cette part de la santé max. */
   terminationDamageRate?: number;
-  /** ATTACKER_INSIGHT (requis) : part de la Précision de base gagnée contre un ennemi qui a déjà attaqué. */
+  /** ATTACKER_INSIGHT (requis) : part de la Précision de base gagnée contre un ennemi qui a déjà attaqué ; CONDITIONAL_ATTACK : part gagnée pour cette attaque seule (hors `splash`). */
   accuracyRate?: number;
   /** ATTACKER_INSIGHT (requis) : part de l'Esquive de base gagnée contre un ennemi qui a déjà attaqué. */
   agilityRate?: number;
-  /** INNATE_VULNERABILITY (requis) : type de dégâts que le porteur subit davantage. */
+  /** INNATE_VULNERABILITY (requis) : type de dégâts que le porteur subit davantage ; DAMAGE_TYPE_AGILITY (requis) : type qu'il esquive mieux. */
   damageType?: DamageType;
   /** AURA : part de leurs PV max que les voisins du porteur soignent au début de leur tour. */
   healRate?: number;
   /** AURA : part des dégâts de ces statuts (dégâts sur la durée) que les voisins du porteur ne subissent pas. */
   statusDamageReduction?: { rate: number; statuses: StateEffectType[] };
+  /** STATUS_IMMUNITY (requis) : statuts refusés. */
+  statuses?: StateEffectType[];
   /** ENERGY_GAIN (requis) : énergie gagnée à chaque déclenchement. */
   amount?: number;
   /** SUPPORT : bouclier de `rate` × la santé max du lanceur (ou de chaque cible selon `basis`), pour `duration` tours. */
