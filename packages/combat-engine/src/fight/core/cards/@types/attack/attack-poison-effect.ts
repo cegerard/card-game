@@ -55,7 +55,7 @@ export class PoisonAttackEffect implements AttackEffect {
       ? (this.options.poisonedExtraTurns ?? 0)
       : 0;
     if (defender.poisonLevel >= this.level) {
-      return defender.prolongPoison(extraTurns)
+      return defender.prolongPoison(extraTurns, () => this.rollCleanseLock())
         ? this.reportOn(defender)
         : undefined;
     }
@@ -72,7 +72,7 @@ export class PoisonAttackEffect implements AttackEffect {
     return this.reportOn(defender);
   }
 
-  /** Turns the poison laid resists a cleanse, 0 when the roll fails. */
+  /** Turns the poison laid or prolonged resists a cleanse, 0 when the roll fails. */
   private rollCleanseLock(): number {
     const lock = this.options.cleanseLock;
     if (!lock || failsChance(this.randomizer, lock.probability)) return 0;

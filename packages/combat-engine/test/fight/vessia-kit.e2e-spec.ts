@@ -53,13 +53,18 @@ const immune = foeWith({
   statuses: ['poison'],
 });
 
-const purifier = foeWith({
+const purification = {
   kind: 'SUPPORT',
   name: 'Purification',
   event: 'turn-start',
   targetingStrategy: 'self',
   purge: true,
-});
+};
+const purifier = foeWith(purification);
+// Purges itself from its sixth turn on, the one following the first special
+const latePurifier = foeWith(
+  ...[6, 7, 8].map((interval) => ({ ...purification, interval })),
+);
 
 const elusive = {
   ...foeWith({
@@ -217,6 +222,23 @@ describe('Vessia full kit', () => {
 
       expect(ofKind(steps, 'state_effect')).toEqual([]);
     });
+
+    // Her ultimate has just brought the poison of the bite to level 3
+    it.each([
+      [0.64, 2],
+      [0.65, 0],
+    ])(
+      '[VSS-SPE-4] rolls the lock on a poison it prolongs (%p)',
+      async (roll, ticks) => {
+        rolling(roll);
+        const steps = before(
+          await embrace(vessia, latePurifier),
+          'effect_cleansed',
+        );
+
+        expect(ofKind(steps, 'state_effect')).toHaveLength(ticks);
+      },
+    );
 
     // 25% of 50
     it('[VSS-SPE-5] slows the target by 25% for three turns', async () => {

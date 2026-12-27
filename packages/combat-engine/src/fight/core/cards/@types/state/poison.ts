@@ -7,6 +7,12 @@ export interface Poison extends CardState {
   readonly pendingDamage: number;
 
   /**
+   * Adds turns to the poison. A level poison then resists a cleanse for
+   * `lockedTurns` at least; a stacked one takes no lock.
+   */
+  prolong(turns: number, lockedTurns: number): void;
+
+  /**
    * Brings the poison to its highest level and restarts it for the turns of
    * that level. A level poison then deals `damage` per tick at least; a
    * stacked one keeps its own.

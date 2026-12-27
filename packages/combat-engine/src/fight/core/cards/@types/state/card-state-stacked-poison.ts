@@ -57,6 +57,10 @@ export class CardStateStackedPoison implements Poison {
     this.amplifier *= damageMultiplier;
   }
 
+  public prolong(turns: number): void {
+    this.remainingTurns += turns;
+  }
+
   public peak(): void {
     this.surge(PEAK_STACKS, 1);
     this.remainingTurns = poisonTurns(3);

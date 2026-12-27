@@ -480,13 +480,17 @@ export class FightingCard {
     return this.statuses.poison?.pendingDamage ?? 0;
   }
 
-  /** Adds turns to the running poison; false without one or when refused. */
-  public prolongPoison(turns: number): boolean {
+  /**
+   * Adds turns to the running poison; false without one or when refused.
+   * `rollCleanseLock` tells the turns it then resists a cleanse, and is only
+   * rolled once the poison is prolonged.
+   */
+  public prolongPoison(turns: number, rollCleanseLock: () => number): boolean {
     const { poison } = this.statuses;
     if (!poison || turns <= 0 || this.isDead()) return false;
     if (this.refusesStatus('poison') || this.resists()) return false;
 
-    poison.remainingTurns += turns;
+    poison.prolong(turns, rollCleanseLock());
     return true;
   }
 

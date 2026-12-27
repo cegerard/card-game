@@ -36,6 +36,11 @@ export class CardStatePoisoned implements Poison {
     return this.damageValue * this.remainingTurns;
   }
 
+  public prolong(turns: number, lockedTurns: number): void {
+    this.remainingTurns += turns;
+    this.lockedTurns = Math.max(this.lockedTurns, lockedTurns);
+  }
+
   public peak(damage: number): void {
     this.level = 3;
     this.remainingTurns = poisonTurns(3);
