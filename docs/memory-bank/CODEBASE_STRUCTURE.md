@@ -110,7 +110,7 @@ fight-simulator/
 ├── survived-reactions.ts # survivedReactions(), fightSurvivedReactor(): `survived` skills of a SURVIVE holder, shared by every attack path
 ├── hit-steps.ts # The steps of one hit, shared by ActionStage and skillResultsToSteps: damage line, defense layers, SURVIVE, executions
 ├── concealment-steps.ts, stance-steps.ts, execution-steps.ts, healing-tick-step.ts # Step helpers
-├── card-selectors/ # card-selector.ts, player-by-player.ts, speed-weighted-card-pool.ts
+├── card-selectors/ # card-selector.ts, player-by-player.ts, speed-weighted.ts
 └── @types/ # internal action/attack/special-stance reports; the step types and StepKind come from shared-types
 ```
 

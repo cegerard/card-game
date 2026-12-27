@@ -43,6 +43,7 @@ sequenceDiagram
 
 - **Factory**: `FIGHT_SIMULATOR_BUILDER` builds `Fight` with its dependencies. `buildTargetingStrategy()`, `buildDodgeStrategy()`, `buildTriggerStrategy()` map DTO enums to domain objects.
 - **Strategy**: card selectors (`PlayerByPlayer`, `SpeedWeighted`), targeting strategies, dodge behaviors.
+- **Speed-weighted order** (`SpeedWeightedCardSelector`): every living card fills a gauge at its `actualSpeed` (floor 1), the first full one plays and restarts from empty. Speed is read at each turn, so a buff or debuff counts at once, in proportion. A card enters with a random gauge, at the first turn as after a revival; nothing else is drawn.
 - **Observer**: `CardDeathSubscriber`; `DeathSkillHandler` implements it (see Death cascade).
 - **Value objects**: immutable attack effects, buffs, debuffs, damage compositions.
 - **Rich domain model**: `FightingCard` owns stats, behaviors, element and every state mutation (shield, stance, concealment, protection, marks, bleed…), the larger ones delegated to parts it holds: `CardStatuses`, `CardAlterations`, `Stances`, `ElementalMarks`, `ShieldSlot`, `CardBoundPassives`. A hit runs through `damageLayers` (amplifiers → reduction → sharing → shield), then SURVIVE.

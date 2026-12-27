@@ -102,7 +102,7 @@ Simulates a complete battle between two players.
 **`cardSelectorStrategy`** values:
 
 - `player-by-player` — cards alternate between the two players
-- `speed-weighted` — cards act based on speed stat probability
+- `speed-weighted` — each card fills a gauge at its current speed, the first full one plays: twice the speed, twice the turns
 
 **`FightingCardDto`**
 

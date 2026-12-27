@@ -334,7 +334,7 @@ Simulates a turn-based card battle between two players.
 
 ### CardSelectorStrategy and DodgeStrategy
 
-- Card selector: `player-by-player` (players alternate) or `speed-weighted` (speed-weighted draw)
+- Card selector: `player-by-player` (players alternate) or `speed-weighted` (turns in proportion to speed: ARCHITECTURE, Speed-weighted order)
 - Dodge: `simple-dodge` (agility) or `random-dodge` (random chance)
 
 ### TargetingStrategy

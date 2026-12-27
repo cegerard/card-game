@@ -1,5 +1,5 @@
 import { Player } from '../../../player';
-import { SpeedWeightedCardSelector } from '../speed-weighted-card-pool';
+import { SpeedWeightedCardSelector } from '../speed-weighted';
 import { MathRandomizer } from '../../../../tools/math-randomizer';
 import { createFightingCard } from '../../../../../../test/helpers/fighting-card';
 
@@ -17,7 +17,7 @@ describe('SpeedWeightedCardSelector', () => {
     return occurrences;
   };
 
-  test('Card with higher speed should be more represented in the card pool', () => {
+  test('Card with higher speed should be more represented in the turn order', () => {
     const player1 = new Player('Player 1', [
       createFightingCard({ name: '10', speed: 10 }),
       createFightingCard({ name: '11', speed: 11 }),
@@ -38,7 +38,7 @@ describe('SpeedWeightedCardSelector', () => {
     expect(occurrences['20']).toBeGreaterThan(occurrences['12']);
   });
 
-  test('Card with lower speed should be less represented in the card pool', () => {
+  test('Card with lower speed should be less represented in the turn order', () => {
     const player1 = new Player('Player 1', [
       createFightingCard({ name: '10', speed: 10 }),
       createFightingCard({ name: '11', speed: 11 }),
@@ -60,7 +60,7 @@ describe('SpeedWeightedCardSelector', () => {
     expect(occurrences['5'] * 2).toBeLessThan(occurrences['12']);
   });
 
-  test('Cards with the same speed should be represented equally in the card pool', () => {
+  test('Cards with the same speed should be represented equally in the turn order', () => {
     const player1 = new Player('Player 1', [
       createFightingCard({ name: '1', speed: 10 }),
       createFightingCard({ name: '2', speed: 10 }),
