@@ -4,7 +4,7 @@ import { Fight } from '../fight-simulator/fight';
 import { DamageComposition } from '../cards/@types/damage/damage-composition';
 import { Player } from '../player';
 import { createFightingCard } from '../../../../test/helpers/fighting-card';
-import { SpeedWeightedCardSelector } from '../fight-simulator/card-selectors/speed-weighted-card-pool';
+import { SpeedWeightedCardSelector } from '../fight-simulator/card-selectors/speed-weighted';
 import { MathRandomizer } from '../../tools/math-randomizer';
 
 describe('with only two cards each', () => {

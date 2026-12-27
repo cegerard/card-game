@@ -1,7 +1,7 @@
 import { CardSelectorStrategy } from '@card-game/shared-types';
 import { CardSelector } from '../core/fight-simulator/card-selectors/card-selector';
 import { PlayerByPlayerCardSelector } from '../core/fight-simulator/card-selectors/player-by-player';
-import { SpeedWeightedCardSelector } from '../core/fight-simulator/card-selectors/speed-weighted-card-pool';
+import { SpeedWeightedCardSelector } from '../core/fight-simulator/card-selectors/speed-weighted';
 import { Player } from '../core/player';
 import { Randomizer } from '../core/randomizer';
 
