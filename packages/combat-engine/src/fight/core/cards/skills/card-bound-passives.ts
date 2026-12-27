@@ -4,9 +4,11 @@ import { InnateVulnerabilitySkill } from './innate-vulnerability';
 import { BleedEmpowermentSkill } from './bleed-empowerment';
 import { BleedStackScalingSkill } from './bleed-stack-scaling';
 import { DamageReductionSkill } from './damage-reduction';
+import { DamageTypeAgilitySkill } from './damage-type-agility';
 import { DodgeBonusDenialSkill } from './dodge-bonus-denial';
 import { LowHealthTargetBonusSkill } from './low-health-target-bonus';
 import { PoisonedEnemyAgilitySkill } from './poisoned-enemy-agility';
+import { StatusImmunitySkill } from './status-immunity';
 import { SurviveSkill } from './survive';
 
 /**
@@ -24,4 +26,6 @@ export type CardBoundPassives = {
   attackerInsight?: AttackerInsightSkill;
   aura?: AuraSkill;
   innateVulnerability?: InnateVulnerabilitySkill;
+  statusImmunity?: StatusImmunitySkill;
+  damageTypeAgility?: DamageTypeAgilitySkill;
 };

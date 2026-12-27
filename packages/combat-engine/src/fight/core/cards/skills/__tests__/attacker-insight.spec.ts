@@ -32,7 +32,7 @@ describe('AttackerInsightSkill', () => {
   it('raises the agility against an enemy that attacked', () => {
     enemy.recordAttack();
 
-    expect(owner.agilityAgainst(enemy)).toBe(77);
+    expect(owner.agilityAgainst(enemy, [])).toBe(77);
   });
 
   it('rejects a negative rate', () => {

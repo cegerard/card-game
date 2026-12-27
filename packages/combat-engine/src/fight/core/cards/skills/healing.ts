@@ -29,6 +29,7 @@ export class Healing implements Skill {
     activationLimit?: number,
     endEvent?: string,
     healBasis?: RateBasis,
+    public readonly requiredStance?: string,
   ) {
     this.name = name;
     this.effectRate = effectRate;

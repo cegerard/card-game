@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { SkillKind } from '@card-game/shared-types';
+import { SkillKind, TriggerEvent } from '@card-game/shared-types';
 import { OtherSkillDto } from './dto/fight-data.dto';
 
 /**
@@ -13,10 +13,12 @@ const RESERVED_FIELDS = {
   basis: [SkillKind.BLEED_EMPOWERMENT, SkillKind.REAL_DAMAGE],
   stanceActivations: [SkillKind.TRANSFORMATION],
   poisonSurge: [SkillKind.TRANSFORMATION],
+  poisonPeak: [SkillKind.TRANSFORMATION],
   criticalDamageRate: [SkillKind.TRANSFORMATION],
   battlefield: [SkillKind.TRANSFORMATION],
   activationEventThreshold: [SkillKind.TRANSFORMATION],
   eventOnly: [SkillKind.TRANSFORMATION],
+  activationTurn: [SkillKind.TRANSFORMATION],
   perLivingAlly: [SkillKind.ALTERATION],
   whileHealthBelow: [SkillKind.ALTERATION],
   whileShielded: [SkillKind.ALTERATION],
@@ -25,11 +27,12 @@ const RESERVED_FIELDS = {
   cleanse: [SkillKind.SUPPORT],
   purge: [SkillKind.SUPPORT],
   alterations: [SkillKind.SUPPORT],
-  accuracyRate: [SkillKind.ATTACKER_INSIGHT],
+  accuracyRate: [SkillKind.ATTACKER_INSIGHT, SkillKind.CONDITIONAL_ATTACK],
   agilityRate: [SkillKind.ATTACKER_INSIGHT],
   healRate: [SkillKind.AURA],
   statusDamageReduction: [SkillKind.AURA],
-  damageType: [SkillKind.INNATE_VULNERABILITY],
+  damageType: [SkillKind.INNATE_VULNERABILITY, SkillKind.DAMAGE_TYPE_AGILITY],
+  statuses: [SkillKind.STATUS_IMMUNITY],
   amount: [SkillKind.ENERGY_GAIN],
   hitAlterations: [SkillKind.CONDITIONAL_ATTACK],
   endsStance: [SkillKind.CONDITIONAL_ATTACK],
@@ -43,6 +46,7 @@ const RESERVED_FIELDS = {
     SkillKind.AFFLICTION,
   ],
   requiresAlly: [SkillKind.AFFLICTION],
+  poisonedTargetEnergy: [SkillKind.CONDITIONAL_ATTACK],
   energyCost: [SkillKind.CONDITIONAL_ATTACK, SkillKind.SUPPORT],
   rampingChance: [SkillKind.STANCE],
 } as const satisfies Partial<Record<keyof OtherSkillDto, readonly SkillKind[]>>;
@@ -65,9 +69,23 @@ export type OtherSkillOf<K extends SkillKind> = Omit<
   'kind' | Exclude<ReservedField, FieldsReservedTo<K>>
 > & { kind: K };
 
-/** Refuses a skill carrying a field reserved to other kinds. */
+/**
+ * Refuses a skill carrying a field reserved to other kinds, or waiting for the
+ * event only an affliction restricts to the enemy that fired it.
+ */
 export function rejectMisplacedFields(others: OtherSkillDto[]): void {
   for (const skill of others) {
+    const { event, activationEvent, replacementEvent } = skill;
+    if (
+      skill.kind !== SkillKind.AFFLICTION &&
+      [event, activationEvent, replacementEvent].includes(
+        TriggerEvent.ENEMY_TURN_START,
+      )
+    ) {
+      throw new BadRequestException(
+        `${skill.kind} skill cannot use the ${TriggerEvent.ENEMY_TURN_START} event`,
+      );
+    }
     const misplaced = (
       Object.entries(RESERVED_FIELDS) as [ReservedField, readonly SkillKind[]][]
     )

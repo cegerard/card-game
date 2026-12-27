@@ -8,6 +8,7 @@ import { CardStateEntangled } from './card-state-entangled';
 import { CardStateFrozen } from './card-state-frozen';
 import { CardStateStackedPoison } from './card-state-stacked-poison';
 import { CardStateStunted } from './card-state-stunted';
+import { Poison } from './poison';
 import { Randomizer } from '../../../randomizer';
 
 // The orders below are part of the fight report: the step order of the
@@ -89,6 +90,10 @@ export class CardStatuses {
     return bleeding instanceof CardStateBleeding ? bleeding : undefined;
   }
 
+  public get poison(): Poison | undefined {
+    return this.states.get('poison') as Poison | undefined;
+  }
+
   public get stackedPoison(): CardStateStackedPoison | undefined {
     const poison = this.states.get('poison');
     return poison instanceof CardStateStackedPoison ? poison : undefined;
@@ -130,9 +135,16 @@ export class CardStatuses {
     return results.filter((result) => result !== undefined);
   }
 
+  /** The statuses a cleanse can take away, in `CLEANSE_ORDER`. */
+  private get cleansable(): StateEffectType[] {
+    return CLEANSE_ORDER.filter(
+      (type) => this.has(type) && !this.states.get(type).resistsCleanse,
+    );
+  }
+
   /** Removes one status picked at random; returns its type. */
   public cleanseRandom(randomizer: Randomizer): StateEffectType | undefined {
-    const present = CLEANSE_ORDER.filter((type) => this.has(type));
+    const present = this.cleansable;
     if (present.length === 0) return undefined;
 
     const type = present[Math.floor(randomizer.random() * present.length)];
@@ -140,9 +152,9 @@ export class CardStatuses {
     return type;
   }
 
-  /** Removes every status; returns their types. */
+  /** Removes every status a cleanse can take away; returns their types. */
   public cleanseAll(): StateEffectType[] {
-    const present = CLEANSE_ORDER.filter((type) => this.has(type));
+    const present = this.cleansable;
     present.forEach((type) => this.states.delete(type));
 
     return present;

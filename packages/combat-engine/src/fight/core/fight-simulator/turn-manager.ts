@@ -12,6 +12,7 @@ import { healingTickStep } from './healing-tick-step';
 import { fightSurvivedReactor, SurvivedReactor } from './survived-reactions';
 import { triggerReactiveSkills } from './reactive-skill-checker';
 import { concealmentEndedReport } from './concealment-steps';
+import { TRANSFORMATION_ENDED } from '../trigger/transformation-ended';
 import { stanceEndedReport } from './stance-steps';
 import { effectResultsToSteps } from './effect-results-to-steps';
 
@@ -83,6 +84,7 @@ export class TurnManager {
           healthCost: endedTransformation.healthCost,
           remainingHealth: card.actualHealth,
         });
+        this.processTransformationEnd(card, steps);
       }
       const freedAlly = card.decreaseProtectionDuration();
       if (freedAlly) {
@@ -115,7 +117,7 @@ export class TurnManager {
       if (expiredConcealment) {
         steps.push(concealmentEndedReport(card, expiredConcealment, 'expired'));
       }
-      this.processCardSkill(card, steps);
+      this.processCardSkill(card, 'turn-end', steps);
       // Regeneration runs before the status ticks: the card mends itself, then
       // the poison bites into what is left.
       this.processCardRegeneration(card, steps);
@@ -129,9 +131,20 @@ export class TurnManager {
     return steps;
   }
 
-  private processCardSkill(card: FightingCard, steps: Step[]) {
+  /** Its last skills first, then what was bound to it falls. */
+  private processTransformationEnd(card: FightingCard, steps: Step[]) {
+    this.processCardSkill(card, TRANSFORMATION_ENDED, steps);
+    steps.push(
+      ...this.endEventProcessor.processEndEvent(
+        `${TRANSFORMATION_ENDED}-${card.id}`,
+        card.identityInfo,
+      ),
+    );
+  }
+
+  private processCardSkill(card: FightingCard, event: string, steps: Step[]) {
     const appliedSkills = card.launchSkills(
-      'turn-end',
+      event,
       fightingContextOf(card, this.player1, this.player2),
     );
     steps.push(

@@ -83,6 +83,16 @@ export class CardAlterations {
     return debuff;
   }
 
+  public restartPile(
+    polarity: Polarity,
+    stackId: string,
+    duration: number,
+  ): void {
+    this.of(polarity)
+      .filter((a) => a.stackId === stackId)
+      .forEach((a) => (a.duration = duration));
+  }
+
   /** Points of that stat the alterations of that polarity add up to now. */
   public total(polarity: Polarity, type: BuffType): number {
     return this.of(polarity)

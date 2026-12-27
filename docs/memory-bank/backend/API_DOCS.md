@@ -103,9 +103,11 @@ Simulates a turn-based card battle between two players.
   targetingStrategy: TargetingStrategy,
   effects?: EffectDto[],
   hitAlterations?: ..., // Same as OtherSkillDto.hitAlterations
+  hitStreak?: { type: BuffType, rate, duration, maxStacks }, // rate > 0, integers >= 1: ARCHITECTURE (Hit streak)
   bleedStackBonus?: ..., concealedBonus?: ..., // Same as SpecialDto
   // Any attack (simple, multiple, special): x multiplier, every type unless damageType
   frozenTargetBonus?: { multiplier: number, damageType?: ... }, // against an already frozen defender
+  poisonedTargetBonus?: { multiplier: number, damageType?: ... }, // against an already poisoned defender
   battlefieldBonus?: { element: Element, multiplier: number, damageType?: ... } // while the attacker or the defender stands in a battlefield of that element
 }
 ```
@@ -173,6 +175,8 @@ Simulates a turn-based card battle between two players.
   criticalDamageRate?: number, // TRANSFORMATION only: critical multiplier x (1 + rate) while it runs
   activationEvent?: TriggerEvent, // DORMANT (above); TRANSFORMATION: an event setting it off too, still once
   eventOnly?: boolean, // TRANSFORMATION with activationEvent only: the event alone sets it off, activationCondition then gates it on the owner health
+  activationTurn?: number, // TRANSFORMATION with eventOnly only, integer >= 1: first turn of its owner the event sets it off
+  poisonPeak?: { rate: number }, // TRANSFORMATION only, rate > 0: ARCHITECTURE (Poison peak), `status_change: poison` per card
   poisonSurge?: { stacks: number, damageMultiplier: number }, // TRANSFORMATION only: surges every living stacked poison (ARCHITECTURE), `status_change: poison` per card
   battlefield?: BattlefieldDto, // TRANSFORMATION only: laid when it starts
   activationEventThreshold?: number, // TRANSFORMATION, required with activationEvent any-ally-health-below: the ally health ratio
@@ -180,8 +184,9 @@ Simulates a turn-based card battle between two players.
   whileHealthBelow?: number, // ALTERATION only (not with perLivingAlly): counts only while the bearer health ratio is under it
   whileShielded?: string, // ALTERATION only (not with the other live rates): counts only while the bearer holds the shield of the SHIELD skill of that name
   terminationDamageRate?: number, // ALTERATION only, in ]0, 1]: `terminationEvent` ends it only on a hit costing more than that share of max health
-  accuracyRate?: number, agilityRate?: number, // ATTACKER_INSIGHT (required, >= 0)
-  damageType?: DamageType, // INNATE_VULNERABILITY (required): the type its owner takes `1 + rate` times
+  accuracyRate?: number, agilityRate?: number, // ATTACKER_INSIGHT (required, >= 0); accuracyRate on CONDITIONAL_ATTACK too: ARCHITECTURE (Accuracy of one attack)
+  damageType?: DamageType, // INNATE_VULNERABILITY (required): the type its owner takes `1 + rate` times; DAMAGE_TYPE_AGILITY (required): the type it dodges better
+  statuses?: StateEffectType[], // STATUS_IMMUNITY (required, min 1): statuses its owner refuses
   healRate?: number, statusDamageReduction?: { rate, statuses: StateEffectType[] }, // AURA, one at least: ARCHITECTURE (Aura); rate in ]0, 1]
   amount?: number, // ENERGY_GAIN (required, integer >= 1)
   shield?: { rate, duration, basis? }, cleanse?: number, purge?: boolean, alterations?: { type, rate, duration, polarity }[], // SUPPORT only: shield of rate × caster max health (basis `caster-max-health`, default) or the target one (`target-max-health`), statuses removed at random, or every status and debuff (purge, not with cleanse), alterations — on each target
@@ -196,6 +201,7 @@ Simulates a turn-based card battle between two players.
   weakPointPenetration?: number, // CONDITIONAL_ATTACK only, in [0, 1]: replaces defensePenetration against a defender carrying a weak point
   defensePenetration?: number, // In [0, 1] (400 outside), default 0: ARCHITECTURE (Defense penetration)
   energyCost?: number, // CONDITIONAL_ATTACK and SUPPORT, integer >= 1: nothing fires below that special energy, spent only when it strikes or helps somebody
+  poisonedTargetEnergy?: number, // CONDITIONAL_ATTACK only, integer >= 1: ARCHITECTURE (Energy cost)
   endsStance?: boolean, // CONDITIONAL_ATTACK with `requiresStance` only (400 otherwise): ARCHITECTURE (Stance on fire)
   requiresUndamaged?: boolean, // CONDITIONAL_ATTACK and CONCEALMENT only: ARCHITECTURE (Undamaged since last action); with `interval`, both must hold
   hitAlterations?: { // CONDITIONAL_ATTACK (and SimpleAttackDto): see ARCHITECTURE (Attack Add-ons)
@@ -236,6 +242,7 @@ Simulates a turn-based card battle between two players.
   stacks?: number, // MARK, BLEED and stacked POISON: stacks applied per trigger (default 1)
   stackMultiplier?: number, // Stacked POISON (required, > 0): the tick is multiplied by it at each stack (2: 3%, 6%, 12%)
   ignoresImmunity?: boolean, // Stacked POISON: laid through a damage-over-time immunity (resistance still rolls)
+  poisonedExtraTurns?: number, cleanseLock?: { turns: number, probability?: number }, // Level POISON only (400 elsewhere), integers >= 1: ARCHITECTURE (Level poison options)
   probability?: number, // 0-1 chance to apply effect on hit; omit for guaranteed application
   triggeredDebuff?: { // Optional debuff applied on effect hit (not on STUNT and the control effects)
     debuffType: BuffType,
@@ -321,7 +328,7 @@ Simulates a turn-based card battle between two players.
 | `revived` | `name`, `source`, `card`, `remainingHealth` | A dead ally comes back |
 | `attack_empowered` | `name`, `source`, `cards` | Legacy or EMPOWERMENT: their next attack is empowered |
 | `damage_shared` | `name`, `card`, `shares: { card, damage, remainingHealth }[]` | After the hit, the share each partner carried |
-| `energy_gained` | `name`, `card`, `amount`, `energy` | ENERGY_GAIN (absent on a full gauge) |
+| `energy_gained` | `name`, `card`, `amount`, `energy` | ENERGY_GAIN, or an attack `poisonedTargetEnergy` (absent on a full gauge) |
 | `effect_cleansed` | `name`, `source`, `card`, `effectType` | SUPPORT removed a status |
 | `action_failed` | `card`, `cause: entangle` | Instead of the action an entanglement made fail |
 | `energy_drained` | `card`, `amount`, `energy` | ENERGY_DRAIN (absent on an empty gauge) |
@@ -349,6 +356,7 @@ Simulates a turn-based card battle between two players.
 - `lowest-health-ally`: like `most-wounded-ally` without threshold: nobody only when the caster stands alone
 - `lowest-health-points-ally` / `strongest-ally`: like `fastest-ally`, on the fewest health points / the highest attack at launch
 - `lowest-health-enemy`: the targetable enemy with the fewest health points, ties in deck order
+- `most-poisoned-enemy`: the targetable enemy whose poison still has the most damage to deal (tick × remaining turns), ties in deck order; nobody without a poison
 - `random-enemies`: specials only (400 elsewhere, and `targetCount` without it), `targetCount` targetable enemies drawn per launch, in deck order
 - `special-targets`: in the `shieldApplication` of a HEALING special only (400 elsewhere), the healed targets
 - `most-wounded-ally`: the caster's ally in the worst shape below `activationCondition.threshold` (required, never a `targetCardId`), on the live board; caster and dead excluded, nobody when every ally is above, ties in deck order
@@ -366,6 +374,8 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 - `damage-taken`: every landed hit on the monitored card; `dodge`: every dodge of it, evasion and decoys included
 - `bleed-stacks-applied`: once per fight per skill, when the stacks the owner **laid** reach `stackThreshold`
 - `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `ally-skill-used` (allies of a card whose action is not its plain attack)
+- `poison-applied`: on the attacker, after an attack that laid or prolonged a poison; `enemy-turn-start`: AFFLICTION only (400 elsewhere), on that enemy alone
+- `transformation-ended`: on the card whose transformation just ran out; `terminationEvent: "transformation-ended-<id>"` ends an alteration right after
 - `buffed-ally-kill`: on the caster of a buff, skill or special laid, whose bearer (an ally) killed an enemy while carrying it
 
 ### SpecialKind
@@ -376,7 +386,7 @@ Mechanics and ordering: see [ARCHITECTURE.md](ARCHITECTURE.md) (Skills and Event
 
 ### SkillKind
 
-Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *Passive* kinds take no `event` and no `targetingStrategy`, emit no step and stay on the card (ARCHITECTURE, Card-bound passives): `SURVIVE` (`name` only), `DAMAGE_REDUCTION`, `DODGE_BONUS_DENIAL`, `BLEED_STACK_SCALING`, `BLEED_EMPOWERMENT` (`requiresStance`, `rate`), `LOW_HEALTH_TARGET_BONUS` (`rate` > 0, `activationCondition.threshold`), `POISONED_ENEMY_AGILITY` (`rate`, `maxRate` > 0), `ATTACKER_INSIGHT`, `AURA`, `INNATE_VULNERABILITY` (`damageType`, `rate` > 0).
+Required fields below, the others in OtherSkillDto; mechanics in ARCHITECTURE. *Passive* kinds take no `event` and no `targetingStrategy`, emit no step and stay on the card (ARCHITECTURE, Card-bound passives): `SURVIVE` (`name` only), `DAMAGE_REDUCTION`, `DODGE_BONUS_DENIAL`, `BLEED_STACK_SCALING`, `BLEED_EMPOWERMENT` (`requiresStance`, `rate`), `LOW_HEALTH_TARGET_BONUS` (`rate` > 0, `activationCondition.threshold`), `POISONED_ENEMY_AGILITY` (`rate`, `maxRate` > 0), `ATTACKER_INSIGHT`, `AURA`, `INNATE_VULNERABILITY` (`damageType`, `rate` > 0), `STATUS_IMMUNITY` (`statuses`), `DAMAGE_TYPE_AGILITY` (`damageType`, `rate` > 0).
 
 - `HEALING`: optional `healBasis`, `activationLimit`, `endEvent`
 - `BUFF`: `buffType`, `duration` (0 = permanent or event-bound)

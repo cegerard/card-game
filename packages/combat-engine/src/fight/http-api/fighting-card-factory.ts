@@ -21,6 +21,8 @@ import {
   buildAttackerInsight,
   buildAura,
   buildInnateVulnerability,
+  buildStatusImmunity,
+  buildDamageTypeAgility,
   buildSurviveSkill,
 } from './card-bound-skill-factory';
 
@@ -35,6 +37,8 @@ const CARD_BOUND_SKILL_KINDS: readonly SkillKind[] = [
   SkillKind.ATTACKER_INSIGHT,
   SkillKind.AURA,
   SkillKind.INNATE_VULNERABILITY,
+  SkillKind.STATUS_IMMUNITY,
+  SkillKind.DAMAGE_TYPE_AGILITY,
 ];
 
 export function buildFightingCard(
@@ -64,6 +68,8 @@ export function buildFightingCard(
   const attackerInsight = buildAttackerInsight(others);
   const aura = buildAura(others);
   const innateVulnerability = buildInnateVulnerability(others);
+  const statusImmunity = buildStatusImmunity(others);
+  const damageTypeAgility = buildDamageTypeAgility(others);
 
   // The CARD_BOUND_SKILL_KINDS carry no trigger and no
   // targeting: they live on the card itself and are consulted when a hit is
@@ -108,6 +114,8 @@ export function buildFightingCard(
       attackerInsight,
       aura,
       innateVulnerability,
+      statusImmunity,
+      damageTypeAgility,
     },
     {
       dodge: buildDodgeStrategy(cardData.behaviors.dodge, randomizer),

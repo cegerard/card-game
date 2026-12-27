@@ -229,6 +229,20 @@ export class WeakPointDto implements WeakPoint {
   exploitEffect?: ExploitEffectDto;
 }
 
+class CleanseLockDto {
+  // Turns of the bearer during which nothing cleanses the poison
+  @IsInt()
+  @Min(1)
+  turns: number;
+
+  // Omitted, the lock always holds
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  probability?: number;
+}
+
 class DetonationDto {
   @IsString()
   @IsNotEmpty()
@@ -306,6 +320,18 @@ export class EffectDto implements EffectConfig {
   @IsBoolean()
   ignoresImmunity?: boolean;
 
+  // Level POISON only: extra turns on a target already poisoned
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  poisonedExtraTurns?: number;
+
+  // Level POISON only: chance no cleanse removes it at first
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => CleanseLockDto)
+  cleanseLock?: CleanseLockDto;
+
   @IsOptional()
   @IsNumber()
   @Min(1)
@@ -362,6 +388,23 @@ export class HitAlterationDto {
   @IsString()
   @IsNotEmpty()
   terminationEvent?: string;
+}
+
+export class HitStreakDto {
+  @IsEnum(BuffType)
+  type: BuffType;
+
+  @IsNumber()
+  @IsPositive()
+  rate: number;
+
+  @IsInt()
+  @Min(1)
+  duration: number;
+
+  @IsInt()
+  @Min(1)
+  maxStacks: number;
 }
 
 // The share of a stat a living ally of the bearer is worth, up to maxRate
@@ -759,8 +802,8 @@ export class DamageTypeBonusDto implements DamageTypeBonus {
   multiplier: number;
 }
 
-// Boosts every damage type, or only `damageType`, against a frozen defender
-export class FrozenTargetBonusDto {
+// Boosts every damage type, or only `damageType`, against a defender already under a status
+export class TargetStatusBonusDto {
   @IsOptional()
   @IsEnum(DamageType)
   damageType?: DamageType;
@@ -771,7 +814,7 @@ export class FrozenTargetBonusDto {
 }
 
 // Boosts every damage type, or only `damageType`, while a battlefield of that element runs
-export class BattlefieldBonusDto extends FrozenTargetBonusDto {
+export class BattlefieldBonusDto extends TargetStatusBonusDto {
   @IsEnum(Element)
   element: Element;
 }
@@ -798,8 +841,13 @@ class AttackBonusesDto implements AttackBonuses {
 
   @IsOptional()
   @ValidateNested()
-  @Type(/* istanbul ignore next */ () => FrozenTargetBonusDto)
-  frozenTargetBonus?: FrozenTargetBonusDto;
+  @Type(/* istanbul ignore next */ () => TargetStatusBonusDto)
+  frozenTargetBonus?: TargetStatusBonusDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => TargetStatusBonusDto)
+  poisonedTargetBonus?: TargetStatusBonusDto;
 
   @IsOptional()
   @ValidateNested()
@@ -837,6 +885,13 @@ class StanceActivationDto implements StanceActivation {
 }
 
 // Raises every stacked poison to `stacks` at least and multiplies its damage
+export class PoisonPeakDto {
+  // Share of its owner attack a level poison deals at least once raised
+  @IsNumber()
+  @IsPositive()
+  rate: number;
+}
+
 export class PoisonSurgeDto {
   @IsInt()
   @Min(1)
@@ -1042,6 +1097,12 @@ class SimpleAttackDto extends AttackBonusesDto implements SimpleAttackSkill {
   @ValidateNested({ each: true })
   @Type(/* istanbul ignore next */ () => HitAlterationDto)
   hitAlterations?: HitAlterationDto[];
+
+  // Buff each landed hit adds to the attacker, restarting the whole pile
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => HitStreakDto)
+  hitStreak?: HitStreakDto;
 }
 
 class MultipleAttackDto
@@ -1129,6 +1190,7 @@ export class OtherSkillDto implements OtherSkill {
       o.kind === SkillKind.REAL_DAMAGE ||
       o.kind === SkillKind.WEAK_POINT_LEGACY ||
       o.kind === SkillKind.INNATE_VULNERABILITY ||
+      o.kind === SkillKind.DAMAGE_TYPE_AGILITY ||
       o.kind === SkillKind.EMPOWERMENT,
   )
   @IsDefined()
@@ -1180,6 +1242,8 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.ATTACKER_INSIGHT &&
       o.kind !== SkillKind.AURA &&
       o.kind !== SkillKind.INNATE_VULNERABILITY &&
+      o.kind !== SkillKind.STATUS_IMMUNITY &&
+      o.kind !== SkillKind.DAMAGE_TYPE_AGILITY &&
       o.kind !== SkillKind.SPECIAL_ECHO &&
       o.kind !== SkillKind.ANALYSIS &&
       o.kind !== SkillKind.AFTERSHOCK &&
@@ -1232,7 +1296,9 @@ export class OtherSkillDto implements OtherSkill {
       o.kind !== SkillKind.POISONED_ENEMY_AGILITY &&
       o.kind !== SkillKind.ATTACKER_INSIGHT &&
       o.kind !== SkillKind.AURA &&
-      o.kind !== SkillKind.INNATE_VULNERABILITY,
+      o.kind !== SkillKind.INNATE_VULNERABILITY &&
+      o.kind !== SkillKind.STATUS_IMMUNITY &&
+      o.kind !== SkillKind.DAMAGE_TYPE_AGILITY,
   )
   @IsDefined()
   @IsEnum(TriggerEvent)
@@ -1322,6 +1388,12 @@ export class OtherSkillDto implements OtherSkill {
   @IsBoolean()
   eventOnly?: boolean;
 
+  // TRANSFORMATION with eventOnly: first turn of its owner activationEvent sets it off
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  activationTurn?: number;
+
   @IsOptional()
   @IsNumber()
   @IsPositive()
@@ -1373,8 +1445,12 @@ export class OtherSkillDto implements OtherSkill {
   @IsNotEmpty()
   whileShielded?: string;
 
-  // ATTACKER_INSIGHT (required): shares of base accuracy and agility gained against an enemy that already attacked
-  @ValidateIf((o) => o.kind === SkillKind.ATTACKER_INSIGHT)
+  // ATTACKER_INSIGHT (required): shares of base accuracy and agility gained against an enemy that already attacked;
+  // CONDITIONAL_ATTACK: the accuracy alone, for this attack
+  @ValidateIf(
+    (o) =>
+      o.kind === SkillKind.ATTACKER_INSIGHT || o.accuracyRate !== undefined,
+  )
   @IsDefined()
   @IsNumber()
   @Min(0)
@@ -1386,11 +1462,24 @@ export class OtherSkillDto implements OtherSkill {
   @Min(0)
   agilityRate?: number;
 
-  // INNATE_VULNERABILITY (required): the damage type its owner takes more of
-  @ValidateIf((o) => o.kind === SkillKind.INNATE_VULNERABILITY)
+  // INNATE_VULNERABILITY (required): the damage type its owner takes more of;
+  // DAMAGE_TYPE_AGILITY (required): the one it dodges better
+  @ValidateIf(
+    (o) =>
+      o.kind === SkillKind.INNATE_VULNERABILITY ||
+      o.kind === SkillKind.DAMAGE_TYPE_AGILITY,
+  )
   @IsDefined()
   @IsEnum(DamageType)
   damageType?: DamageType;
+
+  // STATUS_IMMUNITY (required): the statuses its owner refuses
+  @ValidateIf((o) => o.kind === SkillKind.STATUS_IMMUNITY)
+  @IsDefined()
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsString({ each: true })
+  statuses?: StateEffectType[];
 
   // AURA: share of their max health the neighbours of the owner heal at the start of their turn
   @IsOptional()
@@ -1446,6 +1535,12 @@ export class OtherSkillDto implements OtherSkill {
   @ValidateNested()
   @Type(/* istanbul ignore next */ () => PoisonSurgeDto)
   poisonSurge?: PoisonSurgeDto;
+
+  // TRANSFORMATION: brings every poison on the board to its highest level and restarts it
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => PoisonPeakDto)
+  poisonPeak?: PoisonPeakDto;
 
   // Required for CONDITIONAL_ATTACK kind, unless a bleed detonation replaces it, and AFTERSHOCK
   @ValidateIf(
@@ -1527,6 +1622,12 @@ export class OtherSkillDto implements OtherSkill {
   @IsInt()
   @Min(1)
   energyCost?: number;
+
+  // CONDITIONAL_ATTACK: energy gained when it hits a target poisoned beforehand
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  poisonedTargetEnergy?: number;
 
   // CONDITIONAL_ATTACK: closes its requiresStance once it struck, so it fires once per stance
   @IsOptional()

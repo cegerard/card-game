@@ -2,7 +2,7 @@ import { Randomizer } from '../core/randomizer';
 import {
   BleedStackBonusDto,
   DamageTypeBonusDto,
-  FrozenTargetBonusDto,
+  TargetStatusBonusDto,
   EnergyRefundDto,
   ExecutionDto,
   FightingCardDto,
@@ -14,11 +14,13 @@ import { buildTargetingStrategy } from './targeting-strategy-factory';
 import { BleedStackBonus } from '../core/cards/@types/attack/bleed-stack-bonus';
 import { ConcealedBonus } from '../core/cards/@types/attack/concealed-bonus';
 import { FrozenTargetBonus } from '../core/cards/@types/attack/frozen-target-bonus';
+import { PoisonedTargetBonus } from '../core/cards/@types/attack/poisoned-target-bonus';
 import { DamageTypeBonus } from '../core/cards/@types/attack/damage-type-bonus';
 import { EnergyRefund } from '../core/cards/@types/attack/energy-refund';
 import { DamageComposition } from '../core/cards/@types/damage/damage-composition';
 import { MultipleAttack } from '../core/cards/skills/multiple-attack';
 import { AttackSkill } from '../core/cards/skills/attack-skill';
+import { HitStreak } from '../core/cards/@types/attack/hit-streak';
 import { Execution } from '../core/cards/@types/attack/execution';
 import { buildEffects } from './attack-effect-factory';
 import {
@@ -69,6 +71,8 @@ export function buildAttackSkill(
     undefined,
     undefined,
     buildHitAlterations(sa.hitAlterations),
+    undefined,
+    sa.hitStreak && new HitStreak(sa.name, sa.hitStreak),
   );
 }
 
@@ -87,13 +91,15 @@ export function buildExecution(dto?: ExecutionDto): Execution | undefined {
 export function buildDamageBonuses(attack: {
   bleedStackBonus?: BleedStackBonusDto;
   concealedBonus?: DamageTypeBonusDto;
-  frozenTargetBonus?: FrozenTargetBonusDto;
+  frozenTargetBonus?: TargetStatusBonusDto;
+  poisonedTargetBonus?: TargetStatusBonusDto;
   battlefieldBonus?: BattlefieldBonusDto;
 }): DamageTypeBonus[] {
   const {
     bleedStackBonus,
     concealedBonus,
     frozenTargetBonus,
+    poisonedTargetBonus,
     battlefieldBonus,
   } = attack;
   const bonuses: DamageTypeBonus[] = [];
@@ -117,6 +123,14 @@ export function buildDamageBonuses(attack: {
       new FrozenTargetBonus(
         frozenTargetBonus.damageType,
         frozenTargetBonus.multiplier,
+      ),
+    );
+  }
+  if (poisonedTargetBonus) {
+    bonuses.push(
+      new PoisonedTargetBonus(
+        poisonedTargetBonus.damageType,
+        poisonedTargetBonus.multiplier,
       ),
     );
   }

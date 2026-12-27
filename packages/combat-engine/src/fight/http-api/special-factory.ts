@@ -60,6 +60,7 @@ const HEALING_SPECIAL_FORBIDDEN_FIELDS = [
   'bleedStackBonus',
   'concealedBonus',
   'frozenTargetBonus',
+  'poisonedTargetBonus',
   'battlefieldBonus',
   'adjacentTargetsBattlefield',
 ] as const;

@@ -101,6 +101,7 @@ export class SpecialAttack extends BaseSpecial {
       energyRefund: this.energyRefund?.amountFor(
         source,
         attackResults[0]?.defender,
+        this.damages.map((d) => d.type),
       ),
       battlefield: this.layBetweenAdjacentTargets(
         source,
@@ -162,7 +163,7 @@ export class SpecialAttack extends BaseSpecial {
 
     const missed = this.undodgeable
       ? undefined
-      : target.missedBy(source, context);
+      : target.missedBy(source, context, { damageTypes: kind });
     if (missed) {
       return {
         damage: 0,

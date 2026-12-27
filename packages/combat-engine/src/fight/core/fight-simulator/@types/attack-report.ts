@@ -21,8 +21,8 @@ export type AttackReport = {
   detonationSteps: Step[];
   /** Defenders the attack executed, with SURVIVE interceptions. */
   executionSteps?: Step[];
-  /** Alterations the attack left on the defenders it hit. */
-  hitAlterationSteps?: Step[];
+  /** Alterations left on the defenders it hit, then the energy it earned. */
+  sideSteps?: Step[];
   /** A battlefield the attack laid, with what it brought. */
   battlefieldSteps?: Step[];
   /** Event-bound buffs and effects released by a skill this attack exhausted. */

@@ -1,4 +1,5 @@
 import { FightingCard } from '../fighting-card';
+import { round2 } from '../../../tools/round';
 import { FightingContext } from '../@types/fighting-context';
 import { TargetingCardStrategy } from '../../targeting-card-strategies/targeting-card-strategy';
 import { HealthThresholdCondition } from '../@types/skill-activation-conditions/health-threshold-condition';
@@ -27,6 +28,11 @@ export type TransformationConfig = {
   stanceActivations?: StanceActivation[];
   /** Raises every stacked poison on the board and multiplies its damage. */
   poisonSurge?: { stacks: number; damageMultiplier: number };
+  /**
+   * Brings every poison on the board to its highest level and restarts it; a
+   * level poison then deals `rate` of the owner attack at least.
+   */
+  poisonPeak?: { rate: number };
   /** An event that also sets it off, once per fight like the threshold. */
   activationTrigger?: Trigger;
   /** Multiplies what a critical hit of the owner deals by `1 + rate`. */
@@ -38,6 +44,8 @@ export type TransformationConfig = {
    * reacts to the owner health, it gates the event on it instead.
    */
   eventOnly?: boolean;
+  /** First turn of the owner `activationTrigger` can set it off, with `eventOnly`. */
+  activationTurn?: number;
 };
 
 /**
@@ -51,6 +59,7 @@ export class TransformationSkill implements HealthReactiveSkill {
   public readonly name: string;
   public readonly isHealthReactive = true as const;
   public readonly ownerHealthCondition?: HealthThresholdCondition;
+  public readonly fromTurn?: number;
   private consumed = false;
 
   constructor(private readonly config: TransformationConfig) {
@@ -58,6 +67,10 @@ export class TransformationSkill implements HealthReactiveSkill {
     if (config.eventOnly && !config.activationTrigger) {
       throw new Error('TRANSFORMATION eventOnly needs an activationEvent');
     }
+    if (config.activationTurn !== undefined && !config.eventOnly) {
+      throw new Error('TRANSFORMATION activationTurn needs eventOnly');
+    }
+    this.fromTurn = config.activationTurn;
     if (config.eventOnly) {
       this.ownerHealthCondition = config.activationCondition;
     }
@@ -102,7 +115,7 @@ export class TransformationSkill implements HealthReactiveSkill {
     const stancesStarted = (this.config.stanceActivations ?? []).map(
       (activation) => source.activateStance(activation),
     );
-    const poisonSurged = this.surgePoisons(context);
+    const poisonSurged = this.raisePoisons(source, context);
     const battlefield = this.config.battlefield?.deploy(source, context);
     const followUps = source.launchSkills(TRANSFORMED, context);
 
@@ -133,13 +146,23 @@ export class TransformationSkill implements HealthReactiveSkill {
     }
   }
 
-  private surgePoisons(context: FightingContext): FightingCard[] {
-    const surge = this.config.poisonSurge;
-    if (!surge) return [];
+  private raisePoisons(
+    source: FightingCard,
+    context: FightingContext,
+  ): FightingCard[] {
+    const { poisonSurge: surge, poisonPeak: peak } = this.config;
+    if (!surge && !peak) return [];
+
+    const peakDamage = round2(source.attackPower(context) * (peak?.rate ?? 0));
 
     return [
       ...context.sourcePlayer.playableCards,
       ...context.opponentPlayer.playableCards,
-    ].filter((card) => card.surgePoison(surge.stacks, surge.damageMultiplier));
+    ].filter((card) => {
+      const surged =
+        surge && card.surgePoison(surge.stacks, surge.damageMultiplier);
+      const peaked = peak && card.peakPoison(peakDamage);
+      return surged || peaked;
+    });
   }
 }

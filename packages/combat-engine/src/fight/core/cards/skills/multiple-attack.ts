@@ -30,6 +30,7 @@ export class MultipleAttack implements AttackSkill {
     private readonly damageBonuses: DamageTypeBonus[] = [],
     private readonly defensePenetration?: number,
     private readonly weakPointPenetration?: number,
+    private readonly accuracyRate?: number,
   ) {}
 
   public get targetingId(): string {
@@ -84,7 +85,10 @@ export class MultipleAttack implements AttackSkill {
           card.criticalRoll() < card.criticalChanceAgainst(defender);
         const damageMultiplier = isCritical ? card.criticalMultiplier(2) : 1;
 
-        const missed = defender.missedBy(card, context);
+        const missed = defender.missedBy(card, context, {
+          damageTypes: kind,
+          accuracyRate: this.accuracyRate,
+        });
         if (missed) {
           dodgedTargets.add(defender);
           results.results.push({

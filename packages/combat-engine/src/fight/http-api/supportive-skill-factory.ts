@@ -50,6 +50,7 @@ export function buildHealing(
     skillData.activationLimit,
     skillData.endEvent,
     skillData.healBasis,
+    skillData.requiresStance,
   );
 }
 

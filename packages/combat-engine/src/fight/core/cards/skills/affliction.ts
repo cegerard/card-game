@@ -18,7 +18,8 @@ export type AfflictionOptions = {
 /**
  * Lays its effect on every card targeted when its event fires, without an
  * attack: nothing to dodge, no damage dealt. The effect keeps its own rules
- * (probability, cap, immunity, resistance).
+ * (probability, cap, immunity, resistance). On `enemy-turn-start`, only the enemy
+ * starting its turn is reached, when the targeting covers it.
  */
 export class AfflictionSkill implements Skill {
   public readonly id = 'affliction';
@@ -39,11 +40,10 @@ export class AfflictionSkill implements Skill {
   }
 
   launch(source: FightingCard, context: FightingContext): SkillResults {
-    const targets = this.targetingStrategy.targetedCards(
-      source,
-      context.sourcePlayer,
-      context.opponentPlayer,
-    );
+    const { startingEnemy } = context;
+    const targets = this.targetingStrategy
+      .targetedCards(source, context.sourcePlayer, context.opponentPlayer)
+      .filter((target) => !startingEnemy || target === startingEnemy);
     if (targets.length > 0) this.cooldown.reset();
 
     return {

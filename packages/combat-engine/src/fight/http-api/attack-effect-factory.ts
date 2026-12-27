@@ -41,6 +41,7 @@ const STACKED_POISON_ONLY_FIELDS = [
   'stackMultiplier',
   'ignoresImmunity',
 ] as const;
+const LEVEL_POISON_ONLY_FIELDS = ['poisonedExtraTurns', 'cleanseLock'] as const;
 const STACK_CAPPED_EFFECTS: readonly EffectType[] = [
   EffectType.MARK,
   EffectType.BLEED,
@@ -55,7 +56,13 @@ const STACK_CAPPED_EFFECTS: readonly EffectType[] = [
 function rejectMisplacedFields(effectDto: EffectDto): void {
   const stackedPoison =
     effectDto.type === EffectType.POISON && effectDto.maxStacks !== undefined;
+  const levelPoison = effectDto.type === EffectType.POISON && !stackedPoison;
   const misplaced: string[] = [
+    ...(levelPoison
+      ? []
+      : LEVEL_POISON_ONLY_FIELDS.filter(
+          (field) => effectDto[field] !== undefined,
+        )),
     ...(stackedPoison
       ? []
       : STACKED_POISON_ONLY_FIELDS.filter(
@@ -113,6 +120,10 @@ export function buildEffect(
         triggeredDebuff,
         effectDto.terminationEvent,
         effectDto.probability,
+        {
+          poisonedExtraTurns: effectDto.poisonedExtraTurns,
+          cleanseLock: effectDto.cleanseLock,
+        },
       );
     case EffectType.BURN:
       return asBadRequest(

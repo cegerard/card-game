@@ -16,6 +16,8 @@ export interface ConditionalAttackOptions {
   powerId?: string;
   requiredStance?: string;
   energyCost?: number;
+  /** Energy gained when it hits a target poisoned before the attack. */
+  poisonedTargetEnergy?: number;
   splash?: Splash;
   lowHealthDebuff?: LowHealthDebuff;
   stanceActivation?: StanceActivation;
@@ -34,6 +36,7 @@ export class ConditionalAttack implements Skill {
   public readonly requiresUndamaged?: boolean;
   private readonly powerId?: string;
   private readonly energyCost?: number;
+  private readonly poisonedTargetEnergy?: number;
   private readonly splash?: Splash;
   private readonly lowHealthDebuff?: LowHealthDebuff;
   private readonly stanceActivation?: StanceActivation;
@@ -53,6 +56,7 @@ export class ConditionalAttack implements Skill {
     this.powerId = options.powerId;
     this.requiredStance = options.requiredStance;
     this.energyCost = options.energyCost;
+    this.poisonedTargetEnergy = options.poisonedTargetEnergy;
     this.splash = options.splash;
     this.lowHealthDebuff = options.lowHealthDebuff;
     this.stanceActivation = options.stanceActivation;
@@ -85,6 +89,10 @@ export class ConditionalAttack implements Skill {
       return { skillKind: SkillKind.Attack, results: [], name: this.name };
     }
 
+    // Read before the attack lays its own poison.
+    const poisoned = context.opponentPlayer.playableCards.filter(
+      (card) => card.isPoisoned,
+    );
     const attackResults = this.attackSkill.launch(
       source,
       context,
@@ -95,6 +103,12 @@ export class ConditionalAttack implements Skill {
     if (attackResults.results.length > 0) {
       source.spendEnergy(this.energyCost ?? 0);
     }
+
+    const energyGained = attackResults.results.some(
+      (hit) => !hit.dodge && poisoned.includes(hit.defender),
+    )
+      ? this.feedOnPoison(source)
+      : 0;
 
     const [primary] = attackResults.results;
     // Only an attack that struck somebody spends an activation.
@@ -115,6 +129,7 @@ export class ConditionalAttack implements Skill {
       results: attackResults.results,
       name: this.name,
       powerId: this.powerId,
+      energyGained,
       endEvent: primary && this.isExhausted() ? this.endEvent : undefined,
       executions:
         executions.length > 0
@@ -166,5 +181,13 @@ export class ConditionalAttack implements Skill {
       this.activationLimit !== undefined &&
       this.activationCount >= this.activationLimit
     );
+  }
+
+  /** Returns the energy actually gained, the gauge being capped. */
+  private feedOnPoison(source: FightingCard): number {
+    if (!this.poisonedTargetEnergy) return 0;
+    const before = source.actualEnergy;
+
+    return source.gainEnergy(this.poisonedTargetEnergy) - before;
   }
 }

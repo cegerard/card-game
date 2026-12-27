@@ -12,7 +12,7 @@ const roster: any[] = JSON.parse(
 // The roster outgrew a deck (5 cards at most). The mirror match keeps the five
 // cards these checks were written for: Selkhet's ultimate can wipe a team in
 // one blow, leaving Aegis no time to show his kit. Selkhet, Vespera, Svana,
-// Hyōki, Umiko, Lysandra and Sekhara each fight in a deck of their own below.
+// Hyōki, Umiko, Lysandra, Sekhara and Vessia each fight in a deck of their own below.
 const without = (...ids: string[]) =>
   roster.filter((card) => !ids.includes(card.id));
 const sampleCards = without(
@@ -23,6 +23,7 @@ const sampleCards = without(
   'umiko',
   'lysandra',
   'sekhara',
+  'vessia',
 );
 
 // The decks fight with real dodges, criticals and probabilities: a fixed seed
@@ -220,6 +221,7 @@ describe('samples/cards.json with Selkhet in a deck', () => {
         'umiko',
         'lysandra',
         'sekhara',
+        'vessia',
       ),
       sampleCards,
     );
@@ -272,6 +274,7 @@ describe('samples/cards.json with Vespera in a deck', () => {
         'umiko',
         'lysandra',
         'sekhara',
+        'vessia',
       ),
       sampleCards,
     );
@@ -318,6 +321,7 @@ describe('samples/cards.json with Svana in a deck', () => {
         'umiko',
         'lysandra',
         'sekhara',
+        'vessia',
       ),
       sampleCards,
     );
@@ -364,6 +368,7 @@ describe('samples/cards.json with Hyōki in a deck', () => {
         'umiko',
         'lysandra',
         'sekhara',
+        'vessia',
       ),
       sampleCards,
     );
@@ -410,6 +415,7 @@ describe('samples/cards.json with Umiko in a deck', () => {
         'hyoki',
         'lysandra',
         'sekhara',
+        'vessia',
       ),
       sampleCards,
     );
@@ -456,6 +462,7 @@ describe('samples/cards.json with Lysandra in a deck', () => {
         'hyoki',
         'umiko',
         'sekhara',
+        'vessia',
       ),
       sampleCards,
     );
@@ -502,6 +509,7 @@ describe('samples/cards.json with Sekhara in a deck', () => {
         'hyoki',
         'umiko',
         'lysandra',
+        'vessia',
       ),
       sampleCards,
     );
@@ -522,5 +530,52 @@ describe('samples/cards.json with Sekhara in a deck', () => {
     );
 
     expect(claws.length).toBeGreaterThan(0);
+  });
+});
+
+describe('samples/cards.json with Vessia in a deck', () => {
+  let app: INestApplication;
+  let steps: any[];
+
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    app.useLogger(false);
+    await app.init();
+
+    const response = await fight(
+      app,
+      without(
+        'kaelion',
+        'selkhet',
+        'vespera',
+        'svana',
+        'hyoki',
+        'umiko',
+        'lysandra',
+        'sekhara',
+      ),
+      sampleCards,
+    );
+    steps = Object.values(response.body);
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('is a deck the engine accepts and can fight with', () => {
+    expect(steps[steps.length - 1].kind).toBe('fight_end');
+  });
+
+  it('lets Vessia strike with her muddy fangs', () => {
+    const fangs = steps.filter(
+      (s) => s.kind === 'attack' && s.name === 'Crocs Boueux',
+    );
+
+    expect(fangs.length).toBeGreaterThan(0);
   });
 });

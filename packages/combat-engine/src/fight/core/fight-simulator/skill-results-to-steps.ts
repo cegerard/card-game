@@ -111,7 +111,7 @@ export function skillResultsToSteps(
         );
 
         steps.push(
-          ...skillResultsToSteps(card, hitAlterationResults(skillResult)),
+          ...skillResultsToSteps(card, attackSideResults(card, skillResult)),
         );
 
         if (skillResult.battlefield) {
@@ -182,7 +182,7 @@ export function skillResultsToSteps(
             kind: StepKind.StatusChange,
             status: 'poison',
             card: surged.identityInfo,
-            stacks: surged.poisonStacks(),
+            stacks: surged.poisonStacks() || undefined,
           }),
         );
         if (skillResult.battlefield) {
@@ -410,25 +410,45 @@ function pushAlterationsByPolarity(
   );
 }
 
-/** The buff and debuff an attack left on the defenders it hit, as skill results. */
-export function hitAlterationResults(
-  attack: Pick<AttackSkillResults, 'hitAlterations' | 'powerId'>,
+/**
+ * What an attack brought besides its hits, as skill results: the alterations
+ * left on the defenders it hit, the energy `attacker` earned.
+ */
+export function attackSideResults(
+  attacker: FightingCard,
+  attack: Pick<
+    AttackSkillResults,
+    'name' | 'hitAlterations' | 'energyGained' | 'powerId'
+  >,
 ): SkillResults[] {
-  if (!attack.hitAlterations) return [];
-  const { name, buffs, debuffs } = attack.hitAlterations;
+  const { hitAlterations, energyGained, powerId } = attack;
 
   return [
-    {
-      skillKind: SkillKind.Buff,
-      name,
-      results: buffs,
-      powerId: attack.powerId,
-    },
-    {
-      skillKind: SkillKind.Debuff,
-      name,
-      results: debuffs,
-      powerId: attack.powerId,
-    },
+    ...(hitAlterations
+      ? [
+          {
+            skillKind: SkillKind.Buff as const,
+            name: hitAlterations.name,
+            results: hitAlterations.buffs,
+            powerId,
+          },
+          {
+            skillKind: SkillKind.Debuff as const,
+            name: hitAlterations.name,
+            results: hitAlterations.debuffs,
+            powerId,
+          },
+        ]
+      : []),
+    ...(energyGained
+      ? [
+          {
+            skillKind: SkillKind.Energy as const,
+            name: attack.name,
+            amount: energyGained,
+            energy: attacker.actualEnergy,
+          },
+        ]
+      : []),
   ];
 }

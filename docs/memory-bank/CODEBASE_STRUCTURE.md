@@ -67,7 +67,7 @@ cards/
 │   ├── buff-transfer.ts, bleed-explosion.ts (BLEED_DETONATION)
 │   ├── survive.ts, damage-reduction.ts, dodge-bonus-denial.ts,
 │   │   bleed-stack-scaling.ts, low-health-target-bonus.ts, bleed-empowerment.ts,
-│   │   poisoned-enemy-agility.ts, aura.ts, innate-vulnerability.ts # Card-bound passives, not Skill implementors
+│   │   poisoned-enemy-agility.ts, aura.ts, innate-vulnerability.ts, status-immunity.ts, damage-type-agility.ts # Card-bound passives, not Skill implementors
 │   ├── real-damage.ts, affliction.ts # REAL_DAMAGE (real damage on targets), AFFLICTION (effect without attack)
 │   ├── analysis.ts, aftershock.ts, weak-point-legacy.ts # ANALYSIS, AFTERSHOCK, WEAK_POINT_LEGACY
 │   ├── support.ts, energy-gain.ts, empowerment.ts # SUPPORT, ENERGY_GAIN, EMPOWERMENT
@@ -79,7 +79,7 @@ cards/
 └── @types/
     ├── count-down.ts # countDown(): one turn off a timed buffer
     ├── action-result/ # special-result, attack-result, named-attack-result, healing-result, buff-results, shield-result
-    ├── attack/ # attack-effect + poison/burn/freeze/stunt/mark/bleed effects, stacked-poison effect, damage-type-bonus (base of bleed-stack-bonus, concealed-bonus, battlefield-bonus), entangle/energy-drain/vulnerability/support-block effects, energy-refund, bleed-detonation, splash, weak-point/hypothermia effects, frozen-target-bonus, low-health-debuff, hit-alterations, execution, conditions/
+    ├── attack/ # attack-effect + poison/burn/freeze/stunt/mark/bleed effects, stacked-poison effect, damage-type-bonus (base of bleed-stack-bonus, concealed-bonus, poisoned-target-bonus, battlefield-bonus), entangle/energy-drain/vulnerability/support-block effects, energy-refund, bleed-detonation, splash, weak-point/hypothermia effects, frozen-target-bonus, low-health-debuff, hit-alterations, hit-streak, strike (what a dodge roll reads of the attack), execution, conditions/
     ├── alteration/ # alteration-detail (Buff | Debuff), card-alterations (a card buffs and debuffs), alteration-condition, buff-application, live-rate, conditions/ (ally-presence, health-threshold, probability)
     ├── mark/ # elemental-mark, elemental-marks (per card), marked-target-bonus
     ├── weak-point/ # weak-point (WeakPoint, spec), weak-points (per card), weak-point-strike (penetration helper)
@@ -92,7 +92,7 @@ cards/
     ├── vulnerability/ # vulnerability (timed weakness to one damage type, detonation)
     ├── boon/ # boons (hit damage bonus and special cost discount granted by allies)
     ├── heal-over-time/ # heals-over-time
-    └── state/ # card-statuses (a card statuses), card-state-frozen/stunted/bleeding/stacked-poison/hypothermia/entangled, status-category
+    └── state/ # card-statuses (a card statuses), card-state-frozen/stunted/bleeding/stacked-poison/hypothermia/entangled, poison (what both poisons share), status-category
 ```
 
 ### `fight-simulator/`
@@ -121,12 +121,12 @@ targeting-card-strategy.ts (interface)
 targeted-from-position.ts, targeted-card.ts, targeted-all.ts, targeted-line-three.ts, target-and-neighbors.ts
 all-owner-cards.ts, all-allies.ts, launcher.ts (self)
 allied-card-by-id.ts, last-attacker-of-ally.ts # [] if dead; last-attacker-of-ally.ts also holds LastDodgedAttackerStrategy
-most-wounded-ally.ts, ranked-ally.ts (fastest, strongest, lowest-health-points), protected-ally.ts, first-bleeding-enemy.ts, lowest-health-enemy.ts, random-enemies.ts, no-targets.ts
+most-wounded-ally.ts, ranked-ally.ts (fastest, strongest, lowest-health-points), protected-ally.ts, first-bleeding-enemy.ts, lowest-health-enemy.ts, most-poisoned-enemy.ts, random-enemies.ts, no-targets.ts
 ```
 
 ### `trigger/`
 
-`trigger.ts`, `activatable-trigger.ts`, `turn-end`, `next-action`, `turn-start`, `fight-start`, `death-trigger` (ally/enemy death), `self-death`, `enemy-bleed-death`, `enemy-killed`, `survived`, `dynamic-trigger`, `bleed-stacks-applied`, `damage-taken`, `dodge`, `poisoned-enemy-death`, `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `any-ally-death`, `ally-skill-used`, `ally-health-below-threshold-trigger`, `any-ally-health-below-threshold-trigger`, `adjacent-ally-health-below-threshold-trigger`, `buffed-ally-kill`.
+`trigger.ts`, `activatable-trigger.ts`, `turn-end`, `next-action`, `turn-start`, `fight-start`, `death-trigger` (ally/enemy death), `self-death`, `enemy-bleed-death`, `enemy-killed`, `survived`, `dynamic-trigger`, `bleed-stacks-applied`, `damage-taken`, `dodge`, `poisoned-enemy-death`, `enemy-attack`, `after-attack`, `transformed`, `enemies-analysed`, `any-ally-death`, `ally-skill-used`, `ally-health-below-threshold-trigger`, `any-ally-health-below-threshold-trigger`, `adjacent-ally-health-below-threshold-trigger`, `buffed-ally-kill`, `poison-applied`, `enemy-turn-start`, `transformation-ended`.
 
 ### `http-api/`
 
