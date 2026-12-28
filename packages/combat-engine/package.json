@@ -38,7 +38,7 @@
     "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@jest/globals": "^30.5.2",
-    "@nestjs/cli": "^12.0.15",
+    "@nestjs/cli": "^12.1.0",
     "@nestjs/schematics": "^12.0.17",
     "@nestjs/testing": "^12.7.6",
     "@types/express": "^5.0.6",
