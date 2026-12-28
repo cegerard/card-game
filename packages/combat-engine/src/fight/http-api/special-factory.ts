@@ -34,6 +34,7 @@ const STANCE_SPECIAL_FORBIDDEN_FIELDS = [
   'markedTargetBonus',
   'bleedStackBonus',
   'concealedBonus',
+  'healthyAttackerBonus',
   'execution',
   'defensePenetration',
   'undodgeable',
@@ -62,6 +63,7 @@ const HEALING_SPECIAL_FORBIDDEN_FIELDS = [
   'frozenTargetBonus',
   'poisonedTargetBonus',
   'battlefieldBonus',
+  'healthyAttackerBonus',
   'adjacentTargetsBattlefield',
 ] as const;
 

@@ -7,6 +7,7 @@ import {
   ExecutionDto,
   FightingCardDto,
   BattlefieldBonusDto,
+  HealthyAttackerBonusDto,
 } from './dto/fight-data.dto';
 import { BattlefieldBonus } from '../core/cards/@types/attack/battlefield-bonus';
 import { SimpleAttack } from '../core/cards/skills/simple-attack';
@@ -14,6 +15,7 @@ import { buildTargetingStrategy } from './targeting-strategy-factory';
 import { BleedStackBonus } from '../core/cards/@types/attack/bleed-stack-bonus';
 import { ConcealedBonus } from '../core/cards/@types/attack/concealed-bonus';
 import { FrozenTargetBonus } from '../core/cards/@types/attack/frozen-target-bonus';
+import { HealthyAttackerBonus } from '../core/cards/@types/attack/healthy-attacker-bonus';
 import { PoisonedTargetBonus } from '../core/cards/@types/attack/poisoned-target-bonus';
 import { DamageTypeBonus } from '../core/cards/@types/attack/damage-type-bonus';
 import { EnergyRefund } from '../core/cards/@types/attack/energy-refund';
@@ -94,6 +96,7 @@ export function buildDamageBonuses(attack: {
   frozenTargetBonus?: TargetStatusBonusDto;
   poisonedTargetBonus?: TargetStatusBonusDto;
   battlefieldBonus?: BattlefieldBonusDto;
+  healthyAttackerBonus?: HealthyAttackerBonusDto;
 }): DamageTypeBonus[] {
   const {
     bleedStackBonus,
@@ -101,6 +104,7 @@ export function buildDamageBonuses(attack: {
     frozenTargetBonus,
     poisonedTargetBonus,
     battlefieldBonus,
+    healthyAttackerBonus,
   } = attack;
   const bonuses: DamageTypeBonus[] = [];
 
@@ -140,6 +144,14 @@ export function buildDamageBonuses(attack: {
         requireElement(battlefieldBonus.element),
         battlefieldBonus.damageType,
         battlefieldBonus.multiplier,
+      ),
+    );
+  }
+  if (healthyAttackerBonus) {
+    const { threshold, damageType, multiplier } = healthyAttackerBonus;
+    bonuses.push(
+      asBadRequest(
+        () => new HealthyAttackerBonus(threshold, damageType, multiplier),
       ),
     );
   }
