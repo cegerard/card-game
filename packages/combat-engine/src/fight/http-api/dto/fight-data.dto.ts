@@ -819,6 +819,12 @@ export class BattlefieldBonusDto extends TargetStatusBonusDto {
   element: Element;
 }
 
+// Boosts every damage type, or only `damageType`, while the attacker health ratio is strictly above `threshold`
+export class HealthyAttackerBonusDto extends TargetStatusBonusDto {
+  @IsNumber()
+  threshold: number;
+}
+
 export class BleedStackBonusDto
   extends DamageTypeBonusDto
   implements BleedStackBonus
@@ -853,6 +859,11 @@ class AttackBonusesDto implements AttackBonuses {
   @ValidateNested()
   @Type(/* istanbul ignore next */ () => BattlefieldBonusDto)
   battlefieldBonus?: BattlefieldBonusDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(/* istanbul ignore next */ () => HealthyAttackerBonusDto)
+  healthyAttackerBonus?: HealthyAttackerBonusDto;
 }
 
 class StanceActivationDto implements StanceActivation {

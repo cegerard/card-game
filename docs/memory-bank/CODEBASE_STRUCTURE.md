@@ -79,7 +79,7 @@ cards/
 └── @types/
     ├── count-down.ts # countDown(): one turn off a timed buffer
     ├── action-result/ # special-result, attack-result, named-attack-result, healing-result, buff-results, shield-result
-    ├── attack/ # attack-effect + poison/burn/freeze/stunt/mark/bleed effects, stacked-poison effect, damage-type-bonus (base of bleed-stack-bonus, concealed-bonus, poisoned-target-bonus, battlefield-bonus), entangle/energy-drain/vulnerability/support-block effects, energy-refund, bleed-detonation, splash, weak-point/hypothermia effects, frozen-target-bonus, low-health-debuff, hit-alterations, hit-streak, strike (what a dodge roll reads of the attack), execution, conditions/
+    ├── attack/ # attack-effect + poison/burn/freeze/stunt/mark/bleed effects, stacked-poison effect, damage-type-bonus (base of bleed-stack-bonus, concealed-bonus, poisoned-target-bonus, battlefield-bonus, healthy-attacker-bonus), entangle/energy-drain/vulnerability/support-block effects, energy-refund, bleed-detonation, splash, weak-point/hypothermia effects, frozen-target-bonus, low-health-debuff, hit-alterations, hit-streak, strike (what a dodge roll reads of the attack), execution, conditions/
     ├── alteration/ # alteration-detail (Buff | Debuff), card-alterations (a card buffs and debuffs), alteration-condition, buff-application, live-rate, conditions/ (ally-presence, health-threshold, probability)
     ├── mark/ # elemental-mark, elemental-marks (per card), marked-target-bonus
     ├── weak-point/ # weak-point (WeakPoint, spec), weak-points (per card), weak-point-strike (penetration helper)

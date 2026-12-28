@@ -464,6 +464,12 @@ export interface AttackBonuses {
     damageType?: DamageType;
     multiplier: number;
   };
+  /** Bonus tant que l'attaquant a strictement plus de `threshold` de ses PV (ratio dans ]0, 1[), sur tous les types sans `damageType`. */
+  healthyAttackerBonus?: {
+    threshold: number;
+    damageType?: DamageType;
+    multiplier: number;
+  };
 }
 
 export interface ShieldApplication {
