@@ -210,7 +210,9 @@ Simulates a turn-based card battle between two players.
     rate: number,
     duration: number,
     polarity: "buff" | "debuff",
-    terminationEvent?: string
+    terminationEvent?: string,
+    probability?: number, // In [0, 1]; omit for a guaranteed application
+    exclusiveId?: string // Only the strongest alteration of that name stays
   }[],
   execution?: { threshold: number }, // CONDITIONAL_ATTACK only, threshold in ]0, 1[: see ARCHITECTURE (Attack Add-ons); reported as `executed`
   bleedDetonation?: { ratePerStack: number }, // > 0: ARCHITECTURE (Bleed detonation), replaces `damages`
@@ -296,7 +298,7 @@ Simulates a turn-based card battle between two players.
 | `special_stance` | `name`, `caster`, `energy` (0) | A STANCE special is cast; no `damages`. Followed, when present, by `stance_started`, `buff`, `debuff`, `shield_applied`, `concealment_started` |
 | `healing` | `name?`, `source`, `heal: { target, healed, remainingHealth }[]`, `energy`, `powerId?` | A card heals |
 | `buff` / `debuff` | `name?`, `source`, `alterations: { target, kind, value, remainingTurns }[]`, `energy`, `powerId?` | An alteration is applied |
-| `buff_removed` / `debuff_removed` | `source`, `eventName`, `removed: { target, kind, value }[]`, `powerId?` | A skill end event removes event-bound alterations; a SUPPORT `purge` its targets debuffs (`eventName`: the skill name) |
+| `buff_removed` / `debuff_removed` | `source`, `eventName`, `removed: { target, kind, value }[]`, `powerId?` | A skill end event removes event-bound alterations; an `exclusiveId` hit alteration replaces the former one (`eventName`: the attack name); a SUPPORT `purge` its targets debuffs (`eventName`: the skill name) |
 | `buff_expired` / `debuff_expired` | `card`, `expired: { kind, value }[]` | Turn end, duration reached 0 |
 | `buff_transferred` | `name`, `source`, `target`, `alterations: { kind, value, remainingTurns }[]` | BUFF_TRANSFER moved buffs (absent if none or nobody targeted); a permanent buff reports a null duration |
 | `status_change` | `card`, `status: dead \| poison \| burn \| freeze \| stunt \| bleed \| hypothermia \| entangle`, `stacks?` | After an attack: status applied or card dead; `stacks` (bleed) = count after application |

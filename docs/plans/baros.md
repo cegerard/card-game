@@ -1,6 +1,6 @@
 # Plan : intégrer Baros
 
-Kit : [baros.md](../../packages/combat-engine/samples/kit-drafts/baros.md). Rédigé le 2026-12-28 ; aucun code écrit.
+Kit : [baros.md](../../packages/combat-engine/samples/kit-drafts/baros.md). Rédigé le 2026-12-28. Lots 1 et 2 faits.
 
 ## Cadre
 
@@ -24,7 +24,7 @@ Les lots 1 à 7 ne dépendent pas les uns des autres, mais se font à la suite :
 ### Lot 2 : Fracture (BAR-ATK-2, BAR-PIE-2)
 
 - `hitAlterations[]` reçoit `probability?` (un tirage par défenseur) et `exclusiveId?`.
-- `exclusiveId`, dans `CardAlterations` : une seule altération par identifiant et par polarité. Un taux supérieur ou égal remplace, un taux inférieur est refusé.
+- `exclusiveId`, dans `CardAlterations` : une seule altération par identifiant, caractéristique et polarité. Un taux supérieur ou égal remplace, un taux inférieur est refusé.
 - Ordre : probabilité, exclusivité, résistance. Un refus par résistance laisse l'ancienne en place.
 - Un remplacement émet `debuff_removed` puis `debuff`, pour que le replayer ne garde pas les deux.
 - `HitAlterations` reçoit le `Randomizer` du combat. Baros évite ainsi la marque à 0 % d'Aegis.

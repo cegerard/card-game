@@ -16,6 +16,7 @@ export type AlterationOptions = {
   origin?: string;
   terminationDamageRate?: number;
   caster?: FightingCard;
+  exclusiveId?: string;
 };
 
 export type AlterationRequest = AlterationOptions & {
@@ -56,11 +57,38 @@ export class CardAlterations {
     return this.of(polarity).filter((a) => a.stackId === stackId).length;
   }
 
+  /** The running alterations a new one of that name and stat would replace. */
+  public exclusives(
+    polarity: Polarity,
+    type: BuffType,
+    exclusiveId: string,
+  ): RemovedAlteration[] {
+    return this.of(polarity)
+      .filter((a) => a.exclusiveId === exclusiveId && a.type === type)
+      .map((a) => ({ type: a.type, value: a.value }));
+  }
+
+  /** Whether a stronger alteration of the same exclusive name is running. */
+  public isOutranked(
+    polarity: Polarity,
+    type: BuffType,
+    rate: number,
+    exclusiveId?: string,
+  ): boolean {
+    if (exclusiveId === undefined) return false;
+    const value = this.valueOf(type, rate);
+
+    return this.exclusives(polarity, type, exclusiveId).some(
+      (running) => running.value > value,
+    );
+  }
+
   /**
    * An event-bound buff outside any pile replaces the one of its type bound
    * to the same event rather than adding to it.
    */
   public addBuff(request: AlterationRequest): Buff {
+    this.removeExclusives('buff', request);
     const buff: Buff = { polarity: 'buff', ...this.detail(request) };
     const replaced =
       request.terminationEvent && !request.stacking
@@ -77,6 +105,7 @@ export class CardAlterations {
   }
 
   public addDebuff(request: AlterationRequest): Debuff {
+    this.removeExclusives('debuff', request);
     const debuff: Debuff = { polarity: 'debuff', ...this.detail(request) };
     this.debuffs.push(debuff);
 
@@ -196,6 +225,17 @@ export class CardAlterations {
     this.debuffs = [];
   }
 
+  private removeExclusives(
+    polarity: Polarity,
+    { type, exclusiveId }: AlterationRequest,
+  ): void {
+    if (exclusiveId === undefined) return;
+    this.keep(
+      polarity,
+      (a) => a.exclusiveId !== exclusiveId || a.type !== type,
+    );
+  }
+
   private detail({
     type,
     rate,
@@ -207,6 +247,7 @@ export class CardAlterations {
     origin,
     terminationDamageRate,
     caster,
+    exclusiveId,
   }: AlterationRequest): Omit<AlterationDetail, 'polarity'> {
     return {
       type,
@@ -219,6 +260,7 @@ export class CardAlterations {
       origin,
       terminationDamageRate,
       caster,
+      exclusiveId,
     };
   }
 

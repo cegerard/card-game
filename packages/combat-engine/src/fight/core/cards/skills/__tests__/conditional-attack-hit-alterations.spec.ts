@@ -1,6 +1,7 @@
 import { DamageType } from '@card-game/shared-types';
 import { ConditionalAttack } from '../conditional-attack';
 import { MultipleAttack } from '../multiple-attack';
+import { RandomizerFake } from '../../../../../../test/helpers/randomizer-fake';
 import { HitAlterations } from '../../@types/attack/hit-alterations';
 import { DamageComposition } from '../../@types/damage/damage-composition';
 import { AlwaysTrueAttackCondition } from '../../@types/attack/conditions/always-true-attack-condition';
@@ -27,9 +28,10 @@ describe('ConditionalAttack altering the defenders it hits', () => {
       new AlwaysTrueAttackCondition(),
       new TurnStart(),
       {
-        hitAlterations: new HitAlterations([
-          { polarity: 'debuff', type: 'agility', rate: 0.5, duration: 3 },
-        ]),
+        hitAlterations: new HitAlterations(
+          [{ polarity: 'debuff', type: 'agility', rate: 0.5, duration: 3 }],
+          new RandomizerFake(),
+        ),
       },
     ).launch(owner, {
       sourcePlayer: new Player('p1', [owner]),

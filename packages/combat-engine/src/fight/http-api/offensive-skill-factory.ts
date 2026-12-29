@@ -73,7 +73,10 @@ export function buildConditionalAttack(
             : undefined,
           stanceActivation: skillData.stanceActivation,
           requiresUndamaged: skillData.requiresUndamaged,
-          hitAlterations: buildHitAlterations(skillData.hitAlterations),
+          hitAlterations: buildHitAlterations(
+            skillData.hitAlterations,
+            randomizer,
+          ),
           endsStance: skillData.endsStance,
           execution: buildExecution(skillData.execution),
           activationLimit: skillData.activationLimit,

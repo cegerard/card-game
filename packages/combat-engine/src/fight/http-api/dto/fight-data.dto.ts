@@ -14,6 +14,7 @@ import type {
   Execution,
   FightPlayer,
   FightRequest,
+  HitAlteration,
   MarkedTargetBonus,
   MultipleAttackSkill,
   OtherSkill,
@@ -371,7 +372,7 @@ export class ExecutionDto implements Execution {
 }
 
 // An alteration an attack leaves on each defender it hit: no targeting of its own
-export class HitAlterationDto {
+export class HitAlterationDto implements HitAlteration {
   @IsEnum(BuffType)
   type: BuffType;
 
@@ -388,6 +389,19 @@ export class HitAlterationDto {
   @IsString()
   @IsNotEmpty()
   terminationEvent?: string;
+
+  // Rolled once per defender; omitted, it always lands
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  probability?: number;
+
+  // One alteration of that name per stat and polarity on a card, the strongest
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  exclusiveId?: string;
 }
 
 export class HitStreakDto {

@@ -72,7 +72,7 @@ export function buildAttackSkill(
     undefined,
     undefined,
     undefined,
-    buildHitAlterations(sa.hitAlterations),
+    buildHitAlterations(sa.hitAlterations, randomizer),
     undefined,
     sa.hitStreak && new HitStreak(sa.name, sa.hitStreak),
   );

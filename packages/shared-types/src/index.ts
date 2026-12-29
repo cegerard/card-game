@@ -413,6 +413,15 @@ export interface StatAlteration {
   terminationEvent?: string;
 }
 
+/** Altération laissée sur un défenseur touché, sans ciblage propre. */
+export interface HitAlteration
+  extends Omit<StatAlteration, 'targetingStrategy' | 'condition'> {
+  /** Chance de s'appliquer, tirée une fois par défenseur ; toujours sans elle. */
+  probability?: number;
+  /** Une seule altération de ce nom par caractéristique et polarité sur une carte : la plus forte, à force égale la dernière. */
+  exclusiveId?: string;
+}
+
 export interface StanceActivation {
   /** Nom de la posture ouverte sur le lanceur. */
   name: string;
@@ -540,7 +549,7 @@ export interface SimpleAttackSkill extends AttackBonuses {
   targetingStrategy: Exclude<TargetingStrategy, 'targeted-card'>;
   effects?: EffectConfig[];
   /** Altérations laissées sur le défenseur touché (coups esquivés exclus), sans ciblage propre. */
-  hitAlterations?: Omit<StatAlteration, 'targetingStrategy' | 'condition'>[];
+  hitAlterations?: HitAlteration[];
   /** Buff que chaque coup touché ajoute à l'attaquant, jusqu'à `maxStacks` cumuls ; chaque coup touché relance la durée de tous. */
   hitStreak?: { type: BuffType; rate: number; duration: number; maxStacks: number };
 }
@@ -628,7 +637,7 @@ export interface OtherSkill {
   /** CONDITIONAL_ATTACK (avec `requiresStance`) : ferme la posture requise une fois l'attaque partie, pour ne frapper qu'une fois par posture. */
   endsStance?: boolean;
   /** CONDITIONAL_ATTACK : altérations laissées sur chaque défenseur touché par l'attaque principale (une fois par défenseur, coups esquivés exclus), sans ciblage propre. */
-  hitAlterations?: Omit<StatAlteration, 'targetingStrategy' | 'condition'>[];
+  hitAlterations?: HitAlteration[];
   /** CONDITIONAL_ATTACK : achève les cibles touchées par l'attaque principale laissées strictement sous `threshold` de leur santé, dans ]0, 1[ ; SURVIVE l'intercepte. */
   execution?: Execution;
   /** CONDITIONAL_ATTACK : consomme toutes les piles de Saignement de la cible, `ratePerStack` d'Attaque par pile. */
