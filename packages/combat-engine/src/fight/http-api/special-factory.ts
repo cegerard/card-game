@@ -264,6 +264,7 @@ function buildShieldApplication(
       dto.kind === SpecialKind.HEALING
       ? new NoTargets()
       : buildTargetingStrategy(shieldDto.targetingStrategy),
+    shieldDto.woundedRate,
   );
 }
 

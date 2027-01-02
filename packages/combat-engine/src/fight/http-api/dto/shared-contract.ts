@@ -26,6 +26,7 @@ type SupportAlteration = NonNullable<Other['alterations']>[number];
 type SharedSupportAlteration = NonNullable<
   Shared.OtherSkill['alterations']
 >[number];
+type ShieldApplication = NonNullable<Special['shieldApplication']>;
 type Battlefield = NonNullable<Special['battlefield']>;
 
 export type SharedContractChecks = [
@@ -41,5 +42,6 @@ export type SharedContractChecks = [
   Assert<SameKeys<Effects, Shared.EffectConfig>>,
   Assert<SameKeys<HitAlteration, Shared.HitAlteration>>,
   Assert<SameKeys<SupportAlteration, SharedSupportAlteration>>,
+  Assert<SameKeys<ShieldApplication, Shared.ShieldApplication>>,
   Assert<SameKeys<Battlefield, Shared.Battlefield>>,
 ];

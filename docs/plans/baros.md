@@ -1,6 +1,6 @@
 # Plan : intégrer Baros
 
-Kit : [baros.md](../../packages/combat-engine/samples/kit-drafts/baros.md). Rédigé le 2026-12-28. Lots 1 et 2 faits.
+Kit : [baros.md](../../packages/combat-engine/samples/kit-drafts/baros.md). Rédigé le 2026-12-28. Lots 1 à 3 faits.
 
 ## Cadre
 

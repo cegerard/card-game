@@ -486,6 +486,8 @@ export interface ShieldApplication {
   duration: number;
   /** `special-targets` (spécial HEALING) : les cibles soignées. */
   targetingStrategy: Exclude<TargetingStrategy, 'targeted-card'>;
+  /** Remplace `rate` pour une cible dont la part de PV restants est strictement sous celle du lanceur. */
+  woundedRate?: number;
 }
 
 export interface SpecialSkill extends AttackBonuses {
