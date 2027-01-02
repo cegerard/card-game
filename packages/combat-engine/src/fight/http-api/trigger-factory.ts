@@ -17,6 +17,7 @@ import { EnemiesAnalysedTrigger } from '../core/trigger/enemies-analysed';
 import { PoisonAppliedTrigger } from '../core/trigger/poison-applied';
 import { EnemyTurnStartTrigger } from '../core/trigger/enemy-turn-start';
 import { TransformationEndedTrigger } from '../core/trigger/transformation-ended';
+import { AttackInterceptedTrigger } from '../core/trigger/attack-intercepted';
 import { Trigger } from '../core/trigger/trigger';
 import { AnyAllyDeathTrigger } from '../core/trigger/any-ally-death';
 import { BuffedAllyKillTrigger } from '../core/trigger/buffed-ally-kill';
@@ -40,6 +41,7 @@ const STRATEGY_MAP: Record<string, Trigger> = {
   [TriggerEvent.POISON_APPLIED]: new PoisonAppliedTrigger(),
   [TriggerEvent.ENEMY_TURN_START]: new EnemyTurnStartTrigger(),
   [TriggerEvent.TRANSFORMATION_ENDED]: new TransformationEndedTrigger(),
+  [TriggerEvent.ATTACK_INTERCEPTED]: new AttackInterceptedTrigger(),
 };
 
 function buildDeathTrigger(

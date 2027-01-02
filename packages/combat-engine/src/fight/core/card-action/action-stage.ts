@@ -45,6 +45,7 @@ import {
 import { BLEED_STACKS_APPLIED } from '../trigger/bleed-stacks-applied';
 import { TURN_START } from '../trigger/turn-start';
 import { ENEMY_ATTACK } from '../trigger/enemy-attack';
+import { ATTACK_INTERCEPTED } from '../trigger/attack-intercepted';
 import { POISON_APPLIED } from '../trigger/poison-applied';
 import { ENEMY_TURN_START } from '../trigger/enemy-turn-start';
 import { AFTER_ATTACK } from '../trigger/after-attack';
@@ -773,6 +774,7 @@ export class ActionStage {
               attackerCard,
               damageDealt,
             ),
+            ...this.dispatchInterception(damageDealt, attackerCard),
           );
         } else {
           defensiveCard.lastDodgedAttacker = attackerCard;
@@ -892,11 +894,17 @@ export class ActionStage {
     card: FightingCard,
     event: string,
     context: FightingContext,
+    endEventProcessor?: EndEventProcessor,
   ): Step[] {
     const reactions = card.launchSkills(event, context);
 
     return [
-      ...skillResultsToSteps(card, reactions, undefined, this.survivedReactor),
+      ...skillResultsToSteps(
+        card,
+        reactions,
+        endEventProcessor,
+        this.survivedReactor,
+      ),
       ...reactiveKillSteps(
         reactions,
         card,
@@ -935,6 +943,24 @@ export class ActionStage {
         `ally-health-${damagedCard.id}`,
       ]),
     ];
+  }
+
+  /** Tells a guardian it took a hit in place of the ally it protects. */
+  private dispatchInterception(
+    { defender, interceptedFor }: AttackResult,
+    attackerCard: FightingCard,
+  ): Step[] {
+    if (!interceptedFor) return [];
+
+    return this.launchOwnReactions(
+      defender,
+      ATTACK_INTERCEPTED,
+      {
+        ...fightingContextOf(defender, this.player1, this.player2),
+        lastAttacker: attackerCard,
+      },
+      this.endEventProcessor,
+    );
   }
 
   /** Fires the events about one card on every playable card of its team. */
