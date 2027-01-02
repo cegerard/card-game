@@ -738,6 +738,12 @@ class ShieldApplicationDto implements ShieldApplication {
       'targeted-card strategy can only be used with targeting override skills',
   })
   targetingStrategy: NonOverrideTargetingStrategy;
+
+  // Replaces `rate` for a target whose health ratio is under the caster one
+  @IsOptional()
+  @IsNumber()
+  @IsPositive()
+  woundedRate?: number;
 }
 
 class MarkedTargetBonusDto implements MarkedTargetBonus {

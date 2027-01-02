@@ -90,7 +90,8 @@ Simulates a turn-based card battle between two players.
 {
   rate: number, // Shield points = rate * maxHealth of target
   duration: number, // Number of turns shield lasts
-  targetingStrategy: TargetingStrategy // Cannot be targeted-card
+  targetingStrategy: TargetingStrategy, // Cannot be targeted-card
+  woundedRate?: number // > 0, instead of rate for a target worse off than the caster: ARCHITECTURE (Shield)
 }
 ```
 
