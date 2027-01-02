@@ -22,6 +22,10 @@ type MultipleAttack = NonNullable<Skills['multipleAttack']>;
 type Other = Skills['others'][number];
 type Effects = NonNullable<SimpleAttack['effects']>[number];
 type HitAlteration = NonNullable<SimpleAttack['hitAlterations']>[number];
+type SupportAlteration = NonNullable<Other['alterations']>[number];
+type SharedSupportAlteration = NonNullable<
+  Shared.OtherSkill['alterations']
+>[number];
 type Battlefield = NonNullable<Special['battlefield']>;
 
 export type SharedContractChecks = [
@@ -36,5 +40,6 @@ export type SharedContractChecks = [
   Assert<SameKeys<Other, Shared.OtherSkill>>,
   Assert<SameKeys<Effects, Shared.EffectConfig>>,
   Assert<SameKeys<HitAlteration, Shared.HitAlteration>>,
+  Assert<SameKeys<SupportAlteration, SharedSupportAlteration>>,
   Assert<SameKeys<Battlefield, Shared.Battlefield>>,
 ];

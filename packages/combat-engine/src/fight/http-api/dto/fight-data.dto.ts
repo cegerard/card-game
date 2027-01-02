@@ -371,8 +371,8 @@ export class ExecutionDto implements Execution {
   threshold: number;
 }
 
-// An alteration an attack leaves on each defender it hit: no targeting of its own
-export class HitAlterationDto implements HitAlteration {
+// An alteration without targeting of its own: its skill says who gets it
+export class UntargetedAlterationDto {
   @IsEnum(BuffType)
   type: BuffType;
 
@@ -389,7 +389,13 @@ export class HitAlterationDto implements HitAlteration {
   @IsString()
   @IsNotEmpty()
   terminationEvent?: string;
+}
 
+// An alteration an attack leaves on each defender it hit
+export class HitAlterationDto
+  extends UntargetedAlterationDto
+  implements HitAlteration
+{
   // Rolled once per defender; omitted, it always lands
   @IsOptional()
   @IsNumber()
@@ -1552,8 +1558,8 @@ export class OtherSkillDto implements OtherSkill {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(/* istanbul ignore next */ () => HitAlterationDto)
-  alterations?: HitAlterationDto[];
+  @Type(/* istanbul ignore next */ () => UntargetedAlterationDto)
+  alterations?: UntargetedAlterationDto[];
 
   // TRANSFORMATION: raises every stacked poison on the board and multiplies its damage
   @IsOptional()

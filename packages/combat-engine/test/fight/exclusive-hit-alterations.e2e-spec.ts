@@ -34,6 +34,22 @@ const breaker = (charge: object[], stomp = fracture(0.2)) =>
       ],
     },
   });
+const alteration = { type: 'attack', rate: 0.1, duration: 2, polarity: 'buff' };
+const supporter = (supportAlteration: object) =>
+  dummy('supporter', {
+    skills: {
+      ...dummy('supporter').skills,
+      others: [
+        {
+          kind: 'SUPPORT',
+          name: 'Aid',
+          event: 'turn-end',
+          targetingStrategy: 'self',
+          alterations: [supportAlteration],
+        },
+      ],
+    },
+  });
 const foe = dummy('foe', { defense: 100 });
 
 describe('hitAlterations probability and exclusiveId through POST /fight', () => {
@@ -67,6 +83,26 @@ describe('hitAlterations probability and exclusiveId through POST /fight', () =>
     );
   });
 
+  it('reports only the last tier when one attack lays two', async () => {
+    const tiers = [...fracture(0.05), ...fracture(0.1)];
+
+    expect(await changes(tiers)).toEqual([
+      ['debuff', 10],
+      ['debuff_removed', 10],
+      ['debuff', 20],
+    ]);
+  });
+
+  it('removes the former alteration once under two tiers', async () => {
+    const tiers = [...fracture(0.15), ...fracture(0.2)];
+
+    expect(await changes(fracture(0.1), tiers)).toEqual([
+      ['debuff', 10],
+      ['debuff_removed', 10],
+      ['debuff', 20],
+    ]);
+  });
+
   it('lays nothing on a failed roll', async () => {
     rolling(0.5);
 
@@ -82,5 +118,20 @@ describe('hitAlterations probability and exclusiveId through POST /fight', () =>
     const card = breaker(fracture(0.1, extra));
 
     expect((await fight.post([card], [foe])).status).toBe(400);
+  });
+
+  it.each([{ probability: 0.5 }, { exclusiveId: 'fracture' }])(
+    'returns 400 with %j on a SUPPORT alteration',
+    async (extra) => {
+      const support = supporter({ ...alteration, ...extra });
+
+      expect((await fight.post([support], [foe])).status).toBe(400);
+    },
+  );
+
+  it('still accepts a plain SUPPORT alteration', async () => {
+    const response = await fight.post([supporter(alteration)], [foe]);
+
+    expect(response.status).toBe(200);
   });
 });

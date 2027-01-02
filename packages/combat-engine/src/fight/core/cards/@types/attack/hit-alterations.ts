@@ -1,7 +1,12 @@
 import type { BuffType } from '@card-game/shared-types';
 import { FightingCard } from '../../fighting-card';
 import { AttackResult } from '../action-result/attack-result';
-import { BuffResult, DebuffResult } from '../action-result/alteration-result';
+import {
+  AlterationResult,
+  BuffResult,
+  DebuffResult,
+} from '../action-result/alteration-result';
+import { AlterationDetail } from '../alteration/alteration-detail';
 import { Randomizer } from '../../../randomizer';
 import { failsChance } from './attack-effect';
 
@@ -53,16 +58,12 @@ export class HitAlterations {
         .filter((spec) => !failsChance(this.randomizer, spec.probability))
         .forEach((spec) => {
           if (spec.polarity === 'buff') {
-            buffs.push(
-              ...this.lay(defender, spec, () =>
-                defender.applyBuff(...applicationOf(spec)),
-              ),
+            this.lay(buffs, defender, spec, () =>
+              defender.applyBuff(...applicationOf(spec)),
             );
           } else {
-            debuffs.push(
-              ...this.lay(defender, spec, () =>
-                defender.applyDebuff(...applicationOf(spec)),
-              ),
+            this.lay(debuffs, defender, spec, () =>
+              defender.applyDebuff(...applicationOf(spec)),
             );
           }
         }),
@@ -72,25 +73,37 @@ export class HitAlterations {
   }
 
   // A refused application (stronger one running, resistance) reports nothing.
-  private lay<A>(
+  private lay<A extends AlterationDetail>(
+    results: AlterationResult<A>[],
     defender: FightingCard,
     { polarity, type, exclusiveId }: HitAlterationSpec,
     application: () => A | undefined,
-  ) {
-    const replaced =
-      exclusiveId === undefined
-        ? undefined
-        : defender.exclusiveAlterations(polarity, type, exclusiveId);
-    const alteration = application();
-    if (alteration === undefined) return [];
+  ): void {
+    const target = defender.identityInfo;
+    if (exclusiveId === undefined) {
+      const alteration = application();
+      if (alteration) results.push({ target, alteration });
+      return;
+    }
 
-    return [
-      {
-        target: defender.identityInfo,
-        alteration,
-        ...(replaced && { replaced }),
-      },
-    ];
+    const running = defender.exclusiveAlterations(polarity, type, exclusiveId);
+    const alteration = application();
+    if (alteration === undefined) return;
+
+    // A tier this same attack laid was never reported: the new one takes its
+    // place in the results, with what it had itself replaced.
+    const outdone = results.findIndex(
+      (r) =>
+        r.target.id === target.id &&
+        r.alteration.type === type &&
+        r.alteration.exclusiveId === exclusiveId,
+    );
+    const [former] = outdone < 0 ? [] : results.splice(outdone, 1);
+    results.push({
+      target,
+      alteration,
+      replaced: former ? former.replaced : running,
+    });
   }
 }
 
