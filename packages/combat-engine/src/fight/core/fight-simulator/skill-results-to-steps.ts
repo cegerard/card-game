@@ -317,6 +317,20 @@ function pushAlterationStep(
 ): void {
   if (skillResult.results.length === 0) return;
 
+  // Without the powerId: a consumer reads it as the end of the whole power.
+  const replaced = skillResult.results.flatMap(({ target, replaced = [] }) =>
+    replaced.map(({ type, value }) => ({ target, kind: type, value })),
+  );
+  if (replaced.length > 0) {
+    steps.push({
+      kind:
+        kind === StepKind.Buff ? StepKind.BuffRemoved : StepKind.DebuffRemoved,
+      source: card.identityInfo,
+      eventName: skillResult.name,
+      removed: replaced,
+    });
+  }
+
   steps.push({
     kind,
     name: skillResult.name,

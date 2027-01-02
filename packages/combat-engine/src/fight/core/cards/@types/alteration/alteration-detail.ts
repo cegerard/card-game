@@ -20,6 +20,11 @@ type AlterationDetailBase = {
    * budget, while unrelated alterations on the same stat keep their own.
    */
   stackId?: string;
+  /**
+   * A bearer holds one alteration of that name per stat and polarity: a new one
+   * replaces it when at least as strong, and is refused otherwise.
+   */
+  exclusiveId?: string;
   /** Set, the value follows the board: it is read from this rate at every stat read. */
   live?: LiveRate;
   /** The battlefield that laid it, which prolongs it when its caster falls. */

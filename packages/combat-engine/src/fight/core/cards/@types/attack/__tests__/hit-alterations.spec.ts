@@ -13,9 +13,10 @@ const hit = (defender: FightingCard, dodge = false): AttackResult => ({
 });
 
 const fracture = () =>
-  new HitAlterations([
-    { polarity: 'debuff', type: 'defense', rate: 0.3, duration: 2 },
-  ]);
+  new HitAlterations(
+    [{ polarity: 'debuff', type: 'defense', rate: 0.3, duration: 2 }],
+    new RandomizerFake(),
+  );
 
 describe('HitAlterations', () => {
   let first: FightingCard;
@@ -51,9 +52,10 @@ describe('HitAlterations', () => {
   });
 
   it('applies a buff through the buff path', () => {
-    const { buffs } = new HitAlterations([
-      { polarity: 'buff', type: 'attack', rate: 0.1, duration: 2 },
-    ]).apply([hit(first)]);
+    const { buffs } = new HitAlterations(
+      [{ polarity: 'buff', type: 'attack', rate: 0.1, duration: 2 }],
+      new RandomizerFake(),
+    ).apply([hit(first)]);
 
     expect(buffs[0].alteration.polarity).toBe('buff');
   });

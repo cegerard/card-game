@@ -1758,8 +1758,8 @@ export class FightingCard {
 
   /**
    * Applies a buff and returns it, or returns undefined when `stacking` caps
-   * the pile it belongs to and that pile is already full. A refused
-   * application changes nothing and is reported by nobody.
+   * the pile it belongs to and that pile is already full, or when a stronger
+   * one of its `exclusiveId` is running. A refused application changes nothing and is reported by nobody.
    */
   public applyBuff(
     buffType: BuffType,
@@ -1771,6 +1771,16 @@ export class FightingCard {
     options: AlterationOptions = {},
   ): Buff | undefined {
     if (this.alterations.isPileFull('buff', stacking)) return undefined;
+    if (
+      this.alterations.isOutranked(
+        'buff',
+        buffType,
+        buffRate,
+        options.exclusiveId,
+      )
+    ) {
+      return undefined;
+    }
 
     return this.alterations.addBuff({
       type: buffType,
@@ -1853,8 +1863,8 @@ export class FightingCard {
 
   /**
    * Applies a debuff and returns it, or returns undefined when `stacking` caps
-   * the pile it belongs to and that pile is already full, or when the card
-   * resistance won the roll. A refused application changes nothing and is
+   * the pile it belongs to and that pile is already full, when a stronger one
+   * of its `exclusiveId` is running, or when the card resistance won the roll. A refused application changes nothing and is
    * reported by nobody.
    */
   public applyDebuff(
@@ -1867,6 +1877,16 @@ export class FightingCard {
     options: AlterationOptions = {},
   ): Debuff | undefined {
     if (this.alterations.isPileFull('debuff', stacking)) return undefined;
+    if (
+      this.alterations.isOutranked(
+        'debuff',
+        debuffType,
+        debuffRate,
+        options.exclusiveId,
+      )
+    ) {
+      return undefined;
+    }
     if (this.resists()) return undefined;
 
     return this.alterations.addDebuff({
@@ -1878,6 +1898,15 @@ export class FightingCard {
       stacking,
       ...options,
     });
+  }
+
+  /** The running alterations a new one of that exclusive name would replace. */
+  public exclusiveAlterations(
+    polarity: 'buff' | 'debuff',
+    type: BuffType,
+    exclusiveId: string,
+  ): RemovedAlteration[] {
+    return this.alterations.exclusives(polarity, type, exclusiveId);
   }
 
   /** Whether the pile of that polarity already holds `maxStacks` alterations. */

@@ -241,7 +241,8 @@ export function requireElement(element: Element): Element {
 
 /** The alterations an attack leaves on every defender it hit. */
 export function buildHitAlterations(
-  alterations?: HitAlterationDto[],
+  alterations: HitAlterationDto[] | undefined,
+  randomizer: Randomizer,
 ): HitAlterations | undefined {
   if (!alterations?.length) return undefined;
 
@@ -252,7 +253,10 @@ export function buildHitAlterations(
       rate: a.rate,
       duration: a.duration,
       terminationEvent: a.terminationEvent,
+      probability: a.probability,
+      exclusiveId: a.exclusiveId,
     })),
+    randomizer,
   );
 }
 

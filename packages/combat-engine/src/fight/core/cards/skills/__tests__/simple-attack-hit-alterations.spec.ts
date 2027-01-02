@@ -1,5 +1,6 @@
 import { DamageType } from '@card-game/shared-types';
 import { SimpleAttack } from '../simple-attack';
+import { RandomizerFake } from '../../../../../../test/helpers/randomizer-fake';
 import { HitAlterations } from '../../@types/attack/hit-alterations';
 import { DamageComposition } from '../../@types/damage/damage-composition';
 import { TargetedFromPosition } from '../../../targeting-card-strategies/targeted-from-position';
@@ -23,9 +24,10 @@ describe('SimpleAttack altering the defender it hits', () => {
       undefined,
       undefined,
       undefined,
-      new HitAlterations([
-        { polarity: 'debuff', type: 'speed', rate: 0.15, duration: 1 },
-      ]),
+      new HitAlterations(
+        [{ polarity: 'debuff', type: 'speed', rate: 0.15, duration: 1 }],
+        new RandomizerFake(),
+      ),
     ).launch(owner, {
       sourcePlayer: new Player('p1', [owner]),
       opponentPlayer: new Player('p2', [enemy]),
