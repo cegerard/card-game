@@ -1598,6 +1598,7 @@ export class OtherSkillDto implements OtherSkill {
         o.event !== TriggerEvent.ALLY_HEALTH_BELOW &&
         o.event !== TriggerEvent.DAMAGE_TAKEN &&
         o.event !== TriggerEvent.DODGE &&
+        o.event !== TriggerEvent.ATTACK_INTERCEPTED &&
         o.event !== TriggerEvent.TURN_START) ||
       o.interval !== undefined,
   )

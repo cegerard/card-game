@@ -205,6 +205,8 @@ export const TriggerEvent = {
   ENEMY_TURN_START: 'enemy-turn-start',
   /** Sur la carte dont la transformation vient de prendre fin, à la fin de son tour ; les altérations liées à `transformation-ended-<id>` tombent ensuite. */
   TRANSFORMATION_ENDED: 'transformation-ended',
+  /** Sur le gardien seul (PROTECTION), à chaque coup touché qu'il encaisse à la place de son protégé et auquel il survit. */
+  ATTACK_INTERCEPTED: 'attack-intercepted',
 } as const;
 export type TriggerEvent = (typeof TriggerEvent)[keyof typeof TriggerEvent];
 
